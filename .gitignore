@@ -23,6 +23,7 @@ anleitung/*
 # nur lokal: eigene Texte und Notizen
 praxistest/
 kickoff.txt
+ToDo.txt
 
 # Sperr- und Sicherungsdateien von Emacs
 .#*
