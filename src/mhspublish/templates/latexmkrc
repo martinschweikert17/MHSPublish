@@ -1,0 +1,37 @@
+# latexmkrc für Generisch
+#
+# latexmk ermittelt selbst, wie viele pdflatex-Läufe nötig sind, und ruft
+# biber bzw. makeindex nur auf, wenn sich Zitate bzw. Indexeinträge
+# geändert haben.
+#
+# Aufruf normalerweise über ./go (Backup, Sprachwahl, PDF-Viewer).
+# Direkt:  latexmk                 (setzt Generisch.tex auf Deutsch)
+#          GO_LANG=en latexmk      (auf Englisch)
+#          latexmk -pvc            (setzt bei jedem Speichern automatisch neu)
+# Beim Wechsel der Sprache vorher "latexmk -C" bzw. "go neu en" verwenden.
+
+@default_files = ('Generisch.tex');
+
+# Sprache: \def\SETLANGDE{} bzw. \def\SETLANGEN{} wird vor \input{Generisch}
+# eingefügt (%P statt %S)
+my $lang = $ENV{'GO_LANG'} // 'de';
+die "GO_LANG muss 'de' oder 'en' sein, nicht '$lang'\n" unless $lang =~ /^(de|en)$/;
+$pre_tex_code = ($lang eq 'en') ? '\def\SETLANGEN{}' : '\def\SETLANGDE{}';
+
+$pdf_mode = 1;                  # pdflatex
+$pdflatex = 'pdflatex -interaction=nonstopmode -file-line-error %O %P';
+$bibtex_use = 2;                # biber (über biblatex erkannt), .bbl bei -C löschen
+$max_repeat = 6;
+
+# Register von multind: \makeindex{scripture}, \makeindex{general}
+# latexmk erkennt scripture.idx / general.idx selbst (aus der .log-Datei)
+# und ruft makeindex dafür auf; hier nur den Stil mhs.ist mitgeben
+$makeindex = 'makeindex -s mhs.ist %O -o %D %S';
+
+# Zusätzlich aufzuräumende Dateien (latexmk -c / -C); die Register-Dateien
+# scripture.* und general.* löscht "go clean", da $clean_ext nur
+# Endungen zu Generisch.* kennt
+$clean_ext = 'bbl run.xml url out toc';
+
+# Kein PDF-Viewer aus latexmk heraus (macht go)
+$preview_mode = 0;

@@ -1,0 +1,5 @@
+%% ß: {\sz} im Text, {\szquoted} in Zitaten
+\ifbool{SZ_NORMAL}{\newcommand{\sz}{\ss}\newcommand{\szquoted}{\ss}}{}
+\ifbool{SZ_AGGRESSIV}{\newcommand{\sz}{ss}\newcommand{\szquoted}{\ss}}{}
+\ifbool{SZ_RADIKAL}{\newcommand{\sz}{ss}\newcommand{\szquoted}{ss}}{}
+

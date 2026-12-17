@@ -1,0 +1,87 @@
+body { font-family: serif; line-height: 1.5; }
+
+/* Titelei */
+.titlepage { margin-bottom: 2em; }
+.titlepage p, .imprint p, .dedication p { text-align: left; }
+h1.title { font-size: 1.8em; margin: 1em 0 0.3em; }
+p.subtitle { font-family: sans-serif; font-size: 1.3em; font-style: italic; }
+p.author, p.year { font-family: sans-serif; font-size: 1.1em; }
+.imprint { font-size: 0.85em; margin-top: 2em; padding-top: 0.5em; border-top: 1px solid #aaa; }
+.dedication { margin: 3em 0; font-size: 1.2em; }
+.dedication p { text-align: center; }
+.pagebreak { page-break-before: always; break-before: page; }
+
+/* Überschriften; die Klasse nennt die Ebene wie in LaTeX */
+h1, h2, h3, h4, h5, h6, p.minihead, p.toctitle {
+  font-family: sans-serif; font-weight: bold; line-height: 1.2; text-align: left;
+  margin: 1.5em 0 0.5em; page-break-after: avoid; break-after: avoid;
+}
+h2 { font-size: 1.5em; }
+h2.part { font-size: 1.7em; }
+h3 { font-size: 1.25em; }
+h4 { font-size: 1.1em; }
+h5, h6, p.minihead { font-size: 1em; }
+span.number { margin-right: 0.3em; }
+
+/* Inhaltsverzeichnis */
+p.toctitle { font-size: 1.4em; }
+nav.toc p { margin: 0.15em 0; text-align: left; }
+nav.toc p.toctitle { margin: 1.5em 0 0.5em; }
+p.toc1 { padding-left: 1.5em; }
+p.toc2 { padding-left: 3em; }
+p.toc3 { padding-left: 4.5em; }
+p.toc4, p.toc5, p.toc6 { padding-left: 6em; }
+
+/* Absätze und Blöcke */
+p { margin: 0 0 0.8em; text-align: justify; orphans: 2; widows: 2; }
+blockquote { margin: 1em 2em; }
+.center, .center p, p.formula { text-align: center; }
+.right, .right p { text-align: right; }
+hr { border: none; border-top: 1px solid #aaa; margin: 1.5em 0; }
+pre, code { font-family: monospace, monospace; }
+pre { white-space: pre-wrap; font-size: 0.85em; line-height: 1.3; margin: 0.8em 0; }
+code { font-size: 0.9em; }
+ul, ol { margin: 0.5em 0 0.8em 2em; padding: 0; }
+li { margin-bottom: 0.3em; }
+li ul, li ol { margin-bottom: 0; }
+ul.plain { list-style-type: none; margin-left: 1.5em; text-indent: -1em; }
+.compact li { margin-bottom: 0; }
+dt { font-weight: bold; margin-top: 0.5em; }
+dd { margin: 0 0 0.3em 2em; }
+
+/* Im Text */
+sup, sub { line-height: 0; }
+.smallcaps, .personname { font-variant: small-caps; }
+.versenumber { font-size: 0.8em; }
+.verseemphasis { @@EMPHASIS@@ }
+.transliteration { font-style: italic; }
+.hebrew { font-family: "SBL Hebrew", "Ezra SIL", "Noto Serif Hebrew", "David", serif; font-size: 1.2em; line-height: 1; }
+.greek { font-family: "SBL Greek", "Gentium Plus", "Gentium", "Palatino Linotype", serif; font-size: 1.05em; }
+a { color: inherit; }
+a.ref, a.cite, nav.toc a { text-decoration: none; }
+
+/* Tabellen und Bilder */
+table { border-collapse: collapse; margin: 1em auto; }
+caption, figcaption { font-size: 0.9em; text-align: center; margin: 0.5em 0; }
+caption { caption-side: top; }
+th, td { padding: 0.3em 0.6em; text-align: left; vertical-align: top; }
+th { font-weight: bold; }
+td p { text-align: inherit; }
+td p:last-child, li p:last-child { margin-bottom: 0; }
+table.booktabs { border-top: 2px solid; border-bottom: 2px solid; }
+table.booktabs thead { border-bottom: 1px solid; }
+table.lines th, table.lines td { border: 1px solid; }
+table.lines thead th { background: #000; color: #fff; }
+table.middle td, table.middle th { vertical-align: middle; }
+table.bottom td, table.bottom th { vertical-align: bottom; }
+figure { margin: 1em 0; text-align: center; }
+img { max-width: 100%; height: auto; }
+
+/* Fußnoten */
+a.noteref { font-size: 0.75em; vertical-align: super; line-height: 0; text-decoration: none; }
+div.note { font-size: 0.85em; margin: 0.3em 2em 0.8em; }
+div.note p, .footnote p { text-align: left; margin-bottom: 0.3em; }
+.footnotes { font-size: 0.85em; margin-top: 1.5em; }
+a.back { text-decoration: none; margin-right: 0.3em; }
+
+p.literature { text-align: left; text-indent: -1.5em; padding-left: 1.5em; overflow-wrap: break-word; }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mehrere Überschriften in einer Datei: in <block> einschließen -->
+<block>
+  <heading>
+    <title>Der Schluss</title>
+    Zurück zu <ref to="anfang"/>.
+  </heading>
+  <heading>
+    <title>Nachtrag</title>
+    <p only="epub">Dieser Absatz steht nur im E-Book.</p>
+    <p only="pdf">Dieser Absatz steht nur im PDF.</p>
+  </heading>
+</block>

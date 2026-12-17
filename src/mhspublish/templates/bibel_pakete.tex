@@ -1,0 +1,10 @@
+%% Bibelstellen, Hebräisch
+\usepackage{relsize}              % \larger, benutzt mit cjhebrew
+\usepackage{cjhebrew}             % transliteriertes Hebräisch
+\ifbool{LANG_DE}{
+  \usepackage{bibleref-german}
+}{
+  \usepackage{bibleref}
+}%LANG_DE
+\input{bibleref}                  % eigene Bücher und Sortierung des Registers
+

@@ -1,0 +1,829 @@
+%% bibleref.tex - part of MHSPublish, MIT license (see LICENSE)
+%% Additions to the LaTeX packages bibleref and bibleref-german; this is
+%% neither of these packages. Both are on CTAN (LPPL 1.3).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%
+%%% Version 1.1: Abkuerzungen fuer Luther kurz und LThK lang und kurz; Talmud
+%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+% Style                 Example
+% default               2 Corinthians 12:1–5
+% jerusalem             2 Co 12:1–5
+% anglosaxon            II Cor. XII.1–5
+% JEH                   2 Cor. xii. 1–5
+% NTG                   2 Cor xii,1–5
+% MLA                   2 Cor. xii.1–5
+% chicago               2 Cor. xii : 1–5
+% text                  Second Epistle to the Corinthians, chapter twelve verse one to five
+
+%%% Voraussetzungen:
+
+%%% Die Sprache wird geprüft gegen "ngerman". Ist sie das
+%%% nicht, wird "english" angenommen
+
+%% Fehlende Buecher
+
+%% Der Talmud
+%% Deutsch
+\iflanguage{ngerman}{
+\addbiblebook{Ber}{Berachot}
+\addbiblebook{Pea}{Pea}
+\addbiblebook{Dam}{Dammai}
+\addbiblebook{Kil}{Kilajim}
+\addbiblebook{Schewi}{Schewiit}
+\addbiblebook{Ter}{Terumot}
+\addbiblebook{MaasI}{Maaserot}
+\addbiblebook{MaasII}{Maaser Scheni}
+\addbiblebook{Chal}{Challa}
+\addbiblebook{Orl}{Orla}
+\addbiblebook{Bik}{Bikkurim}
+\addbiblebook{Schab}{Schabbat}
+\addbiblebook{Eruw}{Eruwin}
+\addbiblebook{Pes}{Pesachim}
+\addbiblebook{Scheq}{Scheqalim}
+\addbiblebook{Jom}{Joma}
+\addbiblebook{Suk}{Sukka}
+\addbiblebook{Bez}{Beza}
+\addbiblebook{RHasch}{Rosch haschana}
+\addbiblebook{Taan}{Taanit}
+\addbiblebook{Meg}{Megilla}
+\addbiblebook{MQat}{Moed qatan}
+\addbiblebook{Chag}{Chagiga}
+\addbiblebook{Jew}{Jewamot}
+\addbiblebook{Ket}{Ketubot}
+\addbiblebook{Ned}{Nedarim}
+\addbiblebook{Nas}{Nasir}
+\addbiblebook{Git}{Gittin}
+\addbiblebook{Sot}{Sota}
+\addbiblebook{Qid}{Qidduschin}
+\addbiblebook{BQam}{Bawa qamma}
+\addbiblebook{BMez}{Bawa mezia}
+\addbiblebook{BBat}{Bawa batra}
+\addbiblebook{Sanh}{Sanhedrin}
+\addbiblebook{Makk}{Makkot}
+\addbiblebook{Schewu}{Schewuot}
+\addbiblebook{Edu}{Edujot}
+\addbiblebook{AwZara}{Awoda zara}
+\addbiblebook{Aw}{Awot}
+\addbiblebook{Hor}{Horajot}
+\addbiblebook{Zew}{Zewachim}
+\addbiblebook{Men}{Menachot}
+\addbiblebook{Chul}{Chullin}
+\addbiblebook{Bech}{Bechorot}
+\addbiblebook{Ar}{Arachin}
+\addbiblebook{Tem}{Temura}
+\addbiblebook{Ker}{Keritot}
+\addbiblebook{Meil}{Meila}
+\addbiblebook{Tam}{Tamid}
+\addbiblebook{Midd}{Middot}
+\addbiblebook{Qin}{Qinnim}
+\addbiblebook{Kel}{Kelim}
+\addbiblebook{Ohal}{Ohalot}
+\addbiblebook{Neg}{Negaim}
+\addbiblebook{Par}{Para}
+\addbiblebook{Teh}{Teharot}
+\addbiblebook{Miq}{Miqwaot}
+\addbiblebook{Nid}{Nidda}
+\addbiblebook{Maksch}{Makschirin}
+\addbiblebook{Zab}{Zawim}
+\addbiblebook{TewJ}{Tewul jom}
+\addbiblebook{Jad}{Jadajim}
+\addbiblebook{Uqz}{Uqzin}
+}{
+%% Englisch
+\addbiblebook{Ber}{Berakhot}
+\addbiblebook{Pea}{Pea}
+\addbiblebook{Dam}{Demai}
+\addbiblebook{Kil}{Kilayim}
+\addbiblebook{Schewi}{Sheviit}
+\addbiblebook{Ter}{Terumoth}
+\addbiblebook{MaasI}{Maaseroth}
+\addbiblebook{MaasII}{Maaser Sheni}
+\addbiblebook{Chal}{Hallah}
+\addbiblebook{Orl}{Orlah}
+\addbiblebook{Bik}{Bikkurim}
+\addbiblebook{Schab}{Shabbath}
+\addbiblebook{Eruw}{Eruvim}
+\addbiblebook{Pes}{Pesahim}
+\addbiblebook{Scheq}{Shekalim}
+\addbiblebook{Jom}{Yoma}
+\addbiblebook{Suk}{Sukkah}
+\addbiblebook{Bez}{Betzah}
+\addbiblebook{RHasch}{Rosh Hashana}
+\addbiblebook{Taan}{Taanith}
+\addbiblebook{Meg}{Megillah}
+\addbiblebook{MQat}{Moed Katan}
+\addbiblebook{Khag}{Hagigah}
+\addbiblebook{Jew}{Yevamoth}
+\addbiblebook{Ket}{Kethobboth}
+\addbiblebook{Ned}{Nedarim}
+\addbiblebook{Nas}{Nazir}
+\addbiblebook{Git}{Gittin}
+\addbiblebook{Sot}{Sotah}
+\addbiblebook{Qid}{Kiddushin}
+\addbiblebook{BQam}{Bava Kamma}
+\addbiblebook{BMez}{Bawa Metzia}
+\addbiblebook{BBat}{Bawa Bathra}
+\addbiblebook{Sanh}{Sanhedrin}
+\addbiblebook{Makk}{Makkoth}
+\addbiblebook{Schewu}{Shevuoth}
+\addbiblebook{Edu}{Eduyyoth}
+\addbiblebook{AwZara}{Avodah Zarah}
+\addbiblebook{Aw}{Avoth}
+\addbiblebook{Hor}{Horayoth}
+\addbiblebook{Zew}{Zevahim}
+\addbiblebook{Men}{Menahoth}
+\addbiblebook{Khul}{Hullin}
+\addbiblebook{Bekh}{Bekhoroth}
+\addbiblebook{Ar}{Arakhin}
+\addbiblebook{Tem}{Temurah}
+\addbiblebook{Ker}{Kerithoth}
+\addbiblebook{Meil}{Meila}
+\addbiblebook{Tam}{Tamid}
+\addbiblebook{Midd}{Middoth}
+\addbiblebook{Qin}{Kinnim}
+\addbiblebook{Kel}{Kelim}
+\addbiblebook{Ohal}{Ohaloth}
+\addbiblebook{Neg}{Negaim}
+\addbiblebook{Par}{Parah}
+\addbiblebook{Teh}{Tohoroth}
+\addbiblebook{Miq}{Miqvaoth}
+\addbiblebook{Nid}{Niddah}
+\addbiblebook{Maksch}{Makhshirin}
+\addbiblebook{Zab}{Zavim}
+\addbiblebook{TewJ}{Tevul Yom}
+\addbiblebook{Jad}{Yadayim}
+\addbiblebook{Uqz}{Okatzin}
+}
+
+%% Nicht-evangelische Apokryphen
+\addbiblebook{IEsd}{1 Esdras}
+\addbiblebook{IIEsd}{2 Esdras}
+
+
+%%% Ueberschriften fuer AT, NT und Sonstiges im Index.  AT und NT
+%%% werden wohl niemals geaendert werden, fuer die extrakanonischen
+%%% Buecher wird man eventuell schon etwas anderes wuenschen.
+%%%
+%%% Um die Ueberschriften zu aendern, muessen vor dem \input dieser
+%%% Datei die Variablen
+%%%
+%%% \indexheadingot \indexheadingnt \indexheadingextra \indexheadingtalmud
+%%%
+%%% definiert werden, z.B.
+%%%
+%%% \newcommand{\indexheadingextra}{Au{\ss}erkanonisch}
+%%%
+%%% (der Default ist ``Extrakanonisch'')
+
+%% Die folgende Funktionalitaet kommt aus etoolbox
+
+\iflanguage{ngerman}{
+  %\newcommand{\indexheadingot}{Aus dem Alten Testament}
+  \ifdef{\indexheadingot}{}{\newcommand{\indexheadingot}{Altes Testament}}
+
+  %\newcommand{\indexheadingnt}{Aus dem Neuen Testament}
+  \ifdef{\indexheadingnt}{}{\newcommand{\indexheadingnt}{Neues Testament}}
+
+  %\newcommand{\indexheadingtalmud}{Aus dem Talmud}
+  \ifdef{\indexheadingtalmud}{}{\newcommand{\indexheadingtalmud}{Talmud}}
+
+  %\newcommand{\indexheadingextra}{Ausserbiblische Schriften}
+  \ifdef{\indexheadingextra}{}{\newcommand{\indexheadingextra}{Extrakanonisch}}
+
+  %% Es ginge auch mit ifthen:
+  %% \newcommand{\extrakanonisch}{Ausserkanonisch}
+  %% \ifthenelse{\isundefined{\extrakanonisch}}{
+  %%   \newcommand{\extrakanonisch}{{Extrakanonisch}}
+  %% }
+}{
+
+  \ifdef{\indexheadingot}{}{\newcommand{\indexheadingot}{Old Testament}}
+  \ifdef{\indexheadingnt}{}{\newcommand{\indexheadingnt}{New Testament}}
+  \ifdef{\indexheadingtalmud}{}{\newcommand{\indexheadingtalmud}{Talmud}}
+  \ifdef{\indexheadingextra}{}{\newcommand{\indexheadingextra}{Extracanonical}}
+
+}
+
+
+
+%% Sortierreihenfolge im Index
+\iflanguage{ngerman}{
+
+%%% Deutsch - genauer: Luther (lang + kurz), LThK (lang + kurz)
+
+%%% Werden weitere Formate gewuenscht, muessen die Bezeichnungen
+%%% eingepflegt werden
+
+% Kanonische Schriften
+  \biblerefmap{Mose1}{1@\indexheadingot!01} 
+  \biblerefmap{Genesis}{1@\indexheadingot!01} 
+  \biblerefmap{Gen}{1@\indexheadingot!01} 
+  \biblerefmap{Mose2}{1@\indexheadingot!02}
+  \biblerefmap{Exodus}{1@\indexheadingot!02}
+  \biblerefmap{Ex}{1@\indexheadingot!02}
+  \biblerefmap{Mose3}{1@\indexheadingot!03}
+  \biblerefmap{Leviticus}{1@\indexheadingot!03}
+  \biblerefmap{Lev}{1@\indexheadingot!03}
+  \biblerefmap{Mose4}{1@\indexheadingot!04}
+  \biblerefmap{Numeri}{1@\indexheadingot!04}
+  \biblerefmap{Num}{1@\indexheadingot!04}
+  \biblerefmap{Mose5}{1@\indexheadingot!05}
+  \biblerefmap{Deuteronomium}{1@\indexheadingot!05}
+  \biblerefmap{Dtn}{1@\indexheadingot!05}
+  \biblerefmap{Josua}{1@\indexheadingot!06}
+  \biblerefmap{Jos}{1@\indexheadingot!06}
+  \biblerefmap{Richter}{1@\indexheadingot!07}
+  \biblerefmap{Ri}{1@\indexheadingot!07}
+  \biblerefmap{Rut}{1@\indexheadingot!08}
+  \biblerefmap{Samuel1}{1@\indexheadingot!09}
+  \biblerefmap{Sam1}{1@\indexheadingot!09}
+  \biblerefmap{Samuel2}{1@\indexheadingot!10}
+  \biblerefmap{Sam2}{1@\indexheadingot!10}
+  \biblerefmap{Könige1}{1@\indexheadingot!11}
+  \biblerefmap{Kön1}{1@\indexheadingot!11}
+  \biblerefmap{Könige2}{1@\indexheadingot!12}
+  \biblerefmap{Kön2}{1@\indexheadingot!12}
+  \biblerefmap{Chronik1}{1@\indexheadingot!13}
+  \biblerefmap{Chr1}{1@\indexheadingot!13}
+  \biblerefmap{Chronik2}{1@\indexheadingot!14}
+  \biblerefmap{Chr2}{1@\indexheadingot!14}
+  \biblerefmap{Esra}{1@\indexheadingot!15}
+  \biblerefmap{Esr}{1@\indexheadingot!15}
+  \biblerefmap{Nehemia}{1@\indexheadingot!16}
+  \biblerefmap{Neh}{1@\indexheadingot!16}
+  \biblerefmap{Ester}{1@\indexheadingot!17}
+  \biblerefmap{Est}{1@\indexheadingot!17}
+  \biblerefmap{Hiob}{1@\indexheadingot!18}
+  \biblerefmap{Ijob}{1@\indexheadingot!18}
+  \biblerefmap{Psalm}{1@\indexheadingot!19}
+  \biblerefmap{Psalmen}{1@\indexheadingot!19}
+  \biblerefmap{Spr\"uche}{1@\indexheadingot!20}
+  \biblerefmap{Spr}{1@\indexheadingot!20}
+  \biblerefmap{Sprichwörter}{1@\indexheadingot!20}
+  \biblerefmap{Prediger}{1@\indexheadingot!21}
+  \biblerefmap{Pred}{1@\indexheadingot!21}
+  \biblerefmap{Kohelet}{1@\indexheadingot!21}
+  \biblerefmap{Koh}{1@\indexheadingot!21}
+  \biblerefmap{Hoheslied}{1@\indexheadingot!22}
+  \biblerefmap{Hld}{1@\indexheadingot!22}
+  \biblerefmap{Das Hohelied}{1@\indexheadingot!22}
+  \biblerefmap{Jesaja}{1@\indexheadingot!23}
+  \biblerefmap{Jes}{1@\indexheadingot!23}
+  \biblerefmap{Jeremia}{1@\indexheadingot!24}
+  \biblerefmap{Jer}{1@\indexheadingot!24}
+  \biblerefmap{Klagelieder}{1@\indexheadingot!25}
+  \biblerefmap{Klgl}{1@\indexheadingot!25}
+  \biblerefmap{Hesekiel}{1@\indexheadingot!26}
+  \biblerefmap{Ezechiel}{1@\indexheadingot!26}
+  \biblerefmap{Ez}{1@\indexheadingot!26}
+  \biblerefmap{Hes}{1@\indexheadingot!26}
+  \biblerefmap{Daniel}{1@\indexheadingot!27}
+  \biblerefmap{Dan}{1@\indexheadingot!27}
+  \biblerefmap{Hosea}{1@\indexheadingot!28}
+  \biblerefmap{Hos}{1@\indexheadingot!28}
+  \biblerefmap{Joel}{1@\indexheadingot!29}
+  \biblerefmap{Am}{1@\indexheadingot!30}
+  \biblerefmap{Amos}{1@\indexheadingot!30}
+  \biblerefmap{Obadja}{1@\indexheadingot!31}
+  \biblerefmap{Obd}{1@\indexheadingot!31}
+  \biblerefmap{Jona}{1@\indexheadingot!32}
+  \biblerefmap{Micha}{1@\indexheadingot!33}
+  \biblerefmap{Mi}{1@\indexheadingot!33}
+  \biblerefmap{Nahum}{1@\indexheadingot!34}
+  \biblerefmap{Nah}{1@\indexheadingot!34}
+  \biblerefmap{Habakuk}{1@\indexheadingot!35}
+  \biblerefmap{Hab}{1@\indexheadingot!35}
+  \biblerefmap{Zephanja}{1@\indexheadingot!36}
+  \biblerefmap{Zef}{1@\indexheadingot!36}
+  \biblerefmap{Zefanja}{1@\indexheadingot!36}
+  \biblerefmap{Haggai}{1@\indexheadingot!37}
+  \biblerefmap{Hag}{1@\indexheadingot!37}
+  \biblerefmap{Sacharja}{1@\indexheadingot!38}
+  \biblerefmap{Sach}{1@\indexheadingot!38}
+  \biblerefmap{Maleachi}{1@\indexheadingot!39}
+  \biblerefmap{Mal}{1@\indexheadingot!39}
+  \biblerefmap{Matth\"aus}{2@\indexheadingnt!40}
+  \biblerefmap{Mt}{2@\indexheadingnt!40}
+  \biblerefmap{Markus}{2@\indexheadingnt!41}
+  \biblerefmap{Mk}{2@\indexheadingnt!41}
+  \biblerefmap{Lukas}{2@\indexheadingnt!42}
+  \biblerefmap{Lk}{2@\indexheadingnt!42}
+  \biblerefmap{Johannes}{2@\indexheadingnt!43}
+  \biblerefmap{Joh}{2@\indexheadingnt!43}
+  \biblerefmap{Apostelgeschichte}{2@\indexheadingnt!44}
+  \biblerefmap{Apg}{2@\indexheadingnt!44}
+  \biblerefmap{R\"omer}{2@\indexheadingnt!45}
+  \biblerefmap{Röm}{2@\indexheadingnt!45}
+  \biblerefmap{Römerbrief}{2@\indexheadingnt!45}
+  \biblerefmap{Korinther1}{2@\indexheadingnt!46}
+  \biblerefmap{Korintherbrief1}{2@\indexheadingnt!46}
+  \biblerefmap{Kor1}{2@\indexheadingnt!46}
+  \biblerefmap{Korinther2}{2@\indexheadingnt!47}
+  \biblerefmap{Korintherbrief2}{2@\indexheadingnt!47}
+  \biblerefmap{Kor2}{2@\indexheadingnt!47}
+  \biblerefmap{Galater}{2@\indexheadingnt!48}
+  \biblerefmap{Galaterbrief}{2@\indexheadingnt!48}
+  \biblerefmap{Gal}{2@\indexheadingnt!48}
+  \biblerefmap{Epheser}{2@\indexheadingnt!49}
+  \biblerefmap{Eph}{2@\indexheadingnt!49}
+  \biblerefmap{Epheserbrief}{2@\indexheadingnt!49}
+  \biblerefmap{Philipper}{2@\indexheadingnt!50}
+  \biblerefmap{Philipperbrief}{2@\indexheadingnt!50}
+  \biblerefmap{Phil}{2@\indexheadingnt!50}
+  \biblerefmap{Colossians}{2@\indexheadingnt!51}
+  \biblerefmap{Kolosser}{2@\indexheadingnt!51}
+  \biblerefmap{Kolosserbrief}{2@\indexheadingnt!51}
+  \biblerefmap{Kol}{2@\indexheadingnt!51}
+  \biblerefmap{Thessalonicher1}{2@\indexheadingnt!52}
+  \biblerefmap{Thessalonicherbrief1}{2@\indexheadingnt!52}
+  \biblerefmap{Thess1}{2@\indexheadingnt!52}
+  \biblerefmap{Thessalonicher2}{2@\indexheadingnt!53}
+  \biblerefmap{Thessalonicherbrief2}{2@\indexheadingnt!53}
+  \biblerefmap{Thess2}{2@\indexheadingnt!53}
+  \biblerefmap{Timotheus1}{2@\indexheadingnt!54}
+  \biblerefmap{Timotheusbrief1}{2@\indexheadingnt!54}
+  \biblerefmap{Tim1}{2@\indexheadingnt!54}
+  \biblerefmap{Timotheus2}{2@\indexheadingnt!55}
+  \biblerefmap{Timotheusbrief2}{2@\indexheadingnt!55}
+  \biblerefmap{Tim2}{2@\indexheadingnt!55}
+  \biblerefmap{Titus}{2@\indexheadingnt!56}
+  \biblerefmap{Titusbrief}{2@\indexheadingnt!56}
+  \biblerefmap{Tit}{2@\indexheadingnt!56}
+  \biblerefmap{Philemon}{2@\indexheadingnt!57}
+  \biblerefmap{Philemonbrief}{2@\indexheadingnt!57}
+  \biblerefmap{Phlm}{2@\indexheadingnt!57}
+  \biblerefmap{Hebr\"aer}{2@\indexheadingnt!58}
+  \biblerefmap{Hebr}{2@\indexheadingnt!58}
+  \biblerefmap{Hebräerbrief}{2@\indexheadingnt!58}
+  \biblerefmap{Jakobus}{2@\indexheadingnt!59}
+  \biblerefmap{Jakobusbrief}{2@\indexheadingnt!59}
+  \biblerefmap{Jak}{2@\indexheadingnt!59}
+  \biblerefmap{Petrus1}{2@\indexheadingnt!60}
+  \biblerefmap{Petrusbrief1}{2@\indexheadingnt!60}
+  \biblerefmap{Petr1}{2@\indexheadingnt!60}
+  \biblerefmap{Petrus2}{2@\indexheadingnt!61}
+  \biblerefmap{Petrusbrief2}{2@\indexheadingnt!61}
+  \biblerefmap{Petr2}{2@\indexheadingnt!61}
+  \biblerefmap{Johannes1}{2@\indexheadingnt!62}
+  \biblerefmap{Johannesbrief1}{2@\indexheadingnt!62}
+  \biblerefmap{Joh1}{2@\indexheadingnt!62}
+  \biblerefmap{Johannes2}{2@\indexheadingnt!63}
+  \biblerefmap{Johannesbrief2}{2@\indexheadingnt!63}
+  \biblerefmap{Joh2}{2@\indexheadingnt!63}
+  \biblerefmap{Johannes3}{2@\indexheadingnt!64}
+  \biblerefmap{Johannesbrief3}{2@\indexheadingnt!64}
+  \biblerefmap{Joh3}{2@\indexheadingnt!64}
+  \biblerefmap{Judas}{2@\indexheadingnt!65}
+  \biblerefmap{Judasbrief}{2@\indexheadingnt!65}
+  \biblerefmap{Jud}{2@\indexheadingnt!65}
+  \biblerefmap{Offenbarung}{2@\indexheadingnt!66}
+  \biblerefmap{Offb}{2@\indexheadingnt!66}
+
+
+%%% Talmud
+%%% Liste grafisch: http://sammlungen.ub.uni-frankfurt.de/freimann/content/pageview/4528711
+%%% Liste zum Kopieren: http://www.judentum.org/talmud/talmud-traktate.htm  
+%%% Englische Liste: http://www.judaism.com/glossary/gloss3.asp
+
+% Seder Seraim
+\biblerefmap{Berachot}{3@\indexheadingtalmud!100}
+\biblerefmap{Ber}{3@\indexheadingtalmud!100}
+\biblerefmap{Pea}{3@\indexheadingtalmud!101}
+\biblerefmap{Pea}{3@\indexheadingtalmud!101}
+\biblerefmap{Dammai}{3@\indexheadingtalmud!102}
+\biblerefmap{Dam}{3@\indexheadingtalmud!102}
+\biblerefmap{Kilajim}{3@\indexheadingtalmud!103}
+\biblerefmap{Kil}{3@\indexheadingtalmud!103}
+\biblerefmap{Schewiit}{3@\indexheadingtalmud!104}
+\biblerefmap{Schewi}{3@\indexheadingtalmud!104}
+\biblerefmap{Terumot}{3@\indexheadingtalmud!105}
+\biblerefmap{Ter}{3@\indexheadingtalmud!105}
+\biblerefmap{Maaserot}{3@\indexheadingtalmud!106}
+\biblerefmap{MaasI}{3@\indexheadingtalmud!106}
+\biblerefmap{Maaser Scheni}{3@\indexheadingtalmud!107}
+\biblerefmap{MaasII}{3@\indexheadingtalmud!107}
+\biblerefmap{Challa}{3@\indexheadingtalmud!108}
+\biblerefmap{Chal}{3@\indexheadingtalmud!108}
+\biblerefmap{Orla}{3@\indexheadingtalmud!109}
+\biblerefmap{Orl}{3@\indexheadingtalmud!109}
+\biblerefmap{Bikkurim}{3@\indexheadingtalmud!110}
+\biblerefmap{Bik}{3@\indexheadingtalmud!110}
+
+% Seder Moed
+\biblerefmap{Schabbat}{3@\indexheadingtalmud!111}
+\biblerefmap{Schab}{3@\indexheadingtalmud!111}
+\biblerefmap{Eruwin}{3@\indexheadingtalmud!112}
+\biblerefmap{Eruw}{3@\indexheadingtalmud!112}
+\biblerefmap{Pesachim}{3@\indexheadingtalmud!113}
+\biblerefmap{Pes}{3@\indexheadingtalmud!113}
+\biblerefmap{Scheqalim}{3@\indexheadingtalmud!114}
+\biblerefmap{Scheq}{3@\indexheadingtalmud!114}
+\biblerefmap{Joma}{3@\indexheadingtalmud!115}
+\biblerefmap{Jom}{3@\indexheadingtalmud!115}
+\biblerefmap{Sukka}{3@\indexheadingtalmud!116}
+\biblerefmap{Suk}{3@\indexheadingtalmud!116}
+\biblerefmap{Beza}{3@\indexheadingtalmud!117}
+\biblerefmap{Bez}{3@\indexheadingtalmud!117}
+\biblerefmap{Jom tow}{3@\indexheadingtalmud!117}
+\biblerefmap{JomT}{3@\indexheadingtalmud!117}
+\biblerefmap{Rosch haschana}{3@\indexheadingtalmud!118}
+\biblerefmap{RHasch}{3@\indexheadingtalmud!118}
+\biblerefmap{Taanit}{3@\indexheadingtalmud!119}
+\biblerefmap{Taan}{3@\indexheadingtalmud!119}
+\biblerefmap{Megilla}{3@\indexheadingtalmud!120}
+\biblerefmap{Meg}{3@\indexheadingtalmud!120}
+\biblerefmap{Moed qatan}{3@\indexheadingtalmud!121}
+\biblerefmap{MQat}{3@\indexheadingtalmud!121}
+\biblerefmap{Chagiga}{3@\indexheadingtalmud!122}
+\biblerefmap{Chag}{3@\indexheadingtalmud!122}
+
+% Seder Naschim
+\biblerefmap{Jewamot}{3@\indexheadingtalmud!123}
+\biblerefmap{Jew}{3@\indexheadingtalmud!123}
+\biblerefmap{Ketubot}{3@\indexheadingtalmud!124}
+\biblerefmap{Ket}{3@\indexheadingtalmud!124}
+\biblerefmap{Nedarim}{3@\indexheadingtalmud!125}
+\biblerefmap{Ned}{3@\indexheadingtalmud!125}
+\biblerefmap{Nasir}{3@\indexheadingtalmud!126}
+\biblerefmap{Nas}{3@\indexheadingtalmud!126}
+\biblerefmap{Gittin}{3@\indexheadingtalmud!127}
+\biblerefmap{Git}{3@\indexheadingtalmud!127}
+\biblerefmap{Sota}{3@\indexheadingtalmud!128}
+\biblerefmap{Sot}{3@\indexheadingtalmud!128}
+\biblerefmap{Qidduschin}{3@\indexheadingtalmud!129}
+\biblerefmap{Qid}{3@\indexheadingtalmud!129}
+
+% Seder Nesikin
+\biblerefmap{Bawa qamma}{3@\indexheadingtalmud!130}
+\biblerefmap{BQam}{3@\indexheadingtalmud!130}
+\biblerefmap{Bawa mezia}{3@\indexheadingtalmud!131}
+\biblerefmap{BMez}{3@\indexheadingtalmud!131}
+\biblerefmap{Bawa batra}{3@\indexheadingtalmud!132}
+\biblerefmap{BBat}{3@\indexheadingtalmud!132}
+\biblerefmap{Sanhedrin}{3@\indexheadingtalmud!133}
+\biblerefmap{Sanh}{3@\indexheadingtalmud!133}
+\biblerefmap{Makkot}{3@\indexheadingtalmud!134}
+\biblerefmap{Makk}{3@\indexheadingtalmud!134}
+\biblerefmap{Schewuot}{3@\indexheadingtalmud!135}
+\biblerefmap{Schewu}{3@\indexheadingtalmud!135}
+\biblerefmap{Edujot}{3@\indexheadingtalmud!136}
+\biblerefmap{Edu}{3@\indexheadingtalmud!136}
+\biblerefmap{Awoda zara}{3@\indexheadingtalmud!137}
+\biblerefmap{AwZara}{3@\indexheadingtalmud!137}
+\biblerefmap{Awot}{3@\indexheadingtalmud!138}
+\biblerefmap{Aw}{3@\indexheadingtalmud!138}
+\biblerefmap{Horajot}{3@\indexheadingtalmud!139}
+\biblerefmap{Hor}{3@\indexheadingtalmud!139}
+
+% Seder Kodaschim
+\biblerefmap{Zewachim}{3@\indexheadingtalmud!140}
+\biblerefmap{Zew}{3@\indexheadingtalmud!140}
+\biblerefmap{Menachot}{3@\indexheadingtalmud!141}
+\biblerefmap{Men}{3@\indexheadingtalmud!141}
+\biblerefmap{Chullin}{3@\indexheadingtalmud!142}
+\biblerefmap{Chul}{3@\indexheadingtalmud!142}
+\biblerefmap{Bechorot}{3@\indexheadingtalmud!143}
+\biblerefmap{Bech}{3@\indexheadingtalmud!143}
+\biblerefmap{Arachin}{3@\indexheadingtalmud!144}
+\biblerefmap{Ar}{3@\indexheadingtalmud!144}
+\biblerefmap{Temura}{3@\indexheadingtalmud!145}
+\biblerefmap{Tem}{3@\indexheadingtalmud!145}
+\biblerefmap{Keritot}{3@\indexheadingtalmud!146}
+\biblerefmap{Ker}{3@\indexheadingtalmud!146}
+\biblerefmap{Meila}{3@\indexheadingtalmud!147}
+\biblerefmap{Meil}{3@\indexheadingtalmud!147}
+\biblerefmap{Tamid}{3@\indexheadingtalmud!148}
+\biblerefmap{Tam}{3@\indexheadingtalmud!148}
+\biblerefmap{Middot}{3@\indexheadingtalmud!149}
+\biblerefmap{Midd}{3@\indexheadingtalmud!149}
+\biblerefmap{Qinnim}{3@\indexheadingtalmud!150}
+\biblerefmap{Qin}{3@\indexheadingtalmud!150}
+
+% Seder Taharot
+\biblerefmap{Kelim}{3@\indexheadingtalmud!151}
+\biblerefmap{Kel}{3@\indexheadingtalmud!151}
+\biblerefmap{Ohalot}{3@\indexheadingtalmud!152}
+\biblerefmap{Ohal}{3@\indexheadingtalmud!152}
+\biblerefmap{Negaim}{3@\indexheadingtalmud!153}
+\biblerefmap{Neg}{3@\indexheadingtalmud!153}
+\biblerefmap{Para}{3@\indexheadingtalmud!154}
+\biblerefmap{Par}{3@\indexheadingtalmud!154}
+\biblerefmap{Teharot}{3@\indexheadingtalmud!155}
+\biblerefmap{Teh}{3@\indexheadingtalmud!155}
+\biblerefmap{Miqwaot}{3@\indexheadingtalmud!156}
+\biblerefmap{Miq}{3@\indexheadingtalmud!156}
+\biblerefmap{Nidda}{3@\indexheadingtalmud!157}
+\biblerefmap{Nid}{3@\indexheadingtalmud!157}
+\biblerefmap{Makschirin}{3@\indexheadingtalmud!158}
+\biblerefmap{Maksch}{3@\indexheadingtalmud!158}
+\biblerefmap{Zawim}{3@\indexheadingtalmud!159}
+\biblerefmap{Zab}{3@\indexheadingtalmud!159}
+\biblerefmap{Tewul jom}{3@\indexheadingtalmud!160}
+\biblerefmap{TewJ}{3@\indexheadingtalmud!160}
+\biblerefmap{Jadajim}{3@\indexheadingtalmud!161}
+\biblerefmap{Jad}{3@\indexheadingtalmud!161}
+\biblerefmap{Uqzin}{3@\indexheadingtalmud!162}
+\biblerefmap{Uqz}{3@\indexheadingtalmud!162}
+
+
+
+% Evangelische Apokryphen
+  \biblerefmap{Judith}{4@\indexheadingextra!200}
+  \biblerefmap{Judit}{4@\indexheadingextra!200}
+  \biblerefmap{Jdt}{4@\indexheadingextra!200}
+
+  \biblerefmap{Wisdom}{4@\indexheadingextra!201}
+  \biblerefmap{Weish}{4@\indexheadingextra!201}
+  \biblerefmap{Weisheit}{4@\indexheadingextra!201}
+
+  \biblerefmap{Tobit}{4@\indexheadingextra!202}
+  \biblerefmap{Tobias}{4@\indexheadingextra!202}
+  \biblerefmap{Tob}{4@\indexheadingextra!202}
+
+  \biblerefmap{Sirach}{4@\indexheadingextra!203}
+  \biblerefmap{Jesus Sirach}{4@\indexheadingextra!203}
+  \biblerefmap{Sir}{4@\indexheadingextra!203}
+
+  \biblerefmap{Baruch}{4@\indexheadingextra!204}
+  \biblerefmap{Bar}{4@\indexheadingextra!204}
+
+  \biblerefmap{Makkabäer1}{4@\indexheadingextra!205}
+  \biblerefmap{Makk1}{4@\indexheadingextra!205}
+  \biblerefmap{Makkabäer2}{4@\indexheadingextra!206}
+  \biblerefmap{Makk2}{4@\indexheadingextra!206}
+
+  \biblerefmap{Ecclesiasticus}{4@\indexheadingextra!207}
+
+% Sonstige
+
+  \biblerefmap{1 Esdras}{4@\indexheadingextra!78}
+  \biblerefmap{2 Esdras}{4@\indexheadingextra!79}
+  
+  
+  \setbooktitle{Ps}{Psalm}        % 'Psalmen' mag logisch korrekt sein,
+                                  % aber es sieht in Zitaten doch
+                                  % ziemlich ungewohnt aus.
+  \setindexbooktitle{Ps}{Psalmen} % Im Schriftstellenverzeichnis sollte es
+                                % dann aber wieder auf "Psalmen"
+                                % geändert werden - dort sieht
+                                % "Psalm" ungewohnt aus :-)
+}{
+%%% English
+
+  %% Sort order in the index
+  \biblerefmap{Genesis}{1@\indexheadingot!01}
+  \biblerefmap{Exodus}{1@\indexheadingot!02}
+  \biblerefmap{Leviticus}{1@\indexheadingot!03}
+  \biblerefmap{Numbers}{1@\indexheadingot!04}
+  \biblerefmap{Deuteronomy}{1@\indexheadingot!05}
+  \biblerefmap{Joshua}{1@\indexheadingot!06}
+  \biblerefmap{Judges}{1@\indexheadingot!07}
+  \biblerefmap{Ruth}{1@\indexheadingot!08}
+  \biblerefmap{Samuel1}{1@\indexheadingot!09}
+  \biblerefmap{Samuel2}{1@\indexheadingot!10}
+  \biblerefmap{Kings1}{1@\indexheadingot!11}
+  \biblerefmap{Kings2}{1@\indexheadingot!12}
+  \biblerefmap{Chronicles1}{1@\indexheadingot!13}
+  \biblerefmap{Chronicles2}{1@\indexheadingot!14}
+  \biblerefmap{Ezra}{1@\indexheadingot!15}
+  \biblerefmap{Nehemiah}{1@\indexheadingot!16}
+  \biblerefmap{Esther}{1@\indexheadingot!17}
+  \biblerefmap{Job}{1@\indexheadingot!18}
+  \biblerefmap{Psalms}{1@\indexheadingot!19}
+  \biblerefmap{Proverbs}{1@\indexheadingot!20}
+  \biblerefmap{Ecclesiastes}{1@\indexheadingot!21}
+  \biblerefmap{SongofSongs}{1@\indexheadingot!22}
+  \biblerefmap{Isaiah}{1@\indexheadingot!23}
+  \biblerefmap{Jeremiah}{1@\indexheadingot!24}
+  \biblerefmap{Lamentations}{1@\indexheadingot!25}
+  \biblerefmap{Ezekiel}{1@\indexheadingot!26}
+  \biblerefmap{Daniel}{1@\indexheadingot!27}
+  \biblerefmap{Hosea}{1@\indexheadingot!28}
+  \biblerefmap{Joel}{1@\indexheadingot!29}
+  \biblerefmap{Amos}{1@\indexheadingot!30}
+  \biblerefmap{Obadiah}{1@\indexheadingot!31}
+  \biblerefmap{Jonah}{1@\indexheadingot!32}
+  \biblerefmap{Micah}{1@\indexheadingot!33}
+  \biblerefmap{Nahum}{1@\indexheadingot!34}
+  \biblerefmap{Habakkuk}{1@\indexheadingot!35}
+  \biblerefmap{Habakuk}{1@\indexheadingot!35}
+  \biblerefmap{Zephaniah}{1@\indexheadingot!36}
+  \biblerefmap{Haggai}{1@\indexheadingot!37}
+  \biblerefmap{Zechariah}{1@\indexheadingot!38}
+  \biblerefmap{Malachi}{1@\indexheadingot!39}
+  \biblerefmap{Matthew}{2@\indexheadingnt!40}
+  \biblerefmap{Mark}{2@\indexheadingnt!41}
+  \biblerefmap{Luke}{2@\indexheadingnt!42}
+  \biblerefmap{John}{2@\indexheadingnt!43}
+  \biblerefmap{Acts}{2@\indexheadingnt!44}
+  \biblerefmap{Romans}{2@\indexheadingnt!45}
+  \biblerefmap{Corinthians1}{2@\indexheadingnt!46}
+  \biblerefmap{Corinthians2}{2@\indexheadingnt!47}
+  \biblerefmap{Galatians}{2@\indexheadingnt!48}
+  \biblerefmap{Ephesians}{2@\indexheadingnt!49}
+  \biblerefmap{Philippians}{2@\indexheadingnt!50}
+  \biblerefmap{Colossians}{2@\indexheadingnt!51}
+  \biblerefmap{Thessalonians1}{2@\indexheadingnt!52}
+  \biblerefmap{Thessalonians2}{2@\indexheadingnt!53}
+  \biblerefmap{Timothy1}{2@\indexheadingnt!54}
+  \biblerefmap{Timothy2}{2@\indexheadingnt!55}
+  \biblerefmap{Titus}{2@\indexheadingnt!56}
+  \biblerefmap{Philemon}{2@\indexheadingnt!57}
+  \biblerefmap{Hebrews}{2@\indexheadingnt!58}
+  \biblerefmap{James}{2@\indexheadingnt!59}
+  \biblerefmap{Peter1}{2@\indexheadingnt!60}
+  \biblerefmap{Peter2}{2@\indexheadingnt!61}
+  \biblerefmap{John1}{2@\indexheadingnt!62}
+  \biblerefmap{John2}{2@\indexheadingnt!63}
+  \biblerefmap{John3}{2@\indexheadingnt!64}
+  \biblerefmap{Jude}{2@\indexheadingnt!65}
+  \biblerefmap{Revelation}{2@\indexheadingnt!66}
+
+%%% Talmud
+
+% Seder Seraim
+\biblerefmap{Berakhot}{3@\indexheadingtalmud!100}
+\biblerefmap{Ber}{3@\indexheadingtalmud!100}
+\biblerefmap{Pea}{3@\indexheadingtalmud!101}
+\biblerefmap{Pea}{3@\indexheadingtalmud!101}
+\biblerefmap{Dammai}{3@\indexheadingtalmud!102}
+\biblerefmap{Dam}{3@\indexheadingtalmud!102}
+\biblerefmap{Kilayim}{3@\indexheadingtalmud!103}
+\biblerefmap{Kil}{3@\indexheadingtalmud!103}
+\biblerefmap{Sheviit}{3@\indexheadingtalmud!104}
+\biblerefmap{Shevi}{3@\indexheadingtalmud!104}
+\biblerefmap{Terumoth}{3@\indexheadingtalmud!105}
+\biblerefmap{Ter}{3@\indexheadingtalmud!105}
+\biblerefmap{Maaseroth}{3@\indexheadingtalmud!106}
+\biblerefmap{MaasI}{3@\indexheadingtalmud!106}
+\biblerefmap{Maaser Sheni}{3@\indexheadingtalmud!107}
+\biblerefmap{MaasII}{3@\indexheadingtalmud!107}
+\biblerefmap{Allah}{3@\indexheadingtalmud!108}
+\biblerefmap{Chal}{3@\indexheadingtalmud!108}
+\biblerefmap{Orlah}{3@\indexheadingtalmud!109}
+\biblerefmap{Orl}{3@\indexheadingtalmud!109}
+\biblerefmap{Bikkurim}{3@\indexheadingtalmud!110}
+\biblerefmap{Bik}{3@\indexheadingtalmud!110}
+
+% Seder Moed
+\biblerefmap{Shabbath}{3@\indexheadingtalmud!111}
+\biblerefmap{Schab}{3@\indexheadingtalmud!111}
+\biblerefmap{Eruvim}{3@\indexheadingtalmud!112}
+\biblerefmap{Eruv}{3@\indexheadingtalmud!112}
+\biblerefmap{Pesahim}{3@\indexheadingtalmud!113}
+\biblerefmap{Pes}{3@\indexheadingtalmud!113}
+\biblerefmap{Sheqalim}{3@\indexheadingtalmud!114}
+\biblerefmap{Scheq}{3@\indexheadingtalmud!114}
+\biblerefmap{Yoma}{3@\indexheadingtalmud!115}
+\biblerefmap{Jom}{3@\indexheadingtalmud!115}
+\biblerefmap{Sukkah}{3@\indexheadingtalmud!116}
+\biblerefmap{Suk}{3@\indexheadingtalmud!116}
+\biblerefmap{Betzah}{3@\indexheadingtalmud!117}
+\biblerefmap{Bez}{3@\indexheadingtalmud!117}
+\biblerefmap{Yom tov}{3@\indexheadingtalmud!117}
+\biblerefmap{YomT}{3@\indexheadingtalmud!117}
+\biblerefmap{Rosh hashana}{3@\indexheadingtalmud!118}
+\biblerefmap{RHasch}{3@\indexheadingtalmud!118}
+\biblerefmap{Taanith}{3@\indexheadingtalmud!119}
+\biblerefmap{Taan}{3@\indexheadingtalmud!119}
+\biblerefmap{Megillah}{3@\indexheadingtalmud!120}
+\biblerefmap{Meg}{3@\indexheadingtalmud!120}
+\biblerefmap{Moed Katan}{3@\indexheadingtalmud!121}
+\biblerefmap{MQat}{3@\indexheadingtalmud!121}
+\biblerefmap{Hagigah}{3@\indexheadingtalmud!122}
+\biblerefmap{Khag}{3@\indexheadingtalmud!122}
+
+% Seder Naschim
+\biblerefmap{Yevamoth}{3@\indexheadingtalmud!123}
+\biblerefmap{Jew}{3@\indexheadingtalmud!123}
+\biblerefmap{Kethobboth}{3@\indexheadingtalmud!124}
+\biblerefmap{Ket}{3@\indexheadingtalmud!124}
+\biblerefmap{Nedarim}{3@\indexheadingtalmud!125}
+\biblerefmap{Ned}{3@\indexheadingtalmud!125}
+\biblerefmap{Nazir}{3@\indexheadingtalmud!126}
+\biblerefmap{Nas}{3@\indexheadingtalmud!126}
+\biblerefmap{Gittin}{3@\indexheadingtalmud!127}
+\biblerefmap{Git}{3@\indexheadingtalmud!127}
+\biblerefmap{Sotah}{3@\indexheadingtalmud!128}
+\biblerefmap{Sot}{3@\indexheadingtalmud!128}
+\biblerefmap{Kiddushin}{3@\indexheadingtalmud!129}
+\biblerefmap{Qid}{3@\indexheadingtalmud!129}
+
+% Seder Nesikin
+\biblerefmap{Bava Kamma}{3@\indexheadingtalmud!130}
+\biblerefmap{BQam}{3@\indexheadingtalmud!130}
+\biblerefmap{Bava Metzia}{3@\indexheadingtalmud!131}
+\biblerefmap{BMez}{3@\indexheadingtalmud!131}
+\biblerefmap{Bava Bathra}{3@\indexheadingtalmud!132}
+\biblerefmap{BBat}{3@\indexheadingtalmud!132}
+\biblerefmap{Sanhedrin}{3@\indexheadingtalmud!133}
+\biblerefmap{Sanh}{3@\indexheadingtalmud!133}
+\biblerefmap{Makkoth}{3@\indexheadingtalmud!134}
+\biblerefmap{Makk}{3@\indexheadingtalmud!134}
+\biblerefmap{Shevuoth}{3@\indexheadingtalmud!135}
+\biblerefmap{Schewu}{3@\indexheadingtalmud!135}
+\biblerefmap{Eduyyoth}{3@\indexheadingtalmud!136}
+\biblerefmap{Edu}{3@\indexheadingtalmud!136}
+\biblerefmap{Avodah Zarah}{3@\indexheadingtalmud!137}
+\biblerefmap{AvZara}{3@\indexheadingtalmud!137}
+\biblerefmap{Avoth}{3@\indexheadingtalmud!138}
+\biblerefmap{Av}{3@\indexheadingtalmud!138}
+\biblerefmap{Horayoth}{3@\indexheadingtalmud!139}
+\biblerefmap{Hor}{3@\indexheadingtalmud!139}
+
+% Seder Kodaschim
+\biblerefmap{Zevahim}{3@\indexheadingtalmud!140}
+\biblerefmap{Zev}{3@\indexheadingtalmud!140}
+\biblerefmap{Menahoth}{3@\indexheadingtalmud!141}
+\biblerefmap{Men}{3@\indexheadingtalmud!141}
+\biblerefmap{Hullin}{3@\indexheadingtalmud!142}
+\biblerefmap{Chul}{3@\indexheadingtalmud!142}
+\biblerefmap{Bekhoroth}{3@\indexheadingtalmud!143}
+\biblerefmap{Bekh}{3@\indexheadingtalmud!143}
+\biblerefmap{Arakhin}{3@\indexheadingtalmud!144}
+\biblerefmap{Ar}{3@\indexheadingtalmud!144}
+\biblerefmap{Temurah}{3@\indexheadingtalmud!145}
+\biblerefmap{Tem}{3@\indexheadingtalmud!145}
+\biblerefmap{Kerithoth}{3@\indexheadingtalmud!146}
+\biblerefmap{Ker}{3@\indexheadingtalmud!146}
+\biblerefmap{Meila}{3@\indexheadingtalmud!147}
+\biblerefmap{Meil}{3@\indexheadingtalmud!147}
+\biblerefmap{Tamid}{3@\indexheadingtalmud!148}
+\biblerefmap{Tam}{3@\indexheadingtalmud!148}
+\biblerefmap{Middoth}{3@\indexheadingtalmud!149}
+\biblerefmap{Midd}{3@\indexheadingtalmud!149}
+\biblerefmap{Kinnim}{3@\indexheadingtalmud!150}
+\biblerefmap{Qin}{3@\indexheadingtalmud!150}
+
+% Seder Taharot
+\biblerefmap{Kelim}{3@\indexheadingtalmud!151}
+\biblerefmap{Kel}{3@\indexheadingtalmud!151}
+\biblerefmap{Ohaloth}{3@\indexheadingtalmud!152}
+\biblerefmap{Ohal}{3@\indexheadingtalmud!152}
+\biblerefmap{Negaim}{3@\indexheadingtalmud!153}
+\biblerefmap{Neg}{3@\indexheadingtalmud!153}
+\biblerefmap{Parah}{3@\indexheadingtalmud!154}
+\biblerefmap{Par}{3@\indexheadingtalmud!154}
+\biblerefmap{Tohoroth}{3@\indexheadingtalmud!155}
+\biblerefmap{Teh}{3@\indexheadingtalmud!155}
+\biblerefmap{Miqvaoth}{3@\indexheadingtalmud!156}
+\biblerefmap{Miq}{3@\indexheadingtalmud!156}
+\biblerefmap{Niddah}{3@\indexheadingtalmud!157}
+\biblerefmap{Nid}{3@\indexheadingtalmud!157}
+\biblerefmap{Makhshirin}{3@\indexheadingtalmud!158}
+\biblerefmap{Maksh}{3@\indexheadingtalmud!158}
+\biblerefmap{Zavim}{3@\indexheadingtalmud!159}
+\biblerefmap{Zab}{3@\indexheadingtalmud!159}
+\biblerefmap{Tevul Yom}{3@\indexheadingtalmud!160}
+\biblerefmap{TevY}{3@\indexheadingtalmud!160}
+\biblerefmap{Yadayim}{3@\indexheadingtalmud!161}
+\biblerefmap{Yad}{3@\indexheadingtalmud!161}
+\biblerefmap{Olatzin}{3@\indexheadingtalmud!162}
+\biblerefmap{Uqz}{3@\indexheadingtalmud!162}
+  
+
+  \biblerefmap{Judith}{4@\indexheadingextra!200}
+  \biblerefmap{Wisdom}{4@\indexheadingextra!201}
+  \biblerefmap{Tobit}{4@\indexheadingextra!202}
+  \biblerefmap{Sirach}{4@\indexheadingextra!203}
+  \biblerefmap{Ecclesiasticus}{4@\indexheadingextra!203}
+  \biblerefmap{Baruch}{4@\indexheadingextra!204}
+  \biblerefmap{Maccabees1}{4@\indexheadingextra!205}
+  \biblerefmap{Maccabees2}{4@\indexheadingextra!206}
+
+  \biblerefmap{1 Esdras}{4@\indexheadingextra!208}
+  \biblerefmap{2 Esdras}{4@\indexheadingextra!209}
+
+}
+
+
+%%% \iibibleverse: nur Registereintrag, keine Ausgabe im Text
+%% Dasselbe leistet \ibible aus dem Paket bibleref.
+\newcommand*{\iibibleverse}{\ibible}
+
+
+%%% Trennbare Buchnamen bei bibleref(-german)
+%% Einige Stile (z.B. LThK, Lutherbibel) setzen zwischen "1." und Buchname
+%% sowie zwischen Buchname und Kapitel \, (einen \kern). Ohne Leerraum
+%% (glue) vor dem Wort trennt TeX den Buchnamen aber nie, lange Namen wie
+%% "1. Korintherbrief 7,25" ragen dann über den Rand. Ersatz: gleich
+%% breiter Leerraum, an dem nicht umbrochen wird, der aber die Trennung
+%% erlaubt. Wird nach jedem \biblerefstyle und \biblerefformat angewandt.
+\makeatletter
+\newcommand*{\BRthinspace}{\nobreak\hskip.16667em\relax}
+\newcommand*{\mhs@BRfixspaces}{%
+  \patchcmd{\BRbooknumberstyle}{\,}{\BRthinspace}{}{}%
+  \patchcmd{\BRepistlenumberstyle}{\,}{\BRthinspace}{}{}%
+  \patchcmd{\BRbkchsep}{\,}{\BRthinspace}{}{}}
+\apptocmd{\biblerefstyle}{\mhs@BRfixspaces}{}{\PackageWarning{mhs}{Konnte \string\biblerefstyle\space nicht erweitern}}
+\ifdefined\biblerefformat
+  \apptocmd{\biblerefformat}{\mhs@BRfixspaces}{}{\PackageWarning{mhs}{Konnte \string\biblerefformat\space nicht erweitern}}
+\fi
+\mhs@BRfixspaces
+\makeatother

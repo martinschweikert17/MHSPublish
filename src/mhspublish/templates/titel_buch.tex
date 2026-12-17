@@ -1,0 +1,32 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Titelei
+
+@@FRONTMATTER@@
+%% Diese Seite serifenlos
+{\sffamily
+\thispagestyle{empty}
+\begin{flushright}
+  \vspace*{\baselineskip}
+  {\Large \fmauthor\par}
+  \vspace{0.167\textheight}
+  {\Huge\bfseries \fmtitle\par}
+  \vspace{\baselineskip}
+  {\LARGE\itshape \fmsubtitle\par}
+  \vfill
+  {\large \fmyear\par}
+  \vspace*{3\baselineskip}
+\end{flushright}
+}
+\newpage
+
+%% Impressum
+\thispagestyle{empty}
+\vspace*{\fill}                   % Der Text soll am Seitenende stehen
+\begin{addmargin}[0em]{5em}
+  \fmcopyright\par
+  \fmlegalblurb\par
+  \fmeditor\par
+  \fmcontact\par
+\end{addmargin}
+\newpage
+@@DEDICATION@@

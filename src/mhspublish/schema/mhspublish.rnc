@@ -1,0 +1,500 @@
+# Erzeugt aus spec.py mit: python -m mhspublish.schema
+
+# heading und block: Dateien für <include>
+start = e.document | e.heading | e.block
+
+limits =
+  attribute lang { list { ("de" | "en")+ } }?,
+  attribute only { list { ("pdf" | "epub")+ } }?
+
+e.document =
+  element document {
+    attribute type { "book" | "scrbook" | "report" | "scrreprt" | "article" | "scrartcl" | "scrarticle" },
+    attribute lang { "de" | "en" }?,
+    attribute top { "part" | "chapter" | "section" | "subsection" | "subsubsection" | "paragraph" | "subparagraph" }?,
+    (e.meta & e.preamble? & e.front? & e.back? & (text | e.anchor | e.bible | e.bibliography | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
+  }
+
+e.meta =
+  element meta {
+    limits,
+    (e.title+ & (e.author | e.contact | e.dedication | e.define | e.description | e.keywords | e.legal | e.publisher | e.subtitle | e.year)*)
+  }
+
+e.preamble =
+  element preamble {
+    text
+  }
+
+e.front =
+  element front {
+    limits,
+    (text | e.anchor | e.bible | e.bibliography | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.back =
+  element back {
+    limits,
+    (text | e.anchor | e.bible | e.bibliography | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.heading =
+  element heading {
+    attribute id { xsd:string { pattern = "[A-Za-z0-9_.:\-]+" } }?,
+    attribute numbered { "yes" | "no" }?,
+    attribute toc { "yes" | "no" }?,
+    limits,
+    (e.title+ & (text | e.anchor | e.bible | e.bibliography | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
+  }
+
+e.title =
+  element title {
+    attribute short { text }?,
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.p =
+  element p {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.block =
+  element block {
+    limits,
+    (text | e.anchor | e.bible | e.bibliography | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.include =
+  element include {
+    attribute src { text },
+    limits,
+    empty
+  }
+
+e.list =
+  element list {
+    ((attribute type { "number" | "alpha" | "roman" }, attribute start { xsd:string { pattern = "[0-9]+" } }?, attribute continue { "yes" | "no" }?)
+     | attribute type { "bullet" | "plain" }?),
+    attribute compact { "yes" | "no" }?,
+    limits,
+    e.item+
+  }
+
+e.terms =
+  element list {
+    attribute type { "terms" },
+    attribute compact { "yes" | "no" }?,
+    limits,
+    e.term+
+  }
+
+e.item =
+  element item {
+    limits,
+    (text | e.anchor | e.bible | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.term =
+  element item {
+    attribute term { text },
+    limits,
+    (text | e.anchor | e.bible | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.quote =
+  element quote {
+    limits,
+    (text | e.anchor | e.bible | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.center =
+  element center {
+    limits,
+    (text | e.anchor | e.bible | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.right =
+  element right {
+    limits,
+    (text | e.anchor | e.bible | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.minihead =
+  element minihead {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.verbatim =
+  element verbatim {
+    limits,
+    text
+  }
+
+e.rule =
+  element rule {
+    limits,
+    empty
+  }
+
+e.pagebreak =
+  element pagebreak {
+    limits,
+    empty
+  }
+
+e.toc =
+  element toc {
+    attribute of { "contents" | "figures" | "tables" }?,
+    limits,
+    empty
+  }
+
+e.table =
+  element table {
+    attribute cols { text }?,
+    attribute id { xsd:string { pattern = "[A-Za-z0-9_.:\-]+" } }?,
+    attribute style { "booktabs" | "lines" | "plain" }?,
+    attribute width { text }?,
+    attribute justify { "left" | "full" }?,
+    attribute valign { "top" | "middle" | "bottom" }?,
+    attribute spacing { text }?,
+    attribute split { "yes" | "no" }?,
+    attribute float { "yes" | "no" }?,
+    limits,
+    (e.caption* & e.column* & e.tr+)
+  }
+
+e.column =
+  element column {
+    attribute justify { "left" | "center" | "right" | "full" }?,
+    attribute width { text }?,
+    attribute heading { text }?,
+    limits,
+    empty
+  }
+
+e.caption =
+  element caption {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.tr =
+  element tr {
+    limits,
+    (e.td | e.th)*
+  }
+
+e.th =
+  element th {
+    attribute span { xsd:string { pattern = "[0-9]+" } }?,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.td =
+  element td {
+    attribute span { xsd:string { pattern = "[0-9]+" } }?,
+    (text | e.anchor | e.bible | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.q | e.quote | e.ref | e.right | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.figure =
+  element figure {
+    attribute src { text },
+    attribute width { xsd:string { pattern = "[0-9]+(\.[0-9]+)?(cm|mm|em|pt|%)" } }?,
+    attribute height { xsd:string { pattern = "[0-9]+(\.[0-9]+)?(cm|mm|em|pt)" } }?,
+    attribute id { xsd:string { pattern = "[A-Za-z0-9_.:\-]+" } }?,
+    limits,
+    (e.caption)*
+  }
+
+e.bibliography =
+  element bibliography {
+    attribute title { text }?,
+    attribute keys { text }?,
+    attribute also { text }?,
+    limits,
+    empty
+  }
+
+e.printindex =
+  element printindex {
+    attribute name { xsd:string { pattern = "[a-z]+" } }?,
+    attribute title { text }?,
+    limits,
+    empty
+  }
+
+e.q =
+  element q {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.fn =
+  element fn {
+    limits,
+    (text | e.anchor | e.bible | e.block | e.br | e.center | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.q | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+  }
+
+e.ref =
+  element ref {
+    attribute to { text },
+    attribute show { "full" | "number" | "title" | "page" }?,
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.math | e.num | e.person | e.q | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.anchor =
+  element anchor {
+    attribute id { xsd:string { pattern = "[A-Za-z0-9_.:\-]+" } },
+    attribute title { text }?,
+    limits,
+    empty
+  }
+
+e.link =
+  element link {
+    attribute href { text },
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.math | e.num | e.person | e.q | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.math =
+  element math {
+    attribute display { "yes" | "no" }?,
+    limits,
+    text
+  }
+
+e.tex =
+  element tex {
+    limits,
+    text
+  }
+
+e.br =
+  element br {
+    limits,
+    empty
+  }
+
+e.cite =
+  element cite {
+    attribute key { text },
+    attribute at { text }?,
+    attribute note { "yes" | "no" }?,
+    attribute show { "short" | "title" | "full" }?,
+    limits,
+    empty
+  }
+
+e.index =
+  element index {
+    attribute name { xsd:string { pattern = "[a-z]+" } }?,
+    attribute sort { text }?,
+    limits,
+    (text | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.link | e.math | e.num | e.person | e.q | e.sc | e.span | e.strong | e.sub | e.sup | e.translit | e.use | e.version | e.yhwh)*
+  }
+
+e.define =
+  element define {
+    attribute name { xsd:string { pattern = "[A-Za-z]+" } },
+    limits,
+    (text | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.version | e.vn | e.yhwh)*
+  }
+
+e.use =
+  element use {
+    attribute name { xsd:string { pattern = "[A-Za-z]+" } },
+    limits,
+    empty
+  }
+
+e.foreign =
+  element foreign {
+    attribute language { "de" | "en" | "fr" | "la" | "it" | "es" | "nl" },
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.bible =
+  element bible {
+    attribute ref { text },
+    attribute index { "yes" | "no" }?,
+    attribute show { "full" | "chapter" | "verse" | "none" }?,
+    limits,
+    empty
+  }
+
+e.verse =
+  element verse {
+    attribute ref { text }?,
+    attribute bible { text }?,
+    attribute index { "yes" | "no" }?,
+    attribute quotes { "yes" | "no" }?,
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.p | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.version =
+  element version {
+    attribute key { text },
+    attribute long { "yes" | "no" }?,
+    limits,
+    empty
+  }
+
+e.hebrew =
+  element hebrew {
+    attribute translit { text }?,
+    attribute cj { text }?,
+    attribute show { "both" | "original" | "translit" }?,
+    limits,
+    text
+  }
+
+e.greek =
+  element greek {
+    attribute translit { text }?,
+    attribute show { "both" | "original" | "translit" }?,
+    limits,
+    text
+  }
+
+e.yhwh =
+  element yhwh {
+    attribute case { "nom" | "gen" | "dat" | "acc" }?,
+    attribute cap { "yes" | "no" }?,
+    attribute article { "yes" | "no" }?,
+    limits,
+    empty
+  }
+
+e.vn =
+  element vn {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.hl =
+  element hl {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.translit =
+  element translit {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.em =
+  element em {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.strong =
+  element strong {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.sc =
+  element sc {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.sup =
+  element sup {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.sub =
+  element sub {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.code =
+  element code {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.person =
+  element person {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.span =
+  element span {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.num =
+  element num {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.subtitle =
+  element subtitle {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.author =
+  element author {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.year =
+  element year {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.publisher =
+  element publisher {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.legal =
+  element legal {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.contact =
+  element contact {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.dedication =
+  element dedication {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.description =
+  element description {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }
+
+e.keywords =
+  element keywords {
+    limits,
+    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
+  }

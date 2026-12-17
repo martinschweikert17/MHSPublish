@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="article" lang="de">
+  <meta>
+    <title lang="de">Tabellen, Bilder, Literatur, Register</title>
+    <title lang="en">Tables, Figures, Literature, Index</title>
+    <author>Vorname Nachname</author>
+    <define name="heiden" lang="de">Heiden</define>
+    <define name="heiden" lang="en">gentiles</define>
+  </meta>
+
+  <toc/>
+
+  <heading id="tab">
+    <title lang="de">Tabellen</title>
+    <title lang="en">Tables</title>
+
+    <span lang="de">Siehe <ref to="t1"/> und <ref to="b1"/>.<index>Tabelle!mehrseitige</index></span>
+    <span lang="en">See <ref to="t1"/> and <ref to="b1"/>.<index>table!multi-page</index></span>
+
+    <!-- l c r: so breit wie der Inhalt; X C R: teilen sich den Rest, mit Umbruch -->
+    <table id="t1" cols="l X R">
+      <caption lang="de">Größen &amp; Preise</caption>
+      <caption lang="en">Sizes &amp; prices</caption>
+      <tr><th>Nr.</th><th>Text</th><th>Preis</th></tr>
+      <tr><td>1</td><td>Langer Text, der in der Zelle umbrochen wird, weil die Spalte flexibel ist.<fn>Fußnote in der Tabelle.</fn></td><td>10 %</td></tr>
+      <tr><td>[2]</td><td>Zwei Absätze.
+
+        Der zweite<br/>mit Umbruch.</td><td>20 %</td></tr>
+      <tr lang="de"><td>3</td><td span="2">Nur deutsch, über zwei Spalten: ein Text, der lang genug ist, um umbrochen zu werden, wenn er breiter als die Seite ist.</td></tr>
+      <tr lang="en"><td>3</td><td span="2">English only.</td></tr>
+    </table>
+
+    <table cols="l 3cm X" style="lines">
+      <tr><th>A</th><th>B</th><th>C</th></tr>
+      <tr><td>eins</td><td>feste Breite mit Umbruch</td><td><list><item>Punkt</item><item>Punkt</item></list></td></tr>
+      <tr><th>Summe</th><td span="2">gemischt</td></tr>
+    </table>
+  </heading>
+
+  <heading>
+    <title lang="de">Bilder</title>
+    <title lang="en">Figures</title>
+    <figure src="bild.png" width="60%" id="b1">
+      <caption>Ein <em>Verlauf</em></caption>
+    </figure>
+    Text.
+  </heading>
+
+  <heading>
+    <title lang="de">Literatur und Register</title>
+    <title lang="en">Literature and Index</title>
+    Im Text: <cite key="MUSTER" at="188"/>. Als Fußnote:<cite key="GRAMMATIK" at="Kapitel 2 [neu]" note="yes"/>
+    Nur Titel: <cite key="MUSTER" show="title"/>.
+    <index>Ägypten</index><index>Zebra</index><index>Straße</index><index>Apfel</index>
+    <index><em>kursiv</em> @ und | Zeichen</index>
+    Die <use name="heiden"/> sagen <foreign language="fr">« c’est la vie ! »</foreign>.
+  </heading>
+
+  <back>
+    <printindex title="Sach- und Personenregister" lang="de"/>
+    <printindex title="Subject Index" lang="en"/>
+    <bibliography also="GRAMMATIK"/>
+    <bibliography title="Software" keys="WERKZEUG"/>
+  </back>
+</document>

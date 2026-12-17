@@ -1,0 +1,23 @@
+
+%% Trennzeichen in Versreihen (Dtn 28,18.21), im Deutschen mit Sollbruchstelle
+\ifbool{LANG_DE}{
+  \newcommand{\elemsep}{\-"".}
+}{
+  \newcommand{\elemsep}{.}
+}
+
+%% Format der Bibelstellen
+\ifbool{LANG_DE}{
+
+  \biblerefstyle{@@STYLEDE@@}
+  \biblerefformat{@@FORMAT@@}
+
+}%LANG_DE
+
+\ifbool{LANG_EN}{
+
+  \biblerefstyle{@@STYLEEN@@}
+  \mapenglishbooks               % Gliederung des Registers
+
+}%LANG_EN
+

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<heading id="anfang">
+  <title>Der Anfang<fn>Eine Fußnote im Titel.</fn></title>
+
+  Eine Datei besteht aus einem <code>&lt;heading&gt;</code>. Formeln: <math>E = mc^2</math>,
+  Wasser ist H<sub>2</sub>O.
+
+  <list type="number">
+    <item>Verschachtelte Listen
+      <list compact="yes">
+        <item>gehen auch</item>
+        <item>im E-Book</item>
+      </list>
+    </item>
+    <item>Zweitens</item>
+  </list>
+</heading>

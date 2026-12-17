@@ -1,0 +1,20 @@
+
+%% Register (makeindex mit dem Stil mhs.ist, siehe latexmkrc)
+\usepackage{multind}
+@@MAKEINDEX@@
+\newcommand{\idx}[1]{\index{general}{#1}} % das normale Register
+@@SCRIPTURE@@\newcommand{\registername}{\ifbool{LANG_DE}{Register}{Index}}
+\newcommand{\indexlevel}{@@LEVEL@@}        % Ebene im Inhaltsverzeichnis
+\newcommand{\scripturename}{\ifbool{LANG_DE}{Schriftstellen}{Scripture Index}}
+%% Überschrift wie im übrigen Dokument, mit Sprungziel fürs Lesezeichen
+%% (ersetzt \printindex aus multind, https://ctan.org/pkg/multind)
+\makeatletter
+\def\printindex#1#2{\@restonecoltrue\if@twocolumn\@restonecolfalse\fi
+  \columnseprule \z@ \columnsep 35pt
+  \newpage \twocolumn[{\phantomsection
+    \usekomafont{disposition}\usekomafont{\indexlevel}#2\par\vskip4ex}]%
+  \markboth{#2}{#2}%
+  \addcontentsline{toc}{\indexlevel}{#2}%
+  \@input{#1.ind}%
+  \if@twocolumn\if@restonecol\onecolumn\fi\fi}
+\makeatother

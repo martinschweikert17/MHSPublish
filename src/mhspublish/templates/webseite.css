@@ -1,0 +1,12 @@
+
+/* nur als Webseite */
+body { max-width: 45em; margin: 2em auto; padding: 0 1em; }
+div.wide { overflow-x: auto; }
+a:hover { color: #005faf; }
+a.noteref { position: relative; }
+a.noteref:hover::after, a.noteref:focus::after {
+  content: attr(data-note); position: absolute; bottom: 1.6em; left: 0; z-index: 1;
+  width: max-content; max-width: 20em; padding: 0.5em 0.7em; border-radius: 4px;
+  background: #333; color: #fff; font: 1.1em/1.4 serif; text-align: left;
+}
+@media print { a.noteref::after { display: none; } }

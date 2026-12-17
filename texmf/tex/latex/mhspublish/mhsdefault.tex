@@ -1,0 +1,234 @@
+%% mhsdefault.tex - part of MHSPublish, MIT license (see LICENSE)
+
+%%% Es gibt 3 Methoden, mit dem scharfen s umzugehen, zwischen denen
+%%% per Parameter umgeschaltet werden kann. Im Text ist das scharfe s
+%%% durch {\sz} zu kodieren, in Zitaten durch {\szquoted}
+
+%%% 1. Die normale Neue Rechtschreibung: scharfes s kann im Text auftauchen und
+%%% wird in Zitaten immer verwendet  - Parameter "SZ_NORMAL"
+
+%%% 2. Im Text wird scharfes s immer durch "ss" ersetzt, in Zitaten
+%%% wird scharfes s verwendet - Parameter "SZ_AGGRESSIV"
+
+%%% 3. Radikal: scharfes s wird immer durch "ss" ersetzt, auch in
+%%% Zitaten - Parameter "SZ_RADIKAL"
+
+%% Sicher stellen, dass eine Methode aktiviert ist
+\ifbool{SZ_NORMAL}{
+}{
+  \ifbool{SZ_AGGRESSIV}{
+  }{
+    \ifbool{SZ_RADIKAL}{
+    }{
+      \booltrue{SZ_NORMAL}
+    }
+  }
+}
+
+% Fall 1: normal
+\ifbool{SZ_NORMAL}{
+  \newcommand{\sz}{\ss}
+  \newcommand{\szquoted}{\ss}
+}       
+
+
+% Fall 2: aggressiv
+\ifbool{SZ_AGGRESSIV}{
+  \newcommand{\sz}{ss}
+  \newcommand{\szquoted}{\ss}
+}
+
+% Fall 3: radikal
+\ifbool{SZ_RADIKAL}{
+  \newcommand{\sz}{ss}
+  \newcommand{\szquoted}{ss}
+}
+
+
+%%% Der Gottesname
+%%%
+%%% 4 Möglichkeiten:
+%%% - JHWH        veranlasst durch JHWH_JHWH
+%%% - Jahve       veranlasst durch JHWH_Jahwe
+%%% - HERR        veranlasst durch JHWH_HERR
+%%% - Tetragramm  veranlasst durch JHWH
+%%%
+%%% Default ist JHWH
+
+
+%% Sicher stellen, dass eine Methode aktiviert ist
+\ifbool{JHWH}{
+}{ 
+  \ifbool{JHWH_JHWH}{
+  }{
+    \ifbool{JHWH_Jahwe}{
+    }{
+      \ifbool{JHWH_HERR}{
+      }{
+        \booltrue{JHWH_JHWH}
+      }
+    }
+  }
+}
+
+\ifbool{JHWH_JHWH}{
+\newcommand{\jhwh}{JHWH}        % Für den Index
+\newcommand{\jhwhNU}{JHWH}      % Nominativ, Grossbuchstabe
+\newcommand{\jhwhNL}{JHWH}      % Nominativ, Kleinbuchstabe
+\newcommand{\jhwhGU}{JHWHs}     % Genitiv, Grossbuchstabe
+\newcommand{\jhwhGL}{JHWHs}     % Genitiv, Kleinbuchstabe
+\newcommand{\jhwhDU}{JHWH}  % Dativ, Grossbuchstabe
+\newcommand{\jhwhDL}{JHWH}  % Dativ, Kleinbuchstabe
+\newcommand{\jhwhDUA}{Dem JHWH}  % Dativ, Grossbuchstabe, Artikel
+\newcommand{\jhwhDLA}{dem JHWH}  % Dativ, Kleinbuchstabe, Artikel
+\newcommand{\jhwhAU}{JHWH}      % Akkusativ, Grossbuchstabe
+\newcommand{\jhwhAL}{JHWH}      % Akkusativ, Kleinbuchstabe
+}
+
+\ifbool{JHWH}{
+\newcommand{\jhwh}  {{\larger[1]\cjRL{yhwh}}}
+\newcommand{\jhwhNU}{{\larger[1]\cjRL{yhwh}}}
+\newcommand{\jhwhNL}{{\larger[1]\cjRL{yhwh}}}
+\newcommand{\jhwhGU}{{\larger[1]\cjRL{yhwh}}s}
+\newcommand{\jhwhGL}{{\larger[1]\cjRL{yhwh}}s}
+\newcommand{\jhwhDU}{{\larger[1]\cjRL{yhwh}}}
+\newcommand{\jhwhDL}{{\larger[1]\cjRL{yhwh}}}
+\newcommand{\jhwhDUA}{{\larger[1]\cjRL{yhwh}}}
+\newcommand{\jhwhDLA}{{\larger[1]\cjRL{yhwh}}}
+\newcommand{\jhwhAU}{{\larger[1]\cjRL{yhwh}}}
+\newcommand{\jhwhAL}{{\larger[1]\cjRL{yhwh}}}
+}
+
+\ifbool{JHWH_Jahwe}{
+\newcommand{\jhwh}{Jahwe}
+\newcommand{\jhwhNU}{Jahwe}
+\newcommand{\jhwhNL}{Jahwe}
+\newcommand{\jhwhGU}{Jahwes}
+\newcommand{\jhwhGL}{Jahwes}
+\newcommand{\jhwhDU}{Jahwe}
+\newcommand{\jhwhDL}{Jahwe}
+\newcommand{\jhwhDUA}{Dem Jahwe}
+\newcommand{\jhwhDLA}{dem Jahwe}
+\newcommand{\jhwhAU}{Jahwe}
+\newcommand{\jhwhAL}{Jahwe}
+}
+
+\ifbool{JHWH_HERR}{
+\newcommand{\jhwh}{HERR}
+\newcommand{\jhwhNU}{Der HERR}
+\newcommand{\jhwhNL}{der HERR}
+\newcommand{\jhwhGU}{Des HERRn}
+\newcommand{\jhwhGL}{des HERRn}
+\newcommand{\jhwhDU}{Dem HERRn}
+\newcommand{\jhwhDL}{dem HERRn}
+\newcommand{\jhwhDUA}{Dem HERRn}
+\newcommand{\jhwhDLA}{dem HERRn}
+\newcommand{\jhwhAU}{Den HERRn}
+\newcommand{\jhwhAL}{den HERRn}
+}
+
+
+
+%%% "Teil" ohne Seitenzahlen
+%% Funktioniert aber nur in scrbook, daher sollte das im Hauptdokument passieren
+%\renewcommand*{\partpagestyle}{empty}
+
+
+
+%%% Römische Seitenzahlen wieder normal (Standard von LaTeX)
+%% babel-greek (greek.ldf) definiert \@roman und \@Roman so um, dass sie
+%% {\fontencoding{T1}\selectfont xiii} liefern, damit römische Ziffern in
+%% griechischem Text nicht griechisch gesetzt werden. Diese Form landet
+%% aber auch in .idx- und .toc-Dateien, und makeindex lehnt alle
+%% Registereinträge von Seiten mit römischer Seitenzahl ab ("Illegal space
+%% within numerals"). Nachteil der Rücksetzung: ein \roman mitten in
+%% griechischem Text erschiene griechisch. Muss nach babel stehen.
+\edef\mhsRestoreAtCatcode{\catcode64=\the\catcode64\relax}
+\catcode64=11
+\def\@roman#1{\romannumeral#1}
+\def\@Roman#1{\expandafter\@slowromancap\romannumeral#1@}
+\mhsRestoreAtCatcode
+
+
+%%% Überstehende Zeilen vermeiden ("Overfull \hbox")
+%% Lange URLs dürfen an jedem Zeichen umbrochen werden (url.sty bricht
+%% z.B. nicht an Bindestrichen um, lange URLs ragten weit über den Rand)
+\usepackage{xurl}
+
+%% Inhaltsverzeichnis: Platz für drei- und vierstellige Seitenzahlen
+%% (Standard 1.55em reicht, besonders in fetter Schrift, nur für zweistellige)
+\edef\mhsRestoreAtCatcode{\catcode64=\the\catcode64\relax}
+\catcode64=11
+\renewcommand*{\@pnumwidth}{3em}
+\renewcommand*{\@tocrmarg}{4em}
+\mhsRestoreAtCatcode
+
+%% Absätze, die sich sonst nicht ohne Überstand umbrechen lassen (viele
+%% Bibelstellen, griechische/hebräische Wörter), dürfen etwas größere
+%% Wortabstände bekommen; gut setzbare Absätze bleiben unverändert
+\setlength{\emergencystretch}{3em}
+
+
+%%% Tabellen: Spaltentyp L
+%% Wie X (tabularx, xltabular), aber linksbündig im Flattersatz statt im
+%% Blocksatz; in schmalen Spalten entstehen so keine großen Wortabstände.
+%% Braucht das Paket array (von tabularx und xltabular geladen), das vor
+%% dieser Datei stehen muss. Ein L, das ein Dokument schon selbst
+%% definiert hat, bleibt unverändert.
+\ifdefined\newcolumntype
+  \expandafter\ifx\csname NC@find@L\endcsname\relax
+    \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+  \fi
+\fi
+
+
+%%% Zitieren von Grundtextwörtern
+%% (vorher in den einzelnen Dokumenten definiert)
+
+%% Zitieren eines griechischen Strings
+%% Nach dem griechischen Text wird die vorher aktive Sprache
+%% (z.B. ngerman oder english) wieder eingeschaltet.
+\DeclareRobustCommand{\quotegreek}[1]{%
+  \leavevmode
+  \edef\mhsQuoteGreekLang{\languagename}%
+  {\selectlanguage{polutonikogreek}#1}%
+  \selectlanguage{\mhsQuoteGreekLang}}
+
+%% Zitieren eines hebräischen Ausdrucks
+%% 1. Argument: cjhebrew-Ausdruck, z.B. {\larger[1]\cjRL{qr'}}
+%% 2. Argument: hebräische Zeichen (Unicode; pdflatex kann sie nicht
+%%    setzen, daher hier ignoriert; L2E kann Argumente 2 und 3 extrahieren)
+%% 3. Argument: Transliteration
+%% Ausgegeben werden die Argumente 1 und 3.
+\newcommand{\quotehebrew}[3]{#1 \transliteration{#3}}
+\newcommand{\quotehebrewhebrewonly}[3]{#1}
+\newcommand{\quotehebrewtransliterationonly}[3]{\transliteration{#3}}
+
+%% Hebräischer Ausdruck in Überschriften (Variante von \quotehebrew)
+%% 1. Argument: cjhebrew-Eingabe (ohne \cjRL und \larger)
+%% 2. Argument: Transliteration
+%% Beispiel: \subsection{\hdquotehebrew{`al:mAh}{al:mah}}
+%% (benötigt die Pakete cjhebrew und relsize)
+\DeclareRobustCommand{\hdquotehebrew}[2]{{\larger[1]\mdseries\upshape\cjRL{#1}} \transliteration{#2}}
+
+%% Umschriftzeichen für Alef (ʾ, U+02BE) und Ajin (ʿ, U+02BF)
+%% Mit utf8x (Paket ucs) erwartet \DeclareUnicodeCharacter eine
+%% Dezimalzahl (702/703), sonst (LaTeX-Kern, utf8) eine Hexzahl.
+\ifdefined\DeclareUnicodeCharacter
+  \expandafter\ifx\csname ver@ucs.sty\endcsname\relax
+    \DeclareUnicodeCharacter{02BE}{\textquoteright}
+    \DeclareUnicodeCharacter{02BF}{\textquoteleft}
+  \else
+    \DeclareUnicodeCharacter{702}{\textquoteright}
+    \DeclareUnicodeCharacter{703}{\textquoteleft}
+  \fi
+\fi
+
+%% Symbolische Befehle für manuell geschriebene Umschriften, weil sich
+%% ’ und ‘ im Quelltext kaum unterscheiden lassen:
+%%   \alef  -> ’ (wie tnach.el für ALEPH ausgibt)
+%%   \ayin  -> ‘ (wie tnach.el für AYIN ausgibt)
+%% Vor einem Buchstaben {} anhängen: \transliteration{\alef{}or},
+%% \transliteration{schama\ayin}
+\DeclareRobustCommand{\alef}{\textquoteright}
+\DeclareRobustCommand{\ayin}{\textquoteleft}

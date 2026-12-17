@@ -1,0 +1,87 @@
+%% Der Gottesname: genau eine Methode aktivieren
+\newbool{JHWH}         % Tetragramm in hebräischer Schrift
+\newbool{JHWH_JHWH}
+\newbool{JHWH_Jahwe}
+\newbool{JHWH_HERR}
+@@YHWH@@
+
+\input{übersetzungen}             % \biblename, \longbiblename
+\makeatletter
+\let\mhslongbiblename\longbiblename
+\renewcommand{\longbiblename}[1]{\textit{\mhslongbiblename{#1}}}
+\makeatother
+
+\newcommand{\transliteration}[1]{\textit{#1}}
+\newcommand{\versenumber}[1]{{\footnotesize #1}}
+\newcommand{\verseemphasis}[1]{@@EMPHASIS@@{#1}}
+\newcommand{\bibleverseformat}{quote} % Umgebung für abgesetzte Bibelverse
+
+%% Gemeinsame Definitionen: {\sz}, {\jhwhNL} ..., \quotegreek, \quotehebrew
+\input{mhsdefault}
+%% Wie \hdquotehebrew, aber ohne Umschrift
+\DeclareRobustCommand{\hdhebrew}[1]{{\larger[1]\mdseries\upshape\cjRL{#1}}}
+
+%% Wie \ibiblechvs und \ibiblevs, aber ohne Registereintrag
+%% (geändert aus dem Paket bibleref, LPPL 1.3, https://ctan.org/pkg/bibleref)
+\makeatletter
+\DeclareRobustCommand*{\biblechvs}{%
+  \let\@bv@current@bkchsep\BRbkchsep
+  \let\@bv@current@titlestyle\BRbooktitlestyle
+  \def\@bv@restore{%
+    \let\BRbkchsep\@bv@current@bkchsep
+    \let\BRbooktitlestyle\@bv@current@titlestyle}%
+  \def\BRbkchsep{}%
+  \def\BRbooktitlestyle##1{}%
+  \@bible@verse}
+\DeclareRobustCommand*{\biblevs}{%
+  \let\@bv@current@titlestyle\BRbooktitlestyle
+  \let\@bv@current@chapterstyle\BRchapterstyle
+  \let\@bv@current@bkchsep\BRbkchsep
+  \let\@bv@current@chvsep\BRchvsep
+  \def\@bv@restore{%
+    \let\BRbooktitlestyle\@bv@current@titlestyle
+    \let\BRchapterstyle\@bv@current@chapterstyle
+    \let\BRbkchsep\@bv@current@bkchsep
+    \let\BRchvsep\@bv@current@chvsep}%
+  \def\BRbooktitlestyle##1{}%
+  \def\BRchapterstyle##1{}%
+  \def\BRbkchsep{}%
+  \def\BRchvsep{}%
+  \@bible@verse}
+\makeatother
+
+%% bibleref.tex ordnet im Englischen nur die langen Buchnamen den Testamenten zu.
+%% \mapenglishbooks holt das für die Namen des gewählten Stils nach.
+\makeatletter
+\def\mhs@splitkey#1\relax#2\mhs@end{\def\mhs@key{#1}}
+\newcommand{\mhs@mapbook}[2]{%
+  \advance\count@ by 1
+  \begingroup\@bv@idxtrue\@bv@idxsort{\csname br@#2\endcsname}\endgroup
+  \expandafter\mhs@splitkey\@@bv@idxsort\relax\mhs@end
+  \edef\mhs@do{\noexpand\biblerefmap{\mhs@key}{#1!\ifnum\count@<10 0\fi\the\count@}}%
+  \mhs@do}
+\newcommand{\mapenglishbooks}{%
+  \count@=0
+  \forcsvlist{\mhs@mapbook{1@\indexheadingot}}{Genesis,Exodus,Leviticus,Numbers,%
+    Deuteronomy,Joshua,Judges,Ruth,ISamuel,IISamuel,IKings,IIKings,IChronicles,%
+    IIChronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,SongofSongs,%
+    Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,%
+    Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi}%
+  \forcsvlist{\mhs@mapbook{2@\indexheadingnt}}{Matthew,Mark,Luke,John,Acts,Romans,%
+    ICorinthians,IICorinthians,Galatians,Ephesians,Philippians,Colossians,%
+    IThessalonians,IIThessalonians,ITimothy,IITimothy,Titus,Philemon,Hebrews,James,%
+    IPeter,IIPeter,IJohn,IIJohn,IIIJohn,Jude,Revelation}}
+\makeatother
+
+%% PDF-Lesezeichen: dort sind weder Sprachumschaltung noch hebräische Schrift möglich
+\pdfstringdefDisableCommands{%
+  \def\hdquotehebrew#1#2{#2}%
+  \def\hdhebrew#1{}%
+  \def\quotegreek#1{#1}%
+  \def\bibleverse#1{#1 }%
+  \def\biblechvs#1{}%
+  \def\biblevs#1{}%
+  \def\elemsep{.}%
+  \def\larger[#1]{}%
+  \def\cjRL#1{JHWH}%
+}

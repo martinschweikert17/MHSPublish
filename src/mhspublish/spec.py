@@ -1,0 +1,274 @@
+"""Welche Elemente es gibt, was sie enthalten dürfen und welche Attribute sie haben."""
+
+import copy
+import re
+from dataclasses import dataclass, field
+
+from lxml import etree
+
+LANGS = ("de", "en")
+TARGETS = ("pdf", "epub")
+YESNO = ("yes", "no")
+
+INLINE = frozenset(
+    "em strong sc sup sub code q fn ref anchor link math num person br span tex "
+    "cite index use foreign "
+    "bible vn hl version hebrew greek translit yhwh".split()
+)
+BLOCKS = frozenset(
+    "p list quote verbatim center right rule pagebreak block minihead toc table figure verse".split()
+)
+FLOW = INLINE | BLOCKS          # in Listenpunkten, Zitaten, Fußnoten ...
+SECTION = FLOW | {"heading", "bibliography", "printindex", "include"}    # in Abschnitten
+CELL = FLOW - {"table", "toc", "pagebreak", "rule", "minihead"}
+NOTE = FLOW - {"fn", "table", "figure", "toc", "pagebreak", "minihead"}
+# Sprachen für <foreign>: Kürzel -> babel-Name
+FOREIGN = {"de": "ngerman", "en": "english", "fr": "french", "la": "latin", "it": "italian",
+           "es": "spanish", "nl": "dutch"}
+META = (
+    "title subtitle author year publisher legal contact dedication description keywords"
+).split()
+
+
+@dataclass(frozen=True)
+class Element:
+    children: frozenset = frozenset()
+    text: bool = True                          # ist Text erlaubt?
+    attrs: dict = field(default_factory=dict)  # Name -> erlaubte Werte oder None (beliebig)
+    required: tuple = ()
+    raw: bool = False                          # Inhalt wird 1:1 übernommen
+
+
+def _e(children=(), **kw) -> Element:
+    return Element(frozenset(children), **kw)
+
+
+JUSTIFY = ("left", "center", "right", "full")     # full: Blocksatz
+
+_EMPTY = dict(text=False)
+
+ELEMENTS: dict[str, Element] = {
+    # Dokument
+    "document": _e(SECTION | {"meta", "preamble", "front", "back"},
+                   attrs={"type": None, "lang": LANGS, "top": None}, required=("type",)),
+    "meta": _e({*META, "define"}, text=False),
+    "preamble": _e(raw=True),
+    "front": _e(SECTION),
+    "back": _e(SECTION),
+    "heading": _e(SECTION | {"title"},
+                  attrs={"id": None, "numbered": YESNO, "toc": YESNO}),
+    "title": _e(INLINE, attrs={"short": None}),
+    # Blöcke
+    "p": _e(INLINE | {"list"}),
+    "block": _e(SECTION),
+    "include": _e({"heading", "block"}, text=False, attrs={"src": None}, required=("src",)),
+    "list": _e({"item"}, text=False,
+               attrs={"type": ("bullet", "plain", "number", "alpha", "roman", "terms"),
+                      "continue": YESNO, "compact": YESNO, "start": None}),
+    "item": _e(FLOW, attrs={"term": None}),
+    "quote": _e(FLOW),
+    "center": _e(FLOW),
+    "right": _e(FLOW),
+    "minihead": _e(INLINE),
+    "verbatim": _e(raw=True),
+    "rule": _e(**_EMPTY),
+    "pagebreak": _e(**_EMPTY),
+    "toc": _e(text=False, attrs={"of": ("contents", "figures", "tables")}),
+    "table": _e({"caption", "column", "tr"}, text=False,
+                attrs={"cols": None, "id": None, "style": ("booktabs", "lines", "plain"), "width": None,
+                       "justify": ("left", "full"), "valign": ("top", "middle", "bottom"), "spacing": None,
+                       "split": YESNO, "float": YESNO}),
+    "column": _e(text=False, attrs={"justify": JUSTIFY, "width": None, "heading": None}),
+    "caption": _e(INLINE - {"fn", "index"}),
+    "tr": _e({"th", "td"}, text=False),
+    "th": _e(INLINE - {"fn", "index"}, attrs={"span": None}),
+    "td": _e(CELL, attrs={"span": None}),
+    "figure": _e({"caption"}, text=False, required=("src",),
+                 attrs={"src": None, "width": None, "height": None, "id": None}),
+    "bibliography": _e(text=False, attrs={"title": None, "keys": None, "also": None}),
+    "printindex": _e(text=False, attrs={"name": None, "title": None}),
+    # Im Text
+    "q": _e(INLINE),
+    "fn": _e(NOTE),
+    "ref": _e(INLINE - {"fn", "ref", "link"}, required=("to",),
+              attrs={"to": None, "show": ("full", "number", "title", "page")}),
+    "anchor": _e(text=False, attrs={"id": None, "title": None}, required=("id",)),
+    "link": _e(INLINE - {"fn", "ref", "link"}, attrs={"href": None}, required=("href",)),
+    "math": _e(raw=True, attrs={"display": YESNO}),
+    "tex": _e(raw=True),
+    "br": _e(**_EMPTY),
+    "cite": _e(text=False, required=("key",),
+               attrs={"key": None, "at": None, "note": YESNO, "show": ("short", "title", "full")}),
+    "index": _e(INLINE - {"fn", "index", "anchor", "ref", "cite", "br", "tex", "bible", "vn"},
+                attrs={"name": None, "sort": None}),
+    "define": _e(INLINE - {"fn", "index", "anchor", "use"}, attrs={"name": None}, required=("name",)),
+    "use": _e(text=False, attrs={"name": None}, required=("name",)),
+    "foreign": _e(INLINE, attrs={"language": tuple(FOREIGN)}, required=("language",)),
+}
+_SHOW = ("both", "original", "translit")
+ELEMENTS |= {
+    "bible": _e(text=False, required=("ref",),
+                attrs={"ref": None, "index": YESNO, "show": ("full", "chapter", "verse", "none")}),
+    "verse": _e(INLINE | {"p"}, attrs={"ref": None, "bible": None, "index": YESNO, "quotes": YESNO}),
+    "version": _e(text=False, attrs={"key": None, "long": YESNO}, required=("key",)),
+    "hebrew": _e(attrs={"translit": None, "cj": None, "show": _SHOW}),
+    "greek": _e(attrs={"translit": None, "show": _SHOW}),
+    "yhwh": _e(text=False, attrs={"case": ("nom", "gen", "dat", "acc"), "cap": YESNO, "article": YESNO}),
+}
+for _name in "vn hl translit em strong sc sup sub code person span num".split():
+    ELEMENTS[_name] = _e(INLINE)
+for _name in META[1:]:
+    ELEMENTS[_name] = _e(INLINE - {"fn"})
+
+# Gliederung
+LEVELS = ("part", "chapter", "section", "subsection", "subsubsection", "paragraph", "subparagraph")
+
+DOC_TYPES = {
+    "book": "scrbook", "scrbook": "scrbook",
+    "report": "scrreprt", "scrreprt": "scrreprt",
+    "article": "scrartcl", "scrartcl": "scrartcl", "scrarticle": "scrartcl",
+}
+# Tiefste nummerierte Ebene (Voreinstellung der KOMA-Klassen)
+DEEPEST_NUMBERED = {"scrbook": "subsection", "scrreprt": "subsection", "scrartcl": "subsubsection"}
+
+
+COLUMN = re.compile(r"([lcrXCRJ]|\d+(\.\d+)?(cm|mm|em))\Z")
+FACTOR = re.compile(r"[1-9](\.\d+)?\Z")
+SIZE = re.compile(r"\d+(\.\d+)?(cm|mm|em|pt|%)\Z")
+
+
+def span(cell) -> int:
+    value = cell.get("span") or "1"
+    return int(value) if value.isdigit() else 1
+
+
+@dataclass(frozen=True)
+class Column:
+    width: str          # fill (teilt sich den Platz), content (so breit wie der Inhalt) oder ein Maß
+    justify: str
+
+
+_SHORT = {"l": ("content", "left"), "c": ("content", "center"), "r": ("content", "right"),
+          "X": ("fill", None), "C": ("fill", "center"), "R": ("fill", "right"), "J": ("fill", "full")}
+
+
+def columns(table, default: str) -> list[Column]:
+    """Spalten aus <column>, cols oder der ersten Zeile; default gilt für Spalten ohne eigene Ausrichtung."""
+    found = [(c.get("width") or "fill", c.get("justify")) for c in table.findall("column")]
+    found = found or [_SHORT.get(c, (c, None)) for c in (table.get("cols") or "").split()]
+    found = found or [("fill", None)] * row_width(table.find("tr"))
+    return [Column(width, justify or ("left" if width == "content" else table.get("justify") or default))
+            for width, justify in found]
+
+
+def row_width(row) -> int:
+    return sum(span(cell) for cell in row)
+
+
+def doc_class(root) -> str:
+    return DOC_TYPES.get(root.get("type", ""), "scrartcl")
+
+
+def top_level(root, region: str = "main") -> int:
+    """Index in LEVELS für die oberste Überschrift im Hauptteil bzw. in front/back."""
+    cls = doc_class(root)
+    if region != "main":
+        return LEVELS.index("section" if cls == "scrartcl" else "chapter")
+    if root.get("top") in LEVELS:
+        return LEVELS.index(root.get("top"))
+    return LEVELS.index("section" if cls == "scrartcl" else "part")
+
+
+def only_tokens(el) -> tuple[frozenset, frozenset]:
+    """(Sprachen, Ausgabearten), auf die ein Element beschränkt ist; leer = alle."""
+    if el.tag == "document":        # dort ist lang die Hauptsprache, keine Einschränkung
+        return frozenset(), frozenset()
+    langs = set((el.get("lang") or "").split())
+    targets = set((el.get("only") or "").split())
+    if langs == set(LANGS):
+        langs = set()
+    if targets == set(TARGETS):
+        targets = set()
+    return frozenset(langs), frozenset(targets)
+
+
+def visible(el, lang: str, target: str) -> bool:
+    langs, targets = only_tokens(el)
+    return (not langs or lang in langs) and (not targets or target in targets)
+
+
+def is_numbered(root, heading, level: int, region: str) -> bool:
+    if heading.get("numbered") == "no":
+        return False
+    cls = doc_class(root)
+    if cls == "scrbook" and region != "main" and LEVELS[level] == "chapter":
+        return False        # \frontmatter und \backmatter nummerieren Kapitel nicht
+    return level <= LEVELS.index(DEEPEST_NUMBERED[cls])
+
+
+def has_notes(el) -> bool:
+    """Entstehen in diesem Element Fußnoten?"""
+    return any(e.tag == "fn" or e.get("note") == "yes" for e in el.iter("fn", "cite"))
+
+
+def verbatim_text(el) -> str:
+    """Ohne den Rest der Zeile mit <verbatim> und die Einrückung vor </verbatim>."""
+    text = (el.text or "").replace("\r\n", "\n").expandtabs(8)
+    return re.sub(r"\n[ \n]*\Z", "", re.sub(r"\A[ ]*\n", "", text))
+
+
+def version(root, target: str, lang: str | None = None):
+    """Kopie des Dokuments ohne das, was für eine andere Ausgabe oder Sprache bestimmt ist."""
+    root = copy.deepcopy(root)
+    for el in list(root.iter()):
+        langs, targets = only_tokens(el)
+        if targets and target not in targets or lang and langs and lang not in langs:
+            parent, before = el.getparent(), el.getprevious()
+            if before is None:
+                parent.text = (parent.text or "") + (el.tail or "")
+            else:
+                before.tail = (before.tail or "") + (el.tail or "")
+            el.tail = None
+            parent.remove(el)
+    for table in root.iter("table"):        # <column heading="…"> ist eine Kopfzeile
+        headings = [c.get("heading") for c in table.findall("column")]
+        if any(headings):
+            row = table.makeelement("tr")
+            for column, heading in zip(table.findall("column"), headings):
+                etree.SubElement(row, "th").text = heading
+                row[-1].sourceline = row.sourceline = column.sourceline
+            table.find("tr").addprevious(row)
+    return root
+
+
+def doc_langs(root) -> list[str]:
+    """Im Dokument verwendete Sprachen, die Hauptsprache zuerst."""
+    main = root.get("lang", "de")
+    used = {main}
+    for el in root.iter():
+        used |= only_tokens(el)[0]
+    return [main] + [x for x in LANGS if x in used and x != main]
+
+
+def source(el, main: str) -> str:
+    """Datei, aus der ein Element stammt (der Leser setzt src relativ zum Hauptdokument)."""
+    include = next(el.iterancestors("include"), None)
+    return main if include is None else include.get("src")
+
+
+def is_part(el) -> bool:
+    """Wird dieses <include> eine eigene .tex-Datei, die go einzeln setzen kann?
+
+    \\include beginnt eine neue Seite, kann nicht verschachtelt werden und nicht in
+    einem Makroargument (Sprachblock) stehen.
+    """
+    above = list(el.iterancestors())
+    root = above[-1]
+    if doc_class(root) == "scrartcl" or any(x.get("lang") or x.get("only") for x in [el, *above[:-1]]):
+        return False
+    if any(x.tag not in ("front", "back", "heading", "block", "include") or x.tag == "include" and is_part(x)
+           for x in above[:-1]):
+        return False
+    region = next((x.tag for x in above if x.tag in ("front", "back")), None)
+    level = (top_level(root, region) if region else top_level(root)) + sum(x.tag == "heading" for x in above)
+    return level <= LEVELS.index("chapter")

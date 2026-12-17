@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="article" lang="de">
+  <meta>
+    <title lang="de">Das Bibel-Modul</title>
+    <title lang="en">The Bible Module</title>
+    <author>Vorname Nachname</author>
+  </meta>
+
+  <toc/>
+
+  <heading lang="de">
+    <title>Bibelstellen wie <bible ref="Is 7:14"/></title>
+
+    Eine Stelle: <bible ref="Gn 3:17-19"/>. Ohne Registereintrag: <bible ref="Jn 1:1" index="no"/>.
+    Mehrere auf einmal: <bible ref="Dt 28:18.21.25-26; 30:1; Ex 7:26-8:11; 1S 16:1"/>.
+    Ganze Kapitel: <bible ref="Ps 23"/>, <bible ref="Gn 13-14"/>; ein Buch: <bible ref="Rm"/>.
+    Nur der Vers: V. <bible ref="Is 7:15" show="verse"/>, nur Kapitel und Vers:
+    <bible ref="Is 7:16" show="chapter" index="no"/>.<bible ref="Mi 5:1" show="none"/>
+
+    <verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <yhwh cap="yes"/> wird dir seinen guten Schatz
+      auftun; <hl>und du wirst vielen Nationen leihen</hl>, auf daß du <q>reich</q> werdest.</verse>
+
+    <version key="ELB"/> steht für <version key="ELB" long="yes"/>.
+    Der Wille <yhwh case="gen"/>, gehört <yhwh case="dat" article="yes"/>.
+  </heading>
+
+  <heading lang="de">
+    <title>Hebräisch <hebrew translit="al:mah">עַלְמָה</hebrew> und Griechisch <greek>λόγος</greek></title>
+
+    Mit Umschrift: <hebrew translit="b:tulah">בְּתוּלָה</hebrew>, ohne: <hebrew>דְּבָרִים</hebrew>,
+    nur Umschrift: <hebrew translit="ʿal:mah" show="translit">עַלְמָה</hebrew>.
+    Sonderfälle: <hebrew>רוּחַ</hebrew>, <hebrew>לָךְ</hebrew>, <hebrew>אֲבָרֶכְךָ</hebrew>, <hebrew>עָוֹן</hebrew>,
+    <hebrew>קַוֹּה קִוִּיתִי</hebrew>, <hebrew>כִּי־טוֹב׃</hebrew>, <hebrew>יִשְׂרָאֵל</hebrew>, <hebrew>הַשָּׁמַ֖יִם</hebrew>.
+
+    <greek translit="logos">λόγος</greek>, <greek>τί ἐστιν; ἀρχῇ, ῥῆμα· τέλος.</greek>
+    <index><greek translit="logos">λόγος</greek></index><index><hebrew translit="b:tulah">בְּתוּלָה</hebrew></index>
+    <index>Bündnis</index>
+  </heading>
+
+  <heading lang="en">
+    <title>References</title>
+    See <bible ref="Gn 3:17.19; 4:1"/> and <greek translit="logos">λόγος</greek>.
+
+    <verse ref="1S 16:1" bible="WEB">Yahweh said to Samuel <hebrew translit="liy">לִי</hebrew>.</verse>
+  </heading>
+
+  <back>
+    <printindex name="scripture"/>
+    <printindex/>
+  </back>
+</document>

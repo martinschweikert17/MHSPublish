@@ -1,0 +1,130 @@
+\documentclass[
+paper=@@PAPER@@,
+fontsize=@@FONTSIZE@@,
+@@BOOKOPTIONS@@cleardoublepage=empty, % Eingefügte Leerseiten ohne Fuß- und Kopfzeile
+bibliography=totoc,    % Literaturverzeichnisse ins Inhaltsverzeichnis
+@@TWOSIDE@@
+headings=optiontoheadandtoc, % eigene Texte für Verzeichnis und Kopfzeile
+numbers=noenddot       % Nummerierungen ohne abschliessenden Punkt
+]{@@CLASS@@}
+
+\usepackage{etoolbox}  % \newbool, \ifbool
+
+%% Die Sprache wird beim Aufruf gewählt (siehe ./go):
+%%   \def\SETLANGDE{} oder \def\SETLANGEN{} vor \input
+\newbool{LANG_DE}      % Dokument in Deutsch
+\newbool{LANG_EN}      % Dokument in Englisch
+\ifdefined\SETLANGDE
+  \booltrue{LANG_DE}
+\else
+  \ifdefined\SETLANGEN
+    \booltrue{LANG_EN}
+  \else
+    \booltrue{LANG_@@LANG@@} % Standard
+  \fi
+\fi
+
+%% Behandlung von SZ: genau eine Methode aktivieren
+\newbool{SZ_NORMAL}    % ß überall
+\newbool{SZ_AGGRESSIV} % ß nur in Zitaten, sonst ss
+\newbool{SZ_RADIKAL}   % überall ss
+@@SZ@@
+
+\ifbool{LANG_DE}{
+  \usepackage[@@BABEL@@english,ngerman]{babel}
+}{
+  \usepackage[@@BABEL@@ngerman,english]{babel}
+}%LANG_DE
+
+@@FOREIGN@@
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}             % \textquotesingle, \textasciigrave
+\usepackage[maxlevel=4]{csquotes} % Einheitliche Anführungszeichen
+\usepackage[automark]{scrlayer-scrpage} % Lebender Kolumnentitel (mit den Kurztiteln)
+
+%% Fussnoten
+\usepackage[bottom,hang]{footmisc}
+\setlength{\footnotemargin}{14pt} % Abstand zwischen Nummer und Fußnotentext
+@@FOOTNOTES@@
+@@BIBLEPACKAGES@@%% Tabellen
+\usepackage{array}
+\usepackage{xltabular}            % mehrseitige Tabellen mit flexiblen Spalten
+\usepackage{booktabs}             % \toprule, \midrule, \bottomrule
+%% Zellen mit Umbruch: senkrecht in der Mitte bzw. unten statt oben
+\newcommand{\cellsmiddle}{\renewcommand{\tabularxcolumn}[1]{m{##1}}}
+\newcommand{\cellsbottom}{\renewcommand{\tabularxcolumn}[1]{b{##1}}}
+%% Nach einer Tabellenzeile: kein Seitenwechsel, ohne bzw. mit Linie
+\newcommand{\keeprow}{\noalign{\nobreak}}
+\newcommand{\keepline}[1]{%        % Anzahl der Spalten
+  \noalign{\nobreak}\multispan{#1}\leaders\hrule height\arrayrulewidth\hfill\cr\noalign{\nobreak}}
+\usepackage{xcolor}
+\usepackage{colortbl}             % \rowcolor
+%% Flexible Spalten: L linksbündig, C zentriert, R rechtsbündig
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newcommand{\continuedname}{\ifbool{LANG_DE}{Fortsetzung}{continued}}
+
+%% Bilder
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}    % max width
+
+\usepackage{amsmath}
+\usepackage[group-separator = {\,}, group-minimum-digits = 4]{siunitx} % \num
+\usepackage{enumitem}             % Anpassbare Listen
+\usepackage{needspace}            % \needspace{3\baselineskip}
+\usepackage{setspace}             % Zeilenabstand
+\usepackage{xurl}                 % URLs überall umbrechen
+
+@@BIBLATEX@@\usepackage{hyperref}             % möglichst spät laden
+\hypersetup{
+  unicode=true,
+  linktoc=all,                    % alle TOC-Einträge verlinken
+  pdfborder={0 0 0},              % keine Kästen um die Links
+  pdfstartview={Fit}
+}
+
+\setcounter{tocdepth}{@@TOCDEPTH@@}          % Hierarchiestufen im Inhaltsverzeichnis
+\setlength{\emergencystretch}{3em} % gegen überstehende Zeilen
+
+%% Hurenkinder und Schusterjungen vermeiden
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+@@BIBLE@@
+\newcommand{\personenname}{\textsc} % Personennamen in Kapitälchen
+
+%% Verweise
+%% \fullref: Nummer und Titel (kursiv); \titleref: nur der Titel
+\newcommand*{\fullref}[1]{\hyperref[{#1}]{\ref*{#1}\textit{\ \nameref*{#1}}}}
+\newcommand*{\titleref}[1]{\hyperref[{#1}]{\textit{\nameref*{#1}}}}
+\newcommand{\bilingualpageref}[1]{\ifbool{LANG_DE}{Seite \pageref{#1}}{page \pageref{#1}}}
+%% Verweisziel ohne Überschrift
+\newcommand{\anchor}[1]{\phantomsection\label{#1}}
+
+%% Absätze: durch Abstand getrennt oder mit Einzug
+\newcommand{\setparagraphsseparated}{%
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{1ex plus 0.2ex minus 0.1ex}}
+\newcommand{\setparagraphsindented}{%
+  \setlength{\parindent}{4mm}%
+  \setlength{\parskip}{0mm}}
+\newcommand{\setdefaultparagraphmode}{\setparagraphs@@PARAGRAPHS@@}
+
+%% Fussnote mit mehreren Absätzen
+\newcommand{\pfootnote}[1]{\footnote{\setparagraphsindented{#1}\setdefaultparagraphmode}}
+@@INDEX@@@@PREAMBLE@@
+
+\begin{document}
+
+\setdefaultparagraphmode
+@@BIBLEDOC@@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Angaben zum Dokument
+
+@@META@@
+
+\newcommand{\fmcopyright}{\copyright~\fmyear~by \fmauthor}
+

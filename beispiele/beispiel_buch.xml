@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="book" top="chapter" lang="de">
+  <meta>
+    <title lang="de">Ein Beispielbuch</title>
+    <title lang="en">A Sample Book</title>
+    <subtitle lang="de">Was Stufe 1 kann</subtitle>
+    <subtitle lang="en">What stage 1 can do</subtitle>
+    <author>Vorname Nachname</author>
+    <legal lang="de">Alle Rechte vorbehalten.</legal>
+    <legal lang="en">All rights reserved.</legal>
+  </meta>
+
+  <front>
+    <heading>
+      <title lang="de">Vorwort</title>
+      <title lang="en">Preface</title>
+      <block lang="de">Der Vorspann bekommt römische Seitenzahlen.</block>
+      <block lang="en">The front matter has roman page numbers.</block>
+    </heading>
+  </front>
+
+  <!-- Deutsch und Englisch als getrennte Blöcke mit gleicher id -->
+  <heading id="text" lang="de">
+    <title short="Text">Text und Sonderzeichen<fn>Fußnote in einer Überschrift.</fn></title>
+
+    Alle Zeichen sind erlaubt: 100 % # $ _ { } ~ ^ \ "gerade" und &amp; sowie &lt;.
+    Auch … – — „Anführungszeichen“ und A → B.
+
+    Eine Leerzeile beginnt einen Absatz. Die Straße heißt so, auch im <q>Zitat über
+    die <q>große</q> Straße</q>.<fn>Eine Fußnote.
+
+    Mit zweitem Absatz und <verbatim>\befehl{x}  % zwei  Leerzeichen</verbatim></fn>
+    Siehe <ref to="listen"/>, <ref to="listen" show="page"/>, <ref to="ohne"/>
+    und <ref to="ohne">hier</ref>.
+
+    <quote>Ein abgesetztes Zitat, das Maß aller Dinge.</quote>
+
+    <heading id="listen">
+      <title>Listen</title>
+      Es gibt:
+      <list>
+        <item>Punkte</item>
+        <item>[auch mit Klammer am Anfang]</item>
+        <item>verschachtelt:
+          <list type="alpha" compact="yes"><item>eins</item><item>zwei</item></list>
+        </item>
+        <item only="pdf">nur im PDF</item>
+      </list>
+      und Begriffe:
+      <list type="terms">
+        <item term="Septuaginta">Die älteste griechische Übersetzung.</item>
+        <item term="[MT]">Masoretischer Text.</item>
+      </list>
+
+      <heading numbered="no" id="ohne">
+        <title>Ohne Nummer</title>
+        Text mit <em>kursiv</em>, <strong>fett</strong>, <person>Luther</person>,
+        H<sub>2</sub>O, <code>--option "x"</code>, <num>12345</num>,
+        <math>a^2+b^2=c^2</math>.<br/>[Neue Zeile] mit
+        <link href="https://example.org/a%20b?x=1&amp;y=2#z_1">Verweis</link>.
+      </heading>
+    </heading>
+  </heading>
+
+  <heading id="text" lang="en">
+    <title>Text</title>
+    The English version, see <ref to="woertlich"/>.
+  </heading>
+
+  <heading id="woertlich">
+    <title lang="de">Wörtlicher Text</title>
+    <title lang="en">Verbatim Text</title>
+
+    <verbatim><![CDATA[
+def f(x):
+    return x < 3 & 5   # 100 % "wörtlich" \textbf{nicht fett}
+]]></verbatim>
+
+    <tex>\begin{center}\fbox{\LaTeX{} direkt}\end{center}</tex>
+
+    <span lang="de">Nur deutsch.</span><span lang="en">English only.</span>
+  </heading>
+
+  <back>
+    <heading>
+      <title lang="de">Glossar</title>
+      <title lang="en">Glossary</title>
+      <span lang="de">Anhang.</span><span lang="en">Back matter.</span>
+    </heading>
+  </back>
+</document>

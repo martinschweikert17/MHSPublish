@@ -1,0 +1,284 @@
+%% übersetzungen.tex - part of MHSPublish, MIT license (see LICENSE)
+
+% Zentrale Verwaltung von Bibelübersetzungen
+
+\makeatletter
+
+% --- Öffentliche API ---------------------------------------------------------
+
+% \DeclareBibleName{<KÜRZEL>}{<Langname>}
+%   Registriert Kurz- und Langform eines Bibelübersetzungsnamens.
+\newcommand{\DeclareBibleName}[2]{%
+  \expandafter\def\csname BIBK-#1\endcsname{#1}%   % Kürzel selbst
+  \expandafter\def\csname BIBL-#1\endcsname{#2}%   % Langname
+}
+
+% --- \biblename{<KÜRZEL>} ----------------------------------------------------
+% Gibt das Kürzel aus oder "UNBEKANNTES KÜRZEL: <kürzel>"
+\newcommand{\biblename}[1]{%
+  \@ifundefined{BIBK-#1}{%
+    \PackageWarning{uebersetzungen}{Unbekanntes Bibelkuerzel `#1'.}%
+    UNBEKANNTES KÜRZEL: #1%
+  }{%
+    \csname BIBK-#1\endcsname
+  }%
+}
+
+% --- \longbiblename{<KÜRZEL>} ------------------------------------------------
+% Gibt den Langnamen aus oder "UNBEKANNTES KÜRZEL: <kürzel>"
+\newcommand{\longbiblename}[1]{%
+  \@ifundefined{BIBL-#1}{%
+    \PackageWarning{uebersetzungen}{Unbekanntes Bibelkuerzel `#1'.}%
+    UNBEKANNTES KÜRZEL: #1%
+  }{%
+    \csname BIBL-#1\endcsname
+  }%
+}
+
+\makeatother
+
+%% Die Übersetzungen sind nicht nach Sprachen getrennt, um Doubletten
+%% leichter erkennbar zu machen.
+
+%% Wenn diese Liste sortiert werden soll, sollte dafür
+%%
+%% mhs-sort-declarebible-region
+%%
+%% aus mhs-latex-functions.el benutzt werden. sort-lines würde
+
+% \DeclareBibleName{M}{Menge}
+% \DeclareBibleName{M1939}{Menge 1939}
+% \DeclareBibleName{M2020}{Menge 2020}
+% \DeclareBibleName{MACE}{Daniel Mace New Testament}
+% \DeclareBibleName{MAT}{Matthew}
+% \DeclareBibleName{MEI}{Abraham Meister NT}
+% \DeclareBibleName{MEV}{Modern English Version}
+% \DeclareBibleName{MIT}{The Idiomatic Translation of the New Testament (William Graham Mac Donald)}
+% \DeclareBibleName{MLV}{Modern Literal Version}
+% \DeclareBibleName{MNT}{Münchner NT}
+% \DeclareBibleName{MOF}{James Moffatt - New Testament}
+% \DeclareBibleName{MSG}{The Message}
+
+% als
+
+% \DeclareBibleName{M1939}{Menge 1939}
+% \DeclareBibleName{M2020}{Menge 2020}
+% \DeclareBibleName{MACE}{Daniel Mace New Testament}
+% \DeclareBibleName{MAT}{Matthew}
+% \DeclareBibleName{MEI}{Abraham Meister NT}
+% \DeclareBibleName{MEV}{Modern English Version}
+% \DeclareBibleName{MIT}{The Idiomatic Translation of the New Testament (William Graham Mac Donald)}
+% \DeclareBibleName{MLV}{Modern Literal Version}
+% \DeclareBibleName{MNT}{Münchner NT}
+% \DeclareBibleName{MOF}{James Moffatt - New Testament}
+% \DeclareBibleName{MSG}{The Message}
+% \DeclareBibleName{M}{Menge}
+
+% sortieren - {M} würde ans Ende der Übersetzungen gelangen, die mit
+% "M" beginnen. Man würde es aber vor {M1939} erwarten.
+
+
+\DeclareBibleName{2001T}{2001 Translation}
+\DeclareBibleName{ABU}{American Bible Union New Testament}
+\DeclareBibleName{AKJV}{Authorized King James Version}
+\DeclareBibleName{ALB}{Albrecht NT}
+\DeclareBibleName{ALL}{Allioli}
+\DeclareBibleName{ALL1839}{Allioli 1839}
+\DeclareBibleName{ALL1860}{Allioli 1860}
+\DeclareBibleName{ALLA}{Allioli-Arndt}
+\DeclareBibleName{AMP}{Amplified Bible}
+\DeclareBibleName{ARA}{Peshitta Holy Bible Translated}
+\DeclareBibleName{ASV}{American Standard Version}
+\DeclareBibleName{B}{Bengel NT}
+\DeclareBibleName{BAS}{BasisBibel}
+\DeclareBibleName{BB}{Bishop's Bible}
+\DeclareBibleName{BBE}{Bible in Basic English}
+\DeclareBibleName{BR}{Buber / Rosenzweig}
+\DeclareBibleName{BRB}{Berean Reader’s Bible}
+\DeclareBibleName{BST}{Brenton Septuagint Translation}
+\DeclareBibleName{CAB}{Complete Apostle's Bible}
+\DeclareBibleName{CEB}{Common English Bible}
+\DeclareBibleName{CEV}{Contemporary English Version}
+\DeclareBibleName{CEV1995}{Contemporary English Version 1995}
+\DeclareBibleName{CEV2006}{Contemporary English Version 2006}
+\DeclareBibleName{CJB}{Stern Complete Jewish Bible}
+\DeclareBibleName{COV}{Coverdale Bible}
+\DeclareBibleName{CSB}{Christian Standard Bible}
+\DeclareBibleName{CV}{Conservative English Version}
+\DeclareBibleName{DBU}{Das Buch}
+\DeclareBibleName{DBY}{Darby}
+\DeclareBibleName{DBY}{Darby}
+\DeclareBibleName{DLNT}{Disciples’ Literal New Testament}
+\DeclareBibleName{DR}{Douay-Rheims}
+\DeclareBibleName{DÜRR}{Dürr}
+\DeclareBibleName{E2R}{Easy-to-Read Version}
+\DeclareBibleName{ECB}{ExeGeses Companion Bible}
+\DeclareBibleName{ECSV}{Revidierte Elberfelder (CSV)}
+\DeclareBibleName{EEB}{EasyEnglish Bible}
+\DeclareBibleName{EEF}{Elberfelder Ecclesia FreeBible}
+\DeclareBibleName{EHV}{Evangelical Heritage Version}
+\DeclareBibleName{ELB}{Elberfelder}
+\DeclareBibleName{ELB1871}{Elberfelder 1871}
+\DeclareBibleName{ELB1905}{Elberfelder 1905}
+\DeclareBibleName{ESV}{English Standard Version}
+\DeclareBibleName{EXB}{Expanded Bible}
+\DeclareBibleName{EÜ}{Einheitsübersetzung}
+\DeclareBibleName{EÜ1980}{Einheitsübersetzung 1980}
+\DeclareBibleName{EÜ2016}{Einheitsübersetzung 2016}
+\DeclareBibleName{FBV}{Free Bible Version}
+\DeclareBibleName{GLT}{Green’s Literal Translation}
+\DeclareBibleName{GN}{Die Gute Nachricht}
+\DeclareBibleName{GNB}{Gute Nachricht Bibel}
+\DeclareBibleName{GNT}{Good News Translation}
+\DeclareBibleName{GNT1992}{Good News Translation 1992}
+\DeclareBibleName{GNT1995}{Good News Translation 1995}
+\DeclareBibleName{GNV}{Geneva Bible}
+\DeclareBibleName{GRE}{Greber NT}
+\DeclareBibleName{GRÜ}{Grünewald (Riessler-Storr-Bibel)}
+\DeclareBibleName{GSNT}{Goodspeed New Testament}
+\DeclareBibleName{GW}{GOD’S WORD Translation}
+\DeclareBibleName{HAW}{Thomas Haweis New Testament}
+\DeclareBibleName{HCSB}{Holman Christian Standard Bible}
+\DeclareBibleName{HER}{Herder}
+\DeclareBibleName{HER1965}{Herder 1965}
+\DeclareBibleName{HER2005}{Herder 2005}
+\DeclareBibleName{HFA}{Hoffnung für Alle}
+\DeclareBibleName{HR}{Henne-Rösch Bibel (Paderborner Bibel)}
+\DeclareBibleName{HS}{Hamp und Stenzel}
+\DeclareBibleName{ICB}{International Children’s Bible}
+\DeclareBibleName{ILT}{Isaak Leeser Tanakh}
+\DeclareBibleName{ISV}{International Standard Version}
+\DeclareBibleName{JAN}{Herbert Jantzen NT}
+\DeclareBibleName{JB}{Jerusalem Bible}
+\DeclareBibleName{JESP}{Julia Evelina Smith Parker}
+\DeclareBibleName{JMNT}{Jonathan Mitchell New Testament}
+\DeclareBibleName{JPS}{Jewish Publication Society OT}
+\DeclareBibleName{JPST}{JPS Tanakh}
+\DeclareBibleName{JUB}{Jubilee Bible}
+\DeclareBibleName{KJ3}{King James 3 - The Literal Translation}
+\DeclareBibleName{KJV}{King James Version}
+\DeclareBibleName{KJV21}{21st Century King James Version}
+\DeclareBibleName{KJV1769}{King James Version 1769}
+\DeclareBibleName{KJV2000}{King James Version 2000}
+\DeclareBibleName{KNO}{Knoch NT}
+\DeclareBibleName{KNT}{Konkordantes NT}
+\DeclareBibleName{L}{Luther}
+\DeclareBibleName{L1545}{Luther 1545}
+\DeclareBibleName{L1912}{Luther 1912}
+\DeclareBibleName{L1914}{Luther 1914}
+\DeclareBibleName{L1984}{Luther 1984}
+\DeclareBibleName{L2009}{Luther 2009}
+\DeclareBibleName{L2017}{Luther 2017}
+\DeclareBibleName{LAMSA}{Lamsa Bible}
+\DeclareBibleName{LB}{Das lebendige Buch}
+\DeclareBibleName{LEB}{Lexham English Bible}
+\DeclareBibleName{LEE}{Leeser Old Testament}
+\DeclareBibleName{LEO}{Leonberger Bibel}
+\DeclareBibleName{LEONA}{Leonberger Bibel (NA)}
+\DeclareBibleName{LEORP}{Leonberger Bibel (RP)}
+\DeclareBibleName{LONT}{Living Oracles New Testament}
+\DeclareBibleName{LSB}{Legacy Standard Bible}
+\DeclareBibleName{LTHB}{Literal Translation Of The Holy Bible}
+\DeclareBibleName{LVE}{Leander van Ess}
+\DeclareBibleName{M}{Menge}
+\DeclareBibleName{M1939}{Menge 1939}
+\DeclareBibleName{M2020}{Menge 2020}
+\DeclareBibleName{MACE}{Daniel Mace New Testament}
+\DeclareBibleName{MAT}{Matthew}
+\DeclareBibleName{MEI}{Abraham Meister NT}
+\DeclareBibleName{MEV}{Modern English Version}
+\DeclareBibleName{MIT}{The Idiomatic Translation of the New Testament (William Graham Mac Donald)}
+\DeclareBibleName{MLV}{Modern Literal Version}
+\DeclareBibleName{MNT}{Münchner NT}
+\DeclareBibleName{MOF}{James Moffatt - New Testament}
+\DeclareBibleName{MSG}{The Message}
+\DeclareBibleName{MSG2002}{The Message 2002}
+\DeclareBibleName{MSG2018}{The Message 2018}
+\DeclareBibleName{NAB}{New American Bible}
+\DeclareBibleName{NABRE}{New American Bible (Revised Edition)}
+\DeclareBibleName{NASB}{New American Standard Bible}
+\DeclareBibleName{NBG}{Nederlands Bijbelgenootschap}
+\DeclareBibleName{NCB}{New Catholic Bible}
+\DeclareBibleName{NCV}{New Century Version}
+\DeclareBibleName{NET}{New English Translation}
+\DeclareBibleName{NEÜ}{Neue Evangelistische Übersetzung}
+\DeclareBibleName{NEÜ}{Neue Evangelistische Übersetzung}
+\DeclareBibleName{NGÜ}{Neue Genfer Übersetzung}
+\DeclareBibleName{NIRV}{New International Reader's Version}
+\DeclareBibleName{NIV}{New International Version}
+\DeclareBibleName{NIV84}{New International Version 1984}
+\DeclareBibleName{NJB}{New Jerusalem Bible}
+\DeclareBibleName{NKJV}{New King James Version}
+\DeclareBibleName{NL}{Neues Leben}
+\DeclareBibleName{NL2002}{Neues Leben 2002}
+\DeclareBibleName{NL2017}{Neues Leben 2017}
+\DeclareBibleName{NLT}{New Living Translation}
+\DeclareBibleName{NLV}{New Life Version}
+\DeclareBibleName{NMÜ}{Neue Mehrheitstext Übersetzung}
+\DeclareBibleName{NRSV}{New Revised Standard Version}
+\DeclareBibleName{NRSVUE}{New Revised Standard Version, Updated Edition}
+\DeclareBibleName{NSB}{New Simplified Bible}
+\DeclareBibleName{NTE}{New Testament for Everyone}
+\DeclareBibleName{OB}{Offene Bibel}
+\DeclareBibleName{OEB}{Open English Bible}
+\DeclareBibleName{OJB}{Orthodox Jewish Bible}
+\DeclareBibleName{PAT}{Pattloch Bibel}
+\DeclareBibleName{PF}{Pfäfflin}
+\DeclareBibleName{PHIL}{J.B. Phillips New Testament}
+\DeclareBibleName{PICK}{Wilbur Pickering's New Testament}
+\DeclareBibleName{REB}{Rotherham's Emphasized Bible}
+\DeclareBibleName{REINH}{Reinhardt Evangelien}
+\DeclareBibleName{RELB}{Revidierte Elberfelder (Brockhaus)}
+\DeclareBibleName{RELB1985}{Revidierte Elberfelder (Brockhaus) 1985}
+\DeclareBibleName{RELB1996}{Revidierte Elberfelder (Brockhaus) 1996}
+\DeclareBibleName{RELB2006}{Revidierte Elberfelder Bibel 2006 SCM R.Brockhaus}
+\DeclareBibleName{RELB2008}{Revidierte Elberfelder (Brockhaus) 2008}
+\DeclareBibleName{RIV}{Riverside New Testament}
+\DeclareBibleName{RSV}{Revised Standard Version}
+\DeclareBibleName{RV}{English Revised Version}
+\DeclareBibleName{RVIC}{The Revised Version (American Edition) Improved and Corrected}
+\DeclareBibleName{RYLT}{Revised Young's Literal Translation New Testament}
+\DeclareBibleName{SAE}{LXX2012: Septuagint in American English}
+\DeclareBibleName{SAW}{Sawyer New Testament}
+\DeclareBibleName{SCH}{Schlachter}
+\DeclareBibleName{SCH1926}{Schlachter 1926}
+\DeclareBibleName{SCH1951}{Schlachter 1951}
+\DeclareBibleName{SCH1975}{Schlachter 1975}
+\DeclareBibleName{SCH2000}{Schlachter 2000}
+\DeclareBibleName{SCR}{The Scriptures 1998}
+\DeclareBibleName{SEG}{Segond}
+\DeclareBibleName{SET}{Stone Edition Tanakh}
+\DeclareBibleName{SP}{Julia Evelina Smith Parker}
+\DeclareBibleName{STE}{Stern}
+\DeclareBibleName{STE1994}{Stern 1994}
+\DeclareBibleName{TAF}{Tafel Bibel}
+\DeclareBibleName{TEV}{Today's English Version (Good News Bible 1990)}
+\DeclareBibleName{TFT}{Translation for translators}
+\DeclareBibleName{THO}{Thomson}
+\DeclareBibleName{TLB}{The Living Bible}
+\DeclareBibleName{TLV}{Tree of Life}
+\DeclareBibleName{TMB}{Third Millennium Bible}
+\DeclareBibleName{TNIV}{Today's New International Version}
+\DeclareBibleName{TPT}{The Passion Translation}
+\DeclareBibleName{TS}{Naftali Herz Tur-Sinai}
+\DeclareBibleName{TXT}{Textbibel}
+\DeclareBibleName{TYN}{Tyndale}
+\DeclareBibleName{UV}{An Understandable Version}
+\DeclareBibleName{V}{Viehbahn}
+\DeclareBibleName{VBGR}{Grünewald (Volksbibel)}
+\DeclareBibleName{VBSCH}{Schönigh (Volksbibel)}
+\DeclareBibleName{VCE}{The Voice}
+\DeclareBibleName{VIN}{Venerably Illuminating Narrative}
+\DeclareBibleName{VW}{A Voice In The Wilderness}
+\DeclareBibleName{WBT}{The Webster Bible}
+\DeclareBibleName{WEB}{World English Bible}
+\DeclareBibleName{WES}{Wesley's New Testament}
+\DeclareBibleName{WILL}{Williams New Testament}
+\DeclareBibleName{WNT}{Weymouth New Testament}
+\DeclareBibleName{WOR}{Worsley New Testament}
+\DeclareBibleName{WWE}{Worldwide English New Testament}
+\DeclareBibleName{WYC}{Wycliffe Bible}
+\DeclareBibleName{YLT}{Young's Literal Translation}
+\DeclareBibleName{Z}{Zürcher}
+\DeclareBibleName{Z1931}{Zürcher 1931}
+\DeclareBibleName{Z2007}{Zürcher 2007}

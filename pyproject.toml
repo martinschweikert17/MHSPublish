@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mhspublish"
+version = "0.1.0"
+description = "Write simple XML, get LaTeX, PDF, EPUB and HTML"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
+requires-python = ">=3.10"
+dependencies = ["lxml>=5.0"]
+keywords = ["xml", "latex", "pdf", "epub", "html", "publishing", "bible"]
+classifiers = [
+    "Environment :: Console",
+    "Natural Language :: German",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Markup :: LaTeX",
+    "Topic :: Text Processing :: Markup :: XML",
+]
+
+[project.urls]
+Repository = "https://github.com/martinschweikert17/MHSPublish"
+
+[project.scripts]
+mhspublish = "mhspublish.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mhspublish = ["templates/*", "schema/*", "latex2ebook/data/*"]

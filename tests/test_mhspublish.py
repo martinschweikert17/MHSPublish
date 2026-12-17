@@ -1,0 +1,932 @@
+import contextlib
+import io
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from lxml import etree
+
+from mhspublish import bible, build, checker, cli, config, escape, formula, htmlwriter, reader, schema, spec, writer
+
+SAMPLE = Path(__file__).parent.parent / "beispiele" / "beispiel_buch.xml"
+
+
+def doc(body, attrs='type="article"', meta="<title>T</title>"):
+    return f"<document {attrs}><meta>{meta}</meta>{body}</document>"
+
+
+class Base(unittest.TestCase):
+    def config(self, **values):
+        conf = config.Config(self.dir)
+        for name, value in values.items():
+            conf._values[tuple(name.split("_", 1))] = value
+        return conf
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def root(self, xml):
+        path = self.dir / "x.xml"
+        path.write_text(xml, encoding="utf-8")
+        return reader.read(path)
+
+    def errors(self, *a, **k):
+        return checker.check(self.root(doc(*a, **k)), "x.xml")
+
+    def tex(self, *a, **k):
+        root = self.root(doc(*a, **k))
+        self.assertEqual(checker.check(root, "x.xml"), [])
+        return writer.write(root, self.config()).text
+
+    def body(self, *a, **k):
+        return self.tex(*a, **k).split("  }\n\\bigskip\n")[1].split("\\end{document}")[0].strip()
+
+
+class Levels(Base):
+    NEST = "<heading><title>A</title><heading><title>B</title><heading><title>C</title></heading></heading></heading>"
+
+    def test_levels_follow_nesting(self):
+        for attrs, names in [('type="article"', "section subsection subsubsection"),
+                             ('type="scrarticle"', "section subsection subsubsection"),
+                             ('type="book"', "part chapter section"),
+                             ('type="book" top="chapter"', "chapter section subsection")]:
+            tex = self.tex(self.NEST, attrs)
+            for name, title in zip(names.split(), "ABC"):
+                self.assertIn(f"\\{name}{{{title}}}", tex, attrs)
+
+    def test_front_starts_with_chapter(self):
+        tex = self.tex("<front><heading><title>V</title></heading></front>" + self.NEST, 'type="book"')
+        self.assertIn("\\chapter{V}", tex)
+        self.assertLess(tex.index("\\chapter{V}"), tex.index("\\mainmatter"))
+
+    def test_too_deep(self):
+        xml = "x"
+        for _ in range(6):
+            xml = f"<heading><title>T</title>{xml}</heading>"
+        self.assertIn("zu tief", self.errors(xml)[0])
+
+    def test_text_after_subheading(self):
+        sub = "<heading><title>A</title>{}<heading><title>B</title>b</heading>{}</heading>"
+        self.assertEqual(self.errors(sub.format("a", "")), [])
+        self.assertIn("Unterüberschrift „B“", self.errors(sub.format("", "a"))[0])
+
+    def test_options(self):
+        self.assertIn("\\section[K]{Lang}", self.tex('<heading><title short="K">Lang</title></heading>'))
+        self.assertIn("\\section[tocentry={}]{A}", self.tex('<heading toc="no"><title>A</title></heading>'))
+        self.assertIn("\\section[A]{A\\footnote{f}}", self.tex("<heading><title>A<fn>f</fn></title></heading>"))
+
+
+class Text(Base):
+    def test_escape(self):
+        self.assertEqual(escape.text("1 % & # $ _ {}"), r"1 \% \& \# \$ \_ \textbraceleft{}\textbraceright{}")
+        self.assertEqual(escape.text('"a'), r"\textquotedbl{}a")
+        self.assertEqual(escape.text("a\u00a0b\u200f"), "a~b")
+
+    def test_sz(self):
+        self.assertEqual(self.body("Maß <q>Maß</q>"), r"Ma{\sz} \enquote{Ma{\szquoted}}")
+
+    def test_paragraphs(self):
+        self.assertEqual(self.body("\n  a\n  b\n \n  c\n"), "a\nb\n\nc")
+
+    def test_comment_makes_no_paragraph(self):
+        self.assertEqual(self.body("a\n  <!-- x -->\n  b"), "a\nb")
+
+    def test_footnotes(self):
+        self.assertEqual(self.body("a<fn>b</fn>"), r"a\footnote{b}")
+        self.assertIn(r"\pfootnote{b" + "\n\nc}", self.body("a<fn>b\n\nc</fn>"))
+
+    def test_verbatim_is_exact(self):
+        raw = "  a\\b {x}\n\n    %  ~ß\"'"
+        self.assertEqual(self.body(f"<verbatim>\n{raw}\n  </verbatim>"),
+                         f"\\begin{{verbatim}}\n{raw}\n\\end{{verbatim}}")
+
+    def test_verbatim_in_argument(self):
+        self.assertNotIn("begin{verbatim}", self.body('<block lang="de"><verbatim>x</verbatim></block>'))
+
+    def test_tex_is_exact(self):
+        self.assertEqual(self.body(r"<tex>\foo{ß &amp; %}</tex>"), "\\foo{ß & %}")
+
+
+class Variants(Base):
+    def test_language_block(self):
+        body = self.body('<p lang="de">a</p><p lang="en">b</p>')
+        self.assertIn("\\ifbool{LANG_DE}{\n\na\n\n}%LANG_DE\n\n", body)
+        self.assertIn("\\ifbool{LANG_EN}{\n\nb\n\n}%LANG_EN", body)
+
+    def test_block_is_always_followed_by_blank_line(self):
+        lines = writer.write(reader.read(SAMPLE)).text.split("\n")
+        for i, line in enumerate(lines):
+            if line in ("}%LANG_DE", "}%LANG_EN") and i > lines.index("\\begin{document}"):
+                self.assertEqual(lines[i + 1], "", f"Zeile {i}")
+
+    def test_target(self):
+        self.assertEqual(self.body('a <em only="pdf">b</em>'), r"a \textit{b}")
+        self.assertEqual(self.body('a <em only="epub">b</em>c'), "a c")
+
+    def test_lang_and_only_combined(self):
+        self.assertEqual(self.body('<em lang="de" only="pdf">b</em>'),
+                         r"\ifbool{LANG_DE}{\textit{b}}{}")
+
+    def test_tex_has_no_ebook_markers(self):
+        for file in SAMPLE.parent.glob("**/beispiel_*.xml"):
+            if not file.name.endswith(".run.xml"):
+                tex = writer.write(reader.read(file), config.Config.load(file.parent)).text
+                self.assertNotRegex(tex, r"L2E|ltoe|<(span|em|strong|a|ul|li|table)\b")
+                self.assertIn("\\newbool{LANG_DE}", tex)
+
+    def test_only_is_not_for_languages(self):
+        self.assertIn("Attribut „lang“", self.errors('<p only="de">a</p>')[0])
+        self.assertIn("Attribut „only“", self.errors('<p lang="pdf">a</p>')[0])
+
+    def test_same_id_per_language(self):
+        h = '<heading id="a" lang="{}"><title>A</title></heading>'
+        self.assertEqual(self.errors(h.format("de") + h.format("en")), [])
+        self.assertIn("gibt es schon", self.errors(h.format("de") * 2)[0])
+
+    def test_reference_missing_in_one_language(self):
+        xml = '<p><ref to="a"/></p><heading id="a" lang="de"><title>A</title></heading>'
+        self.assertEqual(self.errors(xml), [])
+        self.assertIn("(Fassung en", self.errors(xml + '<heading lang="en"><title>B</title></heading>')[0])
+
+
+class Messages(Base):
+    def test_suggestions(self):
+        self.assertIn("Meinten Sie „heading“", self.errors("<headin/>")[0])
+        self.assertIn("braucht das Attribut „src“", self.errors("<include/>")[0])
+
+    def test_ampersand(self):
+        with self.assertRaises(reader.XmlError) as cm:
+            self.root(doc("a & b"))
+        self.assertIn("&amp;", str(cm.exception))
+
+    def test_every_element_has_a_handler(self):
+        for name in spec.INLINE | spec.BLOCKS:
+            self.assertTrue(hasattr(writer._Writer, "_el_" + name) or name in writer._SIMPLE, name)
+
+
+class Stage2(Base):
+    ROWS = "<tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr>"
+
+    def setUp(self):
+        super().setUp()
+        (self.dir / "a.bib").write_text("@book{KEY,\n title={T}}\n@misc{K2, title={U}}\n")
+        (self.dir / "b.png").write_bytes(b"")
+
+    def conf(self, text="[literature]\nfile = a.bib\n"):
+        (self.dir / "mhspublish.ini").write_text(text)
+        return config.Config.load(self.dir)
+
+    def test_old_name(self):
+        """Als xml2latex angelegte Einstellungen und .tex-Dateien gelten weiter."""
+        (self.dir / "xml2latex.ini").write_text("[text]\nsz = radical\n")
+        self.assertEqual(config.Config.load(self.dir)("text", "sz"), "radical")
+        self.assertEqual(self.conf("[text]\nsz = aggressive\n")("text", "sz"), "aggressive")
+        body = "Text\n"
+        old = f"%% Erzeugt von xml2latex aus x.xml\n%% Prüfsumme: {build._hash(body)}\n"
+        self.assertTrue(build.is_untouched(old + body))
+        self.assertFalse(build.is_untouched(old + body + "von Hand\n"))
+
+    def check(self, body, **k):
+        return checker.check(self.root(doc(body, **k)), "x.xml", self.conf())
+
+    def full(self, body, conf=None, **k):
+        root = self.root(doc(body, **k))
+        conf = conf or self.conf()
+        self.assertEqual(checker.check(root, "x.xml", conf), [])
+        return writer.write(root, conf).text
+
+    def test_table(self):
+        tex = self.full(f'<table cols="l X">{self.ROWS}</table>')
+        self.assertIn("\\begin{center}\n\\begin{tabularx}{\\linewidth}{lL}\n\\toprule\n"
+                      "\\textbf{a} & \\textbf{b} \\\\\n\\midrule\nc & d \\\\\n\\bottomrule\n\\end{tabularx}\n\\end{center}", tex)
+
+    def test_columns(self):
+        """Jede Spalte hat ihre eigene Ausrichtung und Breite."""
+        xml = ('<table><column justify="left" heading="A &amp; B"/><column justify="right" heading="r"/><column justify="full"/>'
+               '<column justify="center" width="3cm"/><column width="30%" justify="full"/><column width="content" justify="right"/>'
+               '<tr><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td></tr></table>')
+        tex = self.full(xml)
+        self.assertIn("{LRX>{\\centering\\arraybackslash}p{3cm}p{0.3\\linewidth}r}\n\\toprule\n"
+                      "\\textbf{A \\& B} & \\textbf{r} &  &  &  &  \\\\\n\\midrule\na & b", tex)
+        self.assertIn("{LXXr}", self.full('<table cols="X J J r"><tr><td/><td/><td/><td/></tr></table>'))
+        html = Web.html(self, xml)
+        for part in ("<thead>\n<tr><th>A &amp; B</th><th style=\"text-align: right\">r</th>", "<td>a</td>",
+                     '<td style="text-align: justify">c</td><td style="text-align: center">d</td>',
+                     '<col style="width: 3cm"/><col style="width: 30%"/><col/>'):
+            self.assertIn(part, html)
+
+    def test_table_environment(self):
+        """Die Umgebung ergibt sich aus den Anforderungen."""
+        cap, note = "<caption>C</caption>", "<tr><td>x</td><td>y<fn>n</fn></td></tr>"
+        for attrs, content, inside, env in [
+                ('cols="l l"', self.ROWS, "center", "tabular"), ('cols="l X"', self.ROWS, "center", "tabularx"),
+                ('cols="l 3cm"', cap + self.ROWS, "table", "tabular"), ("", cap + self.ROWS, "table", "tabularx"),
+                ('cols="l l" float="yes"', self.ROWS, "table", "tabular"),
+                ('cols="l l" float="no"', cap + self.ROWS, "", "longtable"), ('cols="l X" float="no"', cap + self.ROWS, "", "xltabular"),
+                ('cols="l l" split="yes"', self.ROWS, "", "longtable"), ('cols="l X"', self.ROWS * 7, "", "xltabular"),
+                ('cols="l X" split="no"', self.ROWS * 7, "center", "tabularx"),
+                ('cols="l X" float="yes"', cap + self.ROWS * 7, "table", "tabularx"),
+                ('cols="l l"', self.ROWS + note, "", "longtable"), ('cols="l X"', cap + note, "", "xltabular")]:
+            tex = self.full(f"<table {attrs}>{content}</table>").split("\\begin{document}")[1]
+            self.assertEqual(re.findall(r"\\begin\{(center|table)\}", tex), [inside] * bool(inside), attrs)
+            self.assertEqual(re.findall(r"\\begin\{(\w*tabu\w*|longtable)\}", tex), [env], attrs)
+
+    def test_table_options(self):
+        def table(attrs, conf=None):
+            return self.full(f"<table {attrs}>{self.ROWS}</table>", conf=conf).split("\\begin{document}")[1]
+        self.assertIn("\\begin{tabularx}{0.8\\linewidth}{Xp{3cm}}", table('cols="X 3cm" width="80%" justify="full"'))
+        self.assertIn("\\cellsmiddle\n\\begin{tabularx}{12cm}{L>{\\raggedright\\arraybackslash}m{3cm}}",
+                      table('cols="X 3cm" width="12cm" valign="middle"'))
+        self.assertIn("\\begin{center}\n\\renewcommand{\\arraystretch}{1.5}\n", table('cols="l l" spacing="1.5"'))
+        self.assertRegex(table('cols="l l" spacing="2" split="yes"'), r"(?s)\\begingroup\n.*\\end\{longtable\}\n\\endgroup")
+
+    def test_table_errors(self):
+        for body, message in [
+            ("<table><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>", "hat 1 Spalten, erwartet sind 2"),
+            (f'<table cols="l y">{self.ROWS}</table>', "keine Spaltenart"),
+            (f'<table id="t">{self.ROWS}</table>', "braucht eine <caption>"),
+            (f'<table cols="l l" width="80%">{self.ROWS}</table>', "braucht eine Spalte mit Umbruch"),
+            (f'<table cols="l l"><column/><column/>{self.ROWS}</table>', "nicht in beidem"),
+            (f'<table><column/>{self.ROWS}</table>', "hat 2 Spalten, erwartet sind 1"),
+            (f'<table><column width="content" justify="full"/><column/>{self.ROWS}</table>', "Spalte mit Umbruch"),
+            (f'<table><column width="breit"/><column/>{self.ROWS}</table>', "möglich sind content"),
+            (f'<table><column lang="de"/><column/>{self.ROWS}</table>', "in mehreren Sprachen"),
+            (f'<table width="breit">{self.ROWS}</table>', "erlaubt sind Maße"),
+            (f'<table spacing="0">{self.ROWS}</table>', "Faktor"),
+            (f'<table float="yes" split="yes">{self.ROWS}</table>', "nicht zugleich"),
+            ('<table float="yes"><tr><td>a<fn>b</fn></td></tr></table>', "kann nicht gleiten"),
+            ('<table cols="l"><tr><td>a<br/>b</td></tr></table>', "nicht möglich"),
+            ('<table><tr><td lang="de">a</td></tr></table>', "<span>"),
+            ('<figure src="fehlt.png"/>', "Bild nicht gefunden"),
+            ('<figure src="b.png" width="breit"/>', "erlaubt sind Maße"),
+            ('<cite key="KEX"/>', "Meinten Sie „KEY“"),
+            ('<use name="x"/>', "nicht definiert"),
+        ]:
+            errors = self.check(body)
+            self.assertTrue(errors, body)
+            self.assertIn(message, errors[0])
+
+    def test_figure(self):
+        tex = self.full('<figure src="b.png" width="50%" id="f"><caption>C</caption></figure><p><ref to="f"/></p>')
+        self.assertIn("\\includegraphics[width=0.5\\linewidth]{b.png}\n\\caption{C}\\label{f}", tex)
+        self.assertIn("\\figurename~\\ref{f}", tex)
+
+    def test_citations(self):
+        tex = self.full('<cite key="KEY" at="S. 1"/><cite key="KEY" note="yes"/><cite key="KEY" show="title"/>'
+                        '<back><bibliography/><bibliography keys="K2" title="S"/></back>')
+        self.assertIn("\\cite[S. 1]{KEY}\\footcite{KEY}\\citetitle{KEY}", tex)
+        self.assertIn("filter=uebrige", tex)
+        self.assertIn("\\addtocategory{listeA}{K2}", tex)
+
+    def test_no_bibliography_without_citation(self):
+        self.assertNotIn("biblatex", self.full("a"))
+
+    def test_index(self):
+        tex = self.full("a<index>Bündnis!bedingtes</index><index>a|b@c</index>")
+        self.assertIn("\\idx{Bundnis@Bündnis!bedingtes}", tex)
+        self.assertIn("a{\\char124}b{\\char64}c}", tex)
+
+    def test_define(self):
+        meta = '<title>T</title><define name="heiden">Heiden</define>'
+        tex = self.full('<use name="heiden"/>', meta=meta)
+        self.assertIn("\\newcommand{\\heiden}{Heiden}", tex)
+        self.assertIn("{\\heiden}", tex)
+
+    def test_config(self):
+        tex = self.full("a", self.conf("[document]\nfontsize = 11pt # Kommentar\ntwoside = no\n"
+                                       "paragraphs = indented\n[text]\nsz = radical\n"))
+        for part in ("fontsize=11pt,", "oneside,", "{\\setparagraphsindented}", "\n\\booltrue{SZ_RADIKAL}",
+                     "\n%\\booltrue{SZ_NORMAL}"):
+            self.assertIn(part, tex)
+        for text, message in [("[document]\nfontsise = 11pt", "Meinten Sie „fontsize“"),
+                              ("[text]\nsz = x", "erlaubt ist"), ("[foo]\n", "Unbekannter Abschnitt")]:
+            with self.assertRaises(config.ConfigError) as cm:
+                self.conf(text)
+            self.assertIn(message, str(cm.exception))
+
+
+@unittest.skipUnless(shutil.which("latexmk") and shutil.which("pdftotext"), "LaTeX fehlt")
+class Bible(Base):
+    def test_references(self):
+        def refs(s):
+            return [(p.book, p.where, p.joined) for p in bible.parse_ref(s)]
+        self.assertEqual(refs("Gn 3:17-19"), [("Gn", "(3:17-19)", "")])
+        self.assertEqual(refs("1 Kön 3"), [("IKön", "(3:)", "")])
+        for s in ("Gn 3:17-19", "1S 16:1", "IICo 3", "Dt 28:18.21; 30:1; 2Kön 4:1"):
+            self.assertEqual(refs(s.replace(" ", "")), refs(s))     # Leerzeichen sind entbehrlich
+        self.assertEqual(refs("Gn 3:"), [("Gn", "(3:)", "")])
+        self.assertEqual(refs("Rm"), [("Rm", "", "")])
+        self.assertEqual(refs("Gn 13–14"), [("Gn", "(13-14:)", "")])
+        self.assertEqual(refs("Ex 7:26-8:11"), [("Ex", "(7:26)-(8:11)", "")])
+        self.assertEqual(refs("IS 3:16b-18a; 4:1ff"), [("IS", "(3:16b-18a)", ""), ("IS", "(4:1ff)", "chapter")])
+        self.assertEqual(refs("Dt 28:18.21,25-26; Mt 5:3"), [
+            ("Dt", "(28:18)", ""), ("Dt", "(28:21)", "verse"), ("Dt", "(28:25-26)", "verse"), ("Mt", "(5:3)", "book")])
+        for wrong in ("", "3:17", "Gn 3,17", "Gn 3:x", "Gn 1:1;", "Gn 3:1-"):
+            with self.assertRaises(bible.RefError, msg=wrong):
+                refs(wrong)
+
+    def test_hebrew(self):
+        # Paare aus vorhandenen Dokumenten, von Hand für cjhebrew eingegeben
+        for text, cj in [("עַלְמָה", "`al:mAh"), ("בְּתוּלָה", "b*:tUlAh"), ("דְּבָרִים", "d*:bAriyM"), ("רוּחַ", "rU/a.h"),
+                         ("שָׁמוֹעַ", "+sAmO/a`"), ("עָוֹן", "`AwoN"), ("קַוֹּה קִוִּיתִי", "qaw*oh qiw*iytiy"),
+                         ("יִשְׂרָאֵל", "yi,s:rA'el"), ("כִּי־טוֹב׃", "k*iy--.tOb;"), ("הַשָּׁמַ֖יִם", "ha+s*AmayiM"),
+                         ("בֶּאֱרֹת", "b*E'E:rot"), ("הַקֳּדָשִׁים", "haq*A:dA+siyM"), ("שׁמע", "+sm`")]:
+            self.assertEqual(bible.to_cjhebrew(text), cj, text)
+        with self.assertRaises(ValueError):
+            bible.to_cjhebrew("abc")
+
+    def test_commands(self):
+        for xml, tex in [
+                ('<bible ref="Gn 3:17"/>', r"\ibibleverse{Gn}(3:17)"),
+                ('<bible ref="Gn 3:17" index="no"/>', r"\bibleverse{Gn}(3:17)"),
+                ('<bible ref="Gn 3:17.19; 4:1" show="verse"/>',
+                 r"\ibiblevs{Gn}(3:17){\elemsep}\ibiblevs{Gn}(3:19); \ibiblechvs{Gn}(4:1)"),
+                ('<bible ref="Gn 3:17" show="none"/>', r"\iibibleverse{Gn}(3:17)"),
+                ('<yhwh case="dat" article="yes"/><yhwh cap="yes"/>', r"{\jhwhDLA}{\jhwhNU}"),
+                ('<version key="ELB" long="yes"/>', r"\longbiblename{ELB}"),
+                ('<hebrew translit="x">דָּבָר</hebrew>', r"\quotehebrew{{\larger[1]\cjRL{d*AbAr}}}{דָּבָר}{x}"),
+                ('<hebrew cj="dbr">דָּבָר</hebrew>', r"\hdhebrew{dbr}"),
+                ('<hebrew translit="x" show="translit">דָּבָר</hebrew>', r"\transliteration{x}"),
+                ('<greek translit="logos">λόγος</greek>', r"\quotegreek{λόγος} \transliteration{logos}"),
+                ('<index><greek>λόγος</greek></index>', r"\idx{logos@\quotegreek{λόγος}}")]:
+            self.assertTrue(self.tex(xml).rstrip().endswith(tex + "\n\n\\end{document}"), (xml, self.tex(xml)[-300:]))
+
+    def test_verse(self):
+        tex = self.tex('<verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <hl>daß</hl> <q>a</q></verse>')
+        self.assertIn("\\begin{\\bibleverseformat}\n\\enquote{\\versenumber{12} \\verseemphasis{da{\\szquoted}} "
+                      "\\enquote{a}} (\\biblename{ELB}) ---\n\\ibibleverse{Dt}(28:12)\n\\end{\\bibleverseformat}", tex)
+
+    def test_no_index_entry_from_table_of_contents(self):
+        tex = self.tex('<heading><title>Zu <bible ref="Gn 1:1"/></title></heading>')
+        self.assertIn(r"\section[Zu \bibleverse{Gn}(1:1)]{Zu \ibibleverse{Gn}(1:1)}", tex)
+
+    def test_module_only_when_needed(self):
+        self.assertNotIn("bibleref", self.tex("a"))
+        self.assertIn("\\input{bibleref}", self.tex("<yhwh/>"))
+
+    def test_errors(self):
+        for xml, message in [
+                ('<bible ref="Gn 3,17"/>', "Doppelpunkt"),
+                ("<p>דבר</p>", "in <hebrew> einschließen"),
+                ("<p>λόγος</p>", "in <greek> einschließen"),
+                ("<code>λ</code>", "Griechische"),
+                ("<hebrew>abc</hebrew>", "kein hebräischer Buchstabe"),
+                ("<greek>logos</greek>", "Lateinische"),
+                ('<hebrew show="both">דבר</hebrew>', "translit"),
+                ('<yhwh article="yes"/>', "case")]:
+            errors = self.errors(xml)
+            self.assertTrue(errors and message in errors[0], (xml, errors))
+        if bible.known_books():
+            self.assertIn("Unbekanntes Bibelbuch „Gnn“", self.errors('<bible ref="Gnn 1:1"/>')[0])
+        if bible.known_versions():
+            self.assertIn("Unbekannte Bibelübersetzung", self.errors('<version key="ELBB"/>')[0])
+
+
+class Praxis(Base):
+    """Was beim Übertragen eines echten Textes gefehlt hat."""
+
+    ROW = "<tr><td>a</td><td>b</td></tr>"
+
+    def test_short_tables_stay_together(self):
+        for style, row, last in [("booktabs", "a & b \\\\\\keeprow", "a & b \\\\\n"), ("plain", "a & b \\\\\\keeprow", "a & b \\\\\n"),
+                                 ("lines", "a & b \\\\\\keepline{2}", "a & b \\\\\\hline\n")]:
+            tex = self.body(f'<table cols="l l" style="{style}" float="no"><caption>C</caption>{self.ROW * 3}</table>')
+            self.assertEqual((tex.count(row), tex.count(last)), (2, 1), tex)
+        self.assertNotIn("\\keeprow", self.body(f"<table>{self.ROW * 13}</table>"))
+        self.assertNotIn("\\keeprow", self.body(f"<table>{self.ROW}<tr><td>{'lang ' * 250}</td><td/></tr></table>"))
+
+    def test_table_without_lines(self):
+        tex = self.body(f'<table cols="l l" style="plain"><tr><th>A</th><th>B</th></tr>{self.ROW}</table>')
+        self.assertNotRegex(tex, r"\\(top|mid|bottom)rule|\\hline")
+
+    def test_plain_list(self):
+        self.assertIn("\\begin{itemize}[label={},", self.body('<list type="plain"><item>a</item></list>'))
+        self.assertIn("nur bei nummerierten", self.errors('<list type="plain" start="2"><item>a</item></list>')[0])
+
+    def test_long_version_name_in_verse(self):
+        root = self.root(doc('<verse ref="Gn 1:1" bible="ELB">a</verse>'))
+        conf = self.config()
+        self.assertIn("(\\biblename{ELB})", writer.write(root, conf).text)
+        conf._values["bible", "verse_version"] = "long"
+        self.assertIn("(\\longbiblename{ELB})", writer.write(root, conf).text)
+
+
+class Schema(Base):
+    LISP = """(progn
+      (dolist (f command-line-args-left)
+        (with-current-buffer (find-file-noselect f)
+          (nxml-mode) (rng-validate-mode 1)
+          (while (rng-do-some-validation))
+          (princ (format "%s:%s:%d\\n" (file-name-nondirectory f)
+                         (and rng-current-schema-file-name (file-name-nondirectory rng-current-schema-file-name))
+                         rng-error-count))))
+      (setq command-line-args-left nil))"""
+
+    def emacs(self, *files):
+        """Fehlerzahl je Datei, wie Emacs sie beim Schreiben anzeigt."""
+        if not shutil.which("emacs"):
+            self.skipTest("Emacs nicht gefunden")
+        init = self.dir / "init.el"
+        init.write_text(schema.emacs())
+        run = subprocess.run(["emacs", "-Q", "--batch", "-l", init, "--eval", self.LISP, *files],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        found = [line.split(":") for line in run.stdout.splitlines()]
+        self.assertEqual({f[1] for f in found}, {schema.RNC.name})
+        return {name: int(count) for name, _, count in found}
+
+    def test_up_to_date(self):
+        self.assertEqual(schema.RNC.read_text(encoding="utf-8"), schema.rnc(), "python -m mhspublish.schema")
+
+    def test_samples(self):
+        home = SAMPLE.parent.parent
+        files = [*home.glob("beispiele/**/*.xml"), *home.glob("anleitung/anleitung.xml")]
+        counts = self.emacs(*[f for f in files if not f.name.endswith(".run.xml")])
+        self.assertEqual(set(counts.values()), {0}, counts)
+
+    FILL = {"id": "a1", "name": "abc", "span": "1", "start": "2", "top": "section", "type": "article",
+            "width": "80%", "height": "3cm", "cols": "l X 3cm", "spacing": "1.5"}
+    MINIMAL = {"meta": "<title>T</title>", "heading": "<title>T</title>", "list": "<item/>", "table": "<tr/>"}
+
+    def instance(self, tag, inner="", **attrs):
+        rule = spec.ELEMENTS[tag]
+        attrs = {**{n: (rule.attrs[n] or [self.FILL.get(n, "x")])[0] for n in rule.required}, **attrs}
+        if tag == "document":
+            inner = inner if "<meta" in inner else "<meta><title>T</title></meta>" + inner
+        elif f"<{self.MINIMAL.get(tag, 'x')[1:].split('>')[0].strip('/')}" not in inner:
+            inner = self.MINIMAL.get(tag, "") + inner
+        return f"<{tag}" + "".join(f' {n}="{v}"' for n, v in attrs.items()) + f">{inner}</{tag}>"
+
+    def test_schema_allows_what_checker_allows(self):
+        """Jedes Element mit allen erlaubten Kindern und Attributwerten."""
+        shutil.copy(SAMPLE.parent / "artikel" / "beispiel.bib", self.dir / "literatur.bib")
+        way = {"document": []}          # kürzester Weg vom Dokument zu jedem Element
+        queue = ["document"]
+        for tag in queue:
+            for child in sorted(spec.ELEMENTS[tag].children - {"include"} - set(way)):
+                way[child] = [*way[tag], tag]
+                queue.append(child)
+        files = []
+        for tag in queue:
+            rule = spec.ELEMENTS[tag]
+            variants = [self.instance(tag, "".join(self.instance(c) for c in sorted(rule.children - {"include"})))]
+            for name, values in rule.attrs.items():
+                for value in values or [self.FILL.get(name, "x")]:
+                    if (tag, name) == ("item", "term") or (tag, value) == ("list", "terms"):
+                        continue
+                    extra = {"type": "number"} if tag == "list" and name in ("start", "continue") else {}
+                    variants.append(self.instance(tag, **{name: value}, **extra))
+            if tag == "list":
+                variants.append('<list type="terms"><item term="a">b</item></list>')
+            for i, xml in enumerate(variants):
+                for parent in reversed(way[tag]):
+                    xml = self.instance(parent, xml)
+                path = self.dir / f"{tag}-{i}.xml"
+                path.write_text(xml, encoding="utf-8")
+                found = [m for m in checker.check(reader.read(path), path.name, config.Config(self.dir))
+                         if "nicht erlaubt" in m or "kein Attribut" in m or "erlaubt ist" in m or "Text direkt" in m]
+                self.assertEqual(found, [], xml)
+                files.append(path)
+        wrong = {name: count for name, count in self.emacs(*files).items() if count}
+        self.assertEqual(wrong, {})
+
+    def test_schema_rejects(self):
+        files = []
+        for i, body in enumerate(["<hedding/>", "<heading>a</heading>", '<p only="pfd">x</p>', '<list start="3"><item/></list>',
+                                  '<list><item term="a"/></list>', "<table><caption/></table>", "<ref/>", "<list>x</list>",
+                                  '<fn>a<fn>b</fn></fn>', '<heading id="ä"><title/></heading>', '<em color="red"/>']):
+            files.append(self.dir / f"{i}.xml")
+            files[-1].write_text(doc(body), encoding="utf-8")
+            self.assertTrue(checker.check(reader.read(files[-1]), "x.xml"), body)
+        self.assertNotIn(0, self.emacs(*files).values())
+
+
+class Manual(Base):
+    HOME = SAMPLE.parent.parent / "anleitung"
+
+    def test_readme_lists_settings(self):
+        """Die Tabelle in beiden READMEs nennt jede Einstellung mit ihrer Vorgabe."""
+        for readme, title in (("README.md", "## Settings"), ("README.de.md", "## Einstellungen")):
+            section, found = "", {}
+            for line in (self.HOME.parent / readme).read_text(encoding="utf-8").split(title)[1].splitlines():
+                m = re.match(r"\| (?:`\[(\w+)\]`)? ?\| `(\w+)` \| (?:`([^`]+)`|–) \|", line)
+                if m:
+                    section = m[1] or section
+                    found[section, m[2]] = m[3] or ""
+            self.assertEqual(found, config.Config()._values, readme)
+
+    def test_examples(self):
+        """Alle XML-Beispiele der Anleitung sind gültig."""
+        self.write_files()
+        count = 0
+        for el in reader.read(self.HOME / "anleitung.xml").iter("verbatim"):
+            xml = el.text.strip()
+            if "<" not in xml:
+                continue
+            count += 1
+            xml = xml.removeprefix('<?xml version="1.0" encoding="UTF-8"?>\n')
+            if not xml.startswith("<document"):
+                xml = doc(xml, 'type="book" top="chapter"')
+            self.assertEqual(checker.check(self.root(xml), "x.xml", config.Config.load(self.dir)), [], xml)
+        self.assertGreater(count, 20)
+
+    def write_files(self):
+        sample = SAMPLE.parent / "artikel"
+        shutil.copy(sample / "bild.png", self.dir)
+        shutil.copy(sample / "beispiel.bib", self.dir / "literatur.bib")
+        (self.dir / "kapitel").mkdir()
+        (self.dir / "kapitel" / "anfang.xml").write_text("<heading><title>A</title>b</heading>")
+
+    def test_complete(self):
+        """Jedes Element und jede Einstellung kommt in der Anleitung vor."""
+        root = reader.read(self.HOME / "anleitung.xml")
+        text = "".join(root.itertext())
+        self.assertEqual([t for t in spec.ELEMENTS if not re.search(rf"<{t}[\s/>]", text)], [])
+        codes = {"".join(c.itertext()) for c in root.iter("code")}
+        self.assertEqual([k for keys in config.OPTIONS.values() for k in keys if k not in codes], [])
+
+
+class Web(Base):
+    """Der direkte Weg vom XML zu HTML und EPUB."""
+
+    def html(self, body, target="html", lang="de", conf=None, **k):
+        root = self.root(doc(body, **k))
+        conf = conf or self.config()
+        self.assertEqual(checker.check(root, "x.xml", conf), [])
+        self.out = htmlwriter.write(root, conf, lang, target, "x.xml")
+        html = "\n".join(self.out.chapters)
+        etree.fromstring(f'<body xmlns:epub="e">{html}</body>')      # wohlgeformt
+        return html.split("</header>")[1].strip()
+
+    def test_every_element_has_a_handler(self):
+        for name in spec.INLINE | spec.BLOCKS | {"heading", "include", "bibliography", "printindex"}:
+            self.assertTrue(hasattr(htmlwriter._Writer, "_el_" + name) or name in htmlwriter._SIMPLE
+                            or name in htmlwriter._SPANS, name)
+
+    def test_text(self):
+        for xml, html in [
+                ("a\n  b\n\n c", "<p>a b</p>\n<p>c</p>"),
+                ("a--b '&lt;&amp;'", "<p>a–b ’&lt;&amp;’</p>"),
+                ("<code>--x '</code>", "<p><code>--x '</code></p>"),
+                ("<q>a <q>b</q></q>", "<p>„a ‚b‘“</p>"),
+                ("<p>a<list><item>b</item></list>c</p>", "<p>a</p>\n<ul>\n<li>b</li>\n</ul>\n<p>c</p>"),
+                ("<num>1234567,5</num>", "<p>1\u202f234\u202f567.5</p>"),
+                ('<p only="pdf">a</p><p only="epub">b</p>', "<p>b</p>"),
+                ('<p lang="en">a</p><p lang="de">b</p>', "<p>b</p>"),
+                ("<verbatim>\n  a &lt; b\n\n c\n </verbatim>", "<pre>  a &lt; b\n\n c</pre>"),
+                (r"<tex>\vspace{1cm}</tex>a", "<p>a</p>"),
+                ('<list type="terms"><item term="a">b</item></list>', "<dl>\n<dt>a</dt>\n<dd>b</dd>\n</dl>")]:
+            self.assertEqual(self.html(xml), html)
+        self.assertEqual(self.html("<q>a</q>", lang="en", attrs='type="article" lang="en"'), "<p>“a”</p>")
+
+    def test_sz(self):
+        for mode, html in (("normal", "Maß „Maß“"), ("aggressive", "Mass „Maß“"), ("radical", "Mass „Mass“")):
+            self.assertEqual(self.html("Maß <q>Maß</q>", conf=self.config(text_sz=mode)), f"<p>{html}</p>")
+
+    def test_numbers_as_in_the_pdf(self):
+        h = "<heading{}><title>{}</title>{}</heading>".format
+        html = self.html("<front>" + h("", "V", h("", "VS", "")) + "</front>" + h("", "A", h("", "B", "x"))
+                         + h(' numbered="no"', "C", "") + h("", "D", h("", "E", h("", "F", h("", "G", ""))))
+                         + "<back>" + h("", "N", h("", "NS", "")) + "</back>", attrs='type="book" top="chapter"')
+        found = [htmlwriter.plain(m) for m in re.findall(r"<h\d.*?</h\d>", html)]
+        self.assertEqual(found, ["V", "1 VS", "1 A", "1.1 B", "C", "2 D", "2.1 E", "2.1.1 F", "G", "N", "1 NS"])
+
+    def test_references(self):
+        xml = ('<heading id="a"><title>T<fn>n</fn></title><ref to="b"/>, <ref to="b" show="number"/>, <ref to="t"/>, '
+               '<ref to="x"/>, <ref to="b">c</ref><table id="t"><caption>C</caption><tr><td>z</td></tr></table></heading>'
+               '<heading id="b"><title>U</title><anchor id="x"/></heading>')
+        html = self.html(xml)
+        for part in ('<a class="ref" href="#b">2 <em>U</em></a>, <a class="ref" href="#b">2</a>',
+                     'href="#t">Tabelle\u00a01</a>, <a class="ref" href="#x">2 <em>U</em></a>', 'href="#b">c</a>',
+                     '<table class="booktabs" id="t">\n<caption>Tabelle 1: C</caption>'):
+            self.assertIn(part, html)
+        self.assertEqual([text for _, text, _ in self.out.toc], ["1 T", "2 U"])
+
+    def test_footnotes(self):
+        xml = "<em>a<fn>n</fn>.</em> b"
+        self.assertIn('data-note="n">1</a>.</em> b</p>', self.html(xml))
+        self.assertIn('<div class="footnote" id="fn-1"><p><a class="back" href="#fnref-1">1</a> n</p></div>', self.html(xml))
+        # im EPUB gleich nach dem Wort; offene Auszeichnungen werden geschlossen
+        self.assertEqual(self.html("<em>a<fn>n</fn>. b</em>", "epub"),
+                         '<p><em>a.</em></p>\n<div class="note" id="fn-1"><p>n</p></div>\n<p><em> b</em></p>')
+        html = self.html(xml, "epub", conf=self.config(ebook_footnotes="end"))
+        self.assertIn('<aside class="footnote" id="fn-1" epub:type="footnote">', html)
+        html = self.html("<heading><title>T<fn>n</fn></title>x</heading>", "epub")
+        self.assertIn('T</h2>\n<div class="note"', html)
+
+    def test_lists(self):
+        item = "<item>a</item>"
+        html = self.html(f'<list type="number" start="3">{item * 2}</list>b<list type="number" continue="yes">{item}</list>'
+                         f'<list type="alpha">{item}</list>')
+        for part in ('<ol start="3">', '<ol start="5">', '<ol type="a">'):
+            self.assertIn(part, html)
+
+    def test_table(self):
+        html = self.html('<table cols="l R 3cm"><tr><th>a</th><th span="2">b</th></tr>'
+                         '<tr><td>c</td><td>d</td><td>e\n\nf</td></tr></table>')
+        for part in ('<col/><col/><col style="width: 3cm"/>', '<thead>\n<tr><th>a</th><th colspan="2">b</th></tr>\n</thead>',
+                     '<td style="text-align: right">d</td><td><p>e</p>\n<p>f</p></td>'):
+            self.assertIn(part, html)
+
+    def test_table_options(self):
+        html = self.html('<table cols="r X" width="80%" justify="full" valign="middle" spacing="1.5"><tr><td>25 cm</td><td>b</td></tr></table>')
+        self.assertIn('<table class="booktabs middle" style="width: 80%">', html)
+        self.assertIn('<td style="text-align: right; padding-top: 0.6em; padding-bottom: 0.6em; white-space: nowrap">25 cm', html)
+        self.assertIn('<td style="text-align: justify; padding', html)
+
+    def test_bible(self):
+        for xml, html in [
+                ('<bible ref="1S 3:17.19; 4:1; Ex 7:26-8:11; Gn 3"/>',
+                 "1 Sam 3,17.19; 4,1; Ex 7,26–8,11; Gen 3"),
+                ('<bible ref="Gn 3:17" show="verse"/>', "17"), ('<bible ref="Gn 3:17" show="none"/>', ""),
+                ('<yhwh case="gen"/>', "Jahwes"),
+                ('<hebrew translit="x">דבר</hebrew>',
+                 '<span class="hebrew" lang="he" dir="rtl">דבר</span> <span class="transliteration">x</span>')]:
+            self.assertEqual(self.html(xml).replace("\u00a0", " "), f"<p>{html}</p>" if html else "")
+        if bible.known_books():
+            self.assertEqual(self.html('<bible ref="Gn 3:1"/>', conf=self.config(bible_names="long")),
+                             "<p>Genesis\u00a03,1</p>")
+        html = self.html('<verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <q>a</q></verse>')
+        self.assertEqual(html.replace("\u00a0", " "), '<blockquote class="verse"><p>„<span class="versenumber">12</span> ‚a‘“'
+                         " (ELB) — Dtn 28,12</p></blockquote>")
+
+    def test_literature(self):
+        (self.dir / "a.bib").write_text("@book{K-1,\n author={Alt, A. and Neu, B.}, title={T \\& U}, shorttitle={S},\n"
+                                        " location={Bern}, year={1999}}\n@misc{K2, title={W}}\n@book{K3, editor={Zeh, Z.}, title={X}}\n")
+        conf = self.config(literature_file="a.bib")
+        html = self.html('<cite key="K-1" at="5"/>, <cite key="K-1" at="5-7"/>, <cite key="K2" show="title"/>'
+                         '<back><bibliography also="K3"/><bibliography keys="K2" title="Netz"/></back>', conf=conf)
+        for part in ('<span class="smallcaps">Alt/Neu</span>: S</a>, S.\u00a05, ', "S.\u00a05–7",
+                     'id="lit-K-1"><strong>Alt, A./Neu, B.</strong>: T &amp; U. Bern, 1999.</p>',
+                     "<strong>Zeh, Z. (Hrsg.)</strong>: X.", 'Netz</h2>\n<p class="literature" id="lit-K2">W.</p>'):
+            self.assertIn(part, html)
+        self.assertEqual(html.count('id="lit-'), 3)
+        html = self.html('<cite key="K-1" at="5-7"/><back><bibliography also="K3"/></back>', conf=conf, lang="en",
+                         attrs='type="article" lang="en"')
+        self.assertIn("pp.\u00a05–7", html)
+        self.assertIn("(ed.)", html)
+        self.assertIn("Bibliography</h2>", html)
+
+    def test_math(self):
+        self.assertEqual(formula.html(r"\frac{1}{2}\cdot a_{12} \%"), "1/2·<i>a</i><sub>12</sub>%")
+        self.assertIsNone(formula.html(r"\begin{matrix}a\end{matrix}"))
+        self.html(r"<math>\begin{matrix}a\end{matrix}</math>")
+        self.assertIn("zu schwierig", self.out.notes[0])
+        self.html(r"<tex>\fbox{a}</tex>")
+        self.assertIn("<tex> fehlt", self.out.notes[0])
+
+    def test_index_heading_disappears(self):
+        self.assertNotIn("Register", self.html('a<index>b</index><back><heading><title>Register</title><printindex/></heading></back>'))
+
+    def epub(self, path):
+        """Prüft Aufbau, Verzeichnis und alle Verweise; gibt die Seiten zurück."""
+        z = zipfile.ZipFile(path)
+        first = z.infolist()[0]
+        self.assertEqual((first.filename, first.compress_type), ("mimetype", zipfile.ZIP_STORED))
+        files = {n.removeprefix("EPUB/"): z.read(n) for n in z.namelist() if n.startswith("EPUB/")}
+        opf = etree.fromstring(files.pop("buch.opf"))
+        items = {i.get("href"): i.get("id") for i in opf.iter("{*}item")}
+        self.assertEqual(set(items), set(files))
+        self.assertLessEqual({i.get("idref") for i in opf.iter("{*}itemref")}, set(items.values()))
+        pages = {n: etree.fromstring(data) for n, data in files.items() if n.endswith((".xhtml", ".ncx"))}
+        ids = {n: [e.get("id") for e in page.iter() if e.get("id")] for n, page in pages.items()}
+        for name, page in pages.items():
+            self.assertEqual(len(ids[name]), len(set(ids[name])))
+            for el in page.iter("{*}a", "{*}img", "{*}content"):
+                target, _, ident = (el.get("href") or el.get("src")).partition("#")
+                if ":" not in target:
+                    self.assertIn(target or name, files)
+                    if ident:
+                        self.assertIn(ident, ids[target or name])
+        return files
+
+    def test_epub(self):
+        (self.dir / "cover.png").write_bytes(b"x")
+        (self.dir / "eigen.css").write_text("p { color: red; }")
+        (self.dir / "b.png").write_bytes(b"bild")
+        conf = self.config(ebook_cover="cover.png", ebook_css="eigen.css")
+        self.html('<heading id="a"><title>A &amp; B</title><ref to="c"/><heading><title>S</title>x</heading></heading>'
+                  '<heading id="c"><title>C</title><ref to="a"/><figure src="b.png"/><figure src="b.png"/></heading>',
+                  "epub", conf=conf, attrs='type="book" top="chapter"',
+                  meta="<title>T &amp; U</title><author>N</author><keywords>eins, zwei</keywords>")
+        self.assertEqual(len(self.out.chapters), 3)
+        path = self.dir / "x.epub"
+        htmlwriter.write_epub(self.out, conf, "de", path)
+        files = self.epub(path)
+        self.assertEqual(files["bild1.png"], b"bild")
+        self.assertIn(b"color: red", files["buch.css"])
+        self.assertIn(b'href="text003.xhtml#c"', files["text002.xhtml"])
+        nav = etree.fromstring(files["nav.xhtml"])
+        self.assertEqual([a.text for a in nav.iterfind(".//{*}nav/{*}ol/{*}li/{*}ol/{*}li/{*}a")], ["1.1 S"])
+        with self.assertRaises(config.ConfigError):
+            htmlwriter.write_epub(self.out, self.config(ebook_cover="fehlt.png"), "de", path)
+
+    def test_samples(self):
+        home = SAMPLE.parent.parent
+        for file in [*home.glob("beispiele/**/beispiel_*.xml"), home / "anleitung/anleitung.xml", *home.glob("praxistest/Z*.xml")]:
+            if file.name.endswith(".run.xml"):
+                continue
+            root, conf = reader.read(file), config.Config.load(file.parent)
+            if any(el.get("key") for el in root.iter("cite")) and not all(conf.find(f) for f in conf.bib_files()):
+                continue
+            for lang in spec.doc_langs(root):
+                out = htmlwriter.write(root, conf, lang, "epub", file.name)
+                htmlwriter.write_epub(out, conf, lang, self.dir / "x.epub")
+                self.epub(self.dir / "x.epub")
+                page = htmlwriter.page(htmlwriter.write(root, conf, lang, "html", file.name), conf, lang)
+                self.assertNotRegex(page, "[\ue000-\ue0ff]")
+
+    def test_old_latex(self):
+        """Der Weg von LaTeX2Ebook: Das Ergebnis ist seit der Übernahme unverändert."""
+        data = Path(__file__).parent / "daten"
+        (self.dir / "übersetzungen.tex").write_text("\\DeclareBibleName{ELB}{Elberfelder}\n")
+        shutil.copy(data / "alt.tex", self.dir)
+        (self.dir / "alt.ini").write_text(f"[PATHS]\nInputDirectory = {self.dir}\nInputFile = alt.tex\n"
+                                          f"Translations = {self.dir}/übersetzungen.tex\n[GENERAL]\nTarget = html\n")
+        run = Pdf.run_cli
+        self.assertEqual(run(self, self.dir / "alt.ini"), (0, "alt_DE.html geschrieben.\n"))
+        html = (self.dir / "L2E" / "alt_DE.html").read_text()
+        self.assertEqual(html[html.index("  <body"):], (data / "alt_DE.html").read_text())
+        self.assertEqual(run(self, self.dir / "alt.ini", "--epub", "--lang", "en")[0], 0)
+        self.epub(self.dir / "L2E" / "alt_EN.epub")
+        code, out = run(self, self.dir / "alt.tex", "--epub", "--html")
+        self.assertEqual((code, out), (0, "alt_DE.html geschrieben.\nalt_DE.epub geschrieben.\n"))
+        self.assertIn("bitte --epub oder --html", run(self, self.dir / "alt.tex")[1])
+
+
+class Include(Base):
+    def write(self, name, text):
+        path = self.dir / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def read_errors(self, xml):
+        with self.assertRaises(reader.XmlError) as cm:
+            self.root(xml)
+        return cm.exception.messages
+
+    def test_parts(self):
+        self.write("k/eins.xml", '<heading><title>E</title><include src="innen.xml"/></heading>')
+        self.write("k/innen.xml", "<heading><title>I</title>x</heading>")
+        xml = doc('<include src="k/eins.xml"/>', 'type="book" top="chapter"')
+        out = writer.write(self.root(xml), self.config(), "buch", "buch.xml")
+        self.assertEqual([(f.name, f.source) for f in out.files], [("buch", "buch.xml"), ("buch_eins", "k/eins.xml")])
+        self.assertIn("%%%TEIL buch_eins\n\\include{buch_eins}", out.text)
+        self.assertIn("\\chapter{E}\n\n\\section{I}\n\nx", out.files[1].text)
+        self.assertIn(("k/innen.xml", 1), out.files[1].mapping.values())
+
+    def test_inline(self):
+        self.write("a.xml", "<heading><title>E</title>x</heading>")
+        for body, attrs in [('<include src="a.xml"/>', 'type="article"'),
+                            ('<include src="a.xml" lang="de"/>', 'type="book" top="chapter"'),
+                            ('<heading><title>K</title><include src="a.xml"/></heading>', 'type="book" top="chapter"')]:
+            out = writer.write(self.root(doc(body, attrs)), self.config())
+            self.assertEqual(len(out.files), 1)
+            self.assertIn("{E}", out.text)
+
+    def test_errors(self):
+        self.write("a.xml", '<heading><title>A</title>\n<include src="a.xml"/></heading>')
+        self.write("b.xml", "<document/>")
+        self.write("c.xml", "<heading>\n&</heading>")
+        self.write("d.xml", "<heading><title>A</title>\n<emm/></heading>")
+        self.assertIn("a.xml:2: a.xml bindet sich selbst ein", self.read_errors(doc('<include src="a.xml"/>'))[0])
+        self.assertIn("b.xml:1: Eine eingebundene Datei", self.read_errors(doc('<include src="b.xml"/>'))[0])
+        self.assertIn("c.xml:2: ", self.read_errors(doc('<include src="c.xml"/>'))[0])
+        self.assertIn("Datei nicht gefunden: e.xml", self.read_errors(doc('<include src="e.xml"/>'))[0])
+        self.assertIn("d.xml:2: Unbekanntes Element <emm>", self.errors('<include src="d.xml"/>')[0])
+
+    def test_same_name_twice(self):
+        for name in ("k/a.xml", "l/a.xml"):
+            self.write(name, "<heading><title>E</title>x</heading>")
+        errors = self.errors('<include src="k/a.xml"/><include src="l/a.xml"/>', 'type="book"')
+        self.assertIn("dieselbe .tex-Datei", errors[0])
+
+    def test_space_before_declaration(self):
+        self.assertIn("darf nichts stehen", self.read_errors(' <?xml version="1.0"?><document/>')[0])
+
+
+class Pdf(Base):
+    def run_cli(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = cli.main([str(a) for a in args])
+        return code, out.getvalue()
+
+    def pdf_text(self, name):
+        return subprocess.run(["pdftotext", "-layout", self.dir / f"{name}.pdf", "-"],
+                              capture_output=True, text=True, check=True).stdout
+
+    def test_sample_with_go(self):
+        shutil.copy(SAMPLE, self.dir)
+        xml = self.dir / SAMPLE.name
+        self.assertEqual(self.run_cli(xml)[0], 0)
+        self.assertIn('return x < 3 & 5   # 100 % "wörtlich" \\textbf{nicht fett}', self.pdf_text("beispiel_buch"))
+
+        viewer = self.dir / "okular"
+        viewer.write_text("#!/bin/sh\n")
+        viewer.chmod(0o755)
+        env = {**os.environ, "PATH": f"{self.dir}:{os.environ['PATH']}"}
+        for lang, expected, missing in (("en", "English only", "Nur deutsch"), ("de", "Nur deutsch", "English only")):
+            run = subprocess.run(["bash", "go", lang], cwd=self.dir, env=env, capture_output=True)
+            self.assertEqual(run.returncode, 0)
+            text = self.pdf_text("beispiel_buch")
+            self.assertIn(expected, text)
+            self.assertNotIn(missing, text)
+
+        tex = self.dir / "beispiel_buch.tex"
+        edited = tex.read_text().replace("Nur deutsch", "Feinschliff")
+        tex.write_text(edited)
+        self.assertEqual(self.run_cli("--tex", xml)[0], 1)
+        self.assertEqual(tex.read_text(), edited)
+        self.assertEqual(self.run_cli("--tex", "--force", xml)[0], 0)
+        saved = list((self.dir / "Backup").glob("*vor_mhspublish*"))
+        self.assertEqual([p.read_text() for p in saved], [edited])
+
+    def test_article_sample(self):
+        shutil.copytree(SAMPLE.parent / "artikel", self.dir, dirs_exist_ok=True,
+                        ignore=lambda d, names: [n for n in names if n.endswith(".run.xml")
+                                                 or not n.endswith((".xml", ".ini", ".bib", ".png"))])
+        xml = self.dir / "beispiel_artikel.xml"
+        code, out = self.run_cli(xml)
+        self.assertEqual(code, 0, out)
+        text = self.pdf_text("beispiel_artikel")
+        for part in ("Siehe Tabelle 1 und Abbildung 1", "Beispiele, S. 188", "Größen & Preise", "Musterverlag"[:6]):
+            self.assertIn(part, text)
+        order = [text.rindex(w + " .") for w in ("Ägypten", "Apfel", "Straße", "Zebra")]
+        self.assertEqual(order, sorted(order))
+        code, out = self.run_cli(xml, "--lang", "en")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Subject Index", self.pdf_text("beispiel_artikel"))
+
+    def test_parts_with_go(self):
+        shutil.copytree(SAMPLE.parent / "teile", self.dir, dirs_exist_ok=True,
+                        ignore=lambda d, names: [n for n in names if "." in n and not n.endswith(".xml")])
+        xml = self.dir / "beispiel_teile.xml"
+        code, out = self.run_cli(xml)
+        self.assertEqual(code, 0, out)
+        self.assertIn("Das erste Kapitel ist 1 Der Anfang", " ".join(self.pdf_text("beispiel_teile").split()))
+
+        viewer = self.dir / "okular"
+        viewer.write_text("#!/bin/sh\n")
+        viewer.chmod(0o755)
+        env = {**os.environ, "PATH": f"{self.dir}:{os.environ['PATH']}"}
+        run = subprocess.run(["bash", "go", "schluss"], cwd=self.dir, env=env, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout)
+        text = self.pdf_text("beispiel_teile")
+        self.assertIn("nur im PDF", text)
+        self.assertNotIn("Wasser", text)
+
+        # Änderungen von Hand: auch Teile sind geschützt
+        part = self.dir / "beispiel_teile_anfang.tex"
+        part.write_text(part.read_text().replace("Wasser", "Feinschliff"))
+        self.assertEqual(self.run_cli("--tex", xml)[0], 1)
+
+        code, out = self.run_cli(xml, "--html", "--epub")
+        self.assertEqual((code, out), (0, "beispiel_teile_DE.html geschrieben.\nbeispiel_teile_DE.epub geschrieben.\n"))
+        html = (self.dir / "beispiel_teile_DE.html").read_text()
+        self.assertIn("nur im E-Book", html)
+        self.assertNotIn("nur im PDF", html)
+        self.assertIn("aus XML entstanden", self.run_cli(self.dir / "beispiel_teile.tex", "--epub")[1])
+
+    def test_bible_sample(self):
+        xml = shutil.copy(SAMPLE.parent / "bibel" / "beispiel_bibel.xml", self.dir)
+        for lang, parts in (("en", ("Old Testament", "Gn 3:17.19; 4:1", "1 S 16:1")),
+                            ("de", ("Altes Testament", "Neues Testament", "Dtn 28,12", "Psalm 23", "gehört dem Jahwe"))):
+            code, out = self.run_cli(xml, "--lang", lang)
+            self.assertEqual(code, 0, out)
+            text = " ".join(self.pdf_text("beispiel_bibel").split())
+            for part in parts:
+                self.assertIn(part, text)
+
+    def test_book_with_long_table_and_index(self):
+        rows = "".join(f"<tr><td>Zeile {i}</td><td>x</td></tr>" for i in range(90))
+        xml = self.dir / "buch.xml"
+        xml.write_text(doc(
+            '<heading><title>K</title>Wort<index>Wort</index><index name="orte">Bern</index>'
+            f'<table><caption>Lang</caption><tr><th>A</th><th>B</th></tr>{rows}</table></heading>'
+            '<back><heading><title>Register</title><printindex title="Sachen"/>'
+            '<printindex name="orte" title="Orte"/></heading></back>', 'type="book" top="chapter"'))
+        code, out = self.run_cli(xml)
+        self.assertEqual(code, 0, out)
+        text = self.pdf_text("buch")
+        self.assertIn("Lang (Fortsetzung)", text)
+        self.assertIn("Bern", text)
+        self.assertIn("{section}{Orte}", (self.dir / "buch.toc").read_text())
+
+    def test_english_only_and_error_line(self):
+        xml = self.dir / "Über uns.xml"
+        xml.write_text(doc("\na\n\nb <tex>\\gibtsnicht</tex>\n", 'type="article" lang="en"'))
+        code, out = self.run_cli(xml)
+        self.assertEqual(code, 1)
+        self.assertIn("bei Zeile 4: Undefined control sequence. \\gibtsnicht", out)
+        self.assertIn('DOCLANG="en"', (self.dir / "go").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

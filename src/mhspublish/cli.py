@@ -1,0 +1,120 @@
+"""Kommandozeile."""
+
+import argparse
+import configparser
+import sys
+from pathlib import Path
+
+from mhspublish import __version__, build, checker, config, htmlwriter, reader, schema, spec, writer
+from mhspublish.latex2ebook import app
+
+
+_DESCRIPTION = """Erzeugt aus XML ein LaTeX-Dokument und ein PDF, eine Webseite oder ein E-Book.
+
+  mhspublish text.xml               LaTeX und PDF
+  mhspublish text.xml --epub        E-Book text_DE.epub
+  mhspublish text.xml --html        Webseite text_DE.html
+  mhspublish altes.tex --epub       E-Book aus einem vorhandenen LaTeX-Dokument
+  mhspublish altes.ini              dasselbe mit einer Konfiguration von LaTeX2Ebook"""
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="mhspublish", description=_DESCRIPTION, add_help=False,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("datei", type=Path, help="XML-Datei, altes LaTeX-Dokument oder INI-Datei von LaTeX2Ebook")
+    p.add_argument("--lang", choices=spec.LANGS, help="Sprache der Ausgabe (Standard: Sprache des Dokuments)")
+    p.add_argument("--epub", action="store_true", help="E-Book erzeugen, kein PDF")
+    p.add_argument("--html", action="store_true", help="Webseite erzeugen, kein PDF")
+    p.add_argument("--tex", action="store_true", help="nur LaTeX erzeugen, kein PDF")
+    p.add_argument("--check", action="store_true", help="nur prüfen, nichts schreiben")
+    p.add_argument("--force", action="store_true", help="von Hand geänderte .tex-Datei ersetzen (mit Sicherung)")
+    p.add_argument("--emacs", action="version", version=schema.emacs(),
+                   help="Zeilen für ~/.emacs anzeigen (Vervollständigung beim Schreiben)")
+    p.add_argument("--version", action="version", version=__version__, help="Version anzeigen")
+    p.add_argument("-h", "--help", action="help", help="diese Hilfe anzeigen")
+    args = p.parse_args(argv)
+    try:
+        return _from_latex(args) if args.datei.suffix.lower() in (".tex", ".ini") else _from_xml(args)
+    except reader.XmlError as err:
+        for message in err.messages:
+            print(message, file=sys.stderr)
+        return 1
+    except (build.BuildError, config.ConfigError, OSError) as err:
+        print(err, file=sys.stderr)
+        return 1
+
+
+def _from_latex(args) -> int:
+    """Der Weg von LaTeX2Ebook für Dokumente, die es nur als LaTeX gibt."""
+    path = args.datei
+    if args.tex or args.check or args.force:
+        raise build.BuildError("--tex, --check und --force gibt es nur für XML.")
+    targets = [t for t in ("html", "epub") if getattr(args, t)]
+    if not path.is_file():
+        raise build.BuildError(f"Datei nicht gefunden: {path}")
+    if path.suffix.lower() == ".ini":
+        jobs = [lambda t=t: app.convert_ini(path, t, args.lang) for t in targets or [None]]
+    else:
+        if build.is_ours(path.read_text(encoding="utf-8", errors="replace")):
+            raise build.BuildError(f"{path.name} ist aus XML entstanden. Das E-Book kommt direkt aus der XML-Datei: "
+                                   f"mhspublish {path.stem}.xml --epub")
+        if not targets:
+            raise build.BuildError("Aus .tex entsteht ein E-Book oder eine Webseite; bitte --epub oder --html angeben.")
+        conf = config.Config.load(path.resolve().parent)
+        jobs = [lambda t=t: app.convert_tex(path.resolve(), t, args.lang or "de", conf) for t in targets]
+    for job in jobs:
+        try:
+            print(f"{job().name} geschrieben.")
+        except (ValueError, configparser.Error) as err:
+            raise build.BuildError(f"{path.name}: {err}") from None
+    return 0
+
+
+def _from_xml(args) -> int:
+    path = args.datei
+    root = reader.read(path)
+    directory, name = path.resolve().parent, build.base_name(path)
+    conf = config.Config.load(directory)
+    errors = checker.check(root, path.name, conf)
+    if errors:
+        raise reader.XmlError(errors)
+    langs = spec.doc_langs(root)
+    lang = args.lang or langs[0]
+    if lang not in langs:
+        raise build.BuildError(f"{path.name} enthält keine Fassung „{lang}“ (vorhanden: {', '.join(langs)}).")
+    if args.check:
+        print("Keine Fehler gefunden.")
+        return 0
+
+    notes = []
+    for target in ("html", "epub"):
+        if getattr(args, target):
+            out = htmlwriter.write(root, conf, lang, target, path.name)
+            file = directory / f"{name}_{lang.upper()}.{target}"
+            if target == "html":
+                file.write_text(htmlwriter.page(out, conf, lang), encoding="utf-8")
+            else:
+                htmlwriter.write_epub(out, conf, lang, file)
+            print(f"{file.name} geschrieben.")
+            notes += [n for n in out.notes if n not in notes]
+    for note in notes:
+        print(f"Hinweis: {note}")
+    if (args.html or args.epub) and not args.tex:
+        return 0
+
+    output = writer.write(root, conf, name, path.name)
+    offsets = build.write_files(directory, output.files, args.force)
+    parts = [f.name for f in output.files[1:]]
+    created = build.write_scripts(directory, name, langs[0])
+    print(f"{name}.tex geschrieben" + (f", {' und '.join(created)} angelegt." if created else "."))
+    if parts:
+        print(f"Teile: {', '.join(parts)} (einzeln setzen: ./go {parts[0].removeprefix(name + '_')})")
+    if args.tex:
+        return 0
+    if not build.make_pdf(directory, name, lang, writer.registers(root, conf), parts):
+        print("LaTeX meldet Fehler:", file=sys.stderr)
+        for line in build.latex_errors(directory / f"{name}.log", output.files, offsets):
+            print("  " + line, file=sys.stderr)
+        return 1
+    print(f"{name}.pdf gesetzt ({lang}).")
+    return 0

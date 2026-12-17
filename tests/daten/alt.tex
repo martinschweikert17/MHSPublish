@@ -1,0 +1,45 @@
+%%%L2E_SKIP_BEGIN
+\documentclass{scrartcl}
+%%%L2E_SKIP_END
+\begin{document}
+\newcommand{\fmtitle}{Altes Dokument}
+\newcommand{\fmsubtitle}{aus LaTeX}
+\newcommand{\fmauthor}{Vorname Nachname}
+\biblerefstyle{LThK}
+
+\onlyforltoe{\input{frontmatter}}
+
+\section{Gro{\sz}er Anfang}\label{sec:a}
+
+\ifbool{LANG_DE}{
+
+Deutsch: \enquote{Wort \enquote{innen}} -- siehe \fullref{sec:b}.\footnote{Eine Fu{\sz}note zu \ibibleverse{Gn}(3:17).}
+
+}%LANG_DE
+
+\ifbool{LANG_EN}{
+
+English.
+
+}%LANG_EN
+
+\hidefromltoe{Nur im PDF.} {\jhwhNU} \textit{kursiv}, \longbiblename{ELB},
+\quotehebrew{\cjRL{d*AbAr}}{}{dabar}.
+
+\begin{itemize}
+\item eins
+\item zwei
+\end{itemize}
+
+\subsection{Tiefer}\label{sec:b}
+
+\begin{\bibleverseformat}
+\enquote{\versenumber{12} Text} (\biblename{ELB}) --- \ibibleverse{Dt}(28:12)
+\end{\bibleverseformat}
+
+%%%L2E_FOOTNOTES_SECTION_BEGIN
+\section*{Fußnoten}
+
+%%%L2E_FOOTNOTES
+%%%L2E_FOOTNOTES_SECTION_END
+\end{document}

@@ -1,0 +1,30 @@
+.venv/
+venv/
+.idea/
+__pycache__/
+*.egg-info/
+build/
+dist/
+
+# von mhspublish, go und LaTeX erzeugt
+beispiele/**
+!beispiele/**/
+!beispiele/**/*.xml
+!beispiele/**/*.ini
+!beispiele/**/*.bib
+!beispiele/**/*.png
+beispiele/**/*.run.xml
+beispiele/**/Backup/
+anleitung/*
+!anleitung/anleitung.xml
+!anleitung/anleitung.pdf
+!anleitung/mhspublish.ini
+
+# nur lokal: eigene Texte und Notizen
+praxistest/
+kickoff.txt
+
+# Sperr- und Sicherungsdateien von Emacs
+.#*
+\#*#
+*~

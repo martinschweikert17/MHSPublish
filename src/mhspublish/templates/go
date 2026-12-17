@@ -1,0 +1,193 @@
+# -*-sh-*-
+#
+# go – Setzen von Generisch.tex mit latexmk
+#
+# Aufruf:
+#   go [de|en]                 ganzes Dokument setzen (Standard: de).
+#                              latexmk ruft pdflatex nur so oft wie nötig auf,
+#                              biber und makeindex nur, wenn sich Zitate bzw.
+#                              Indexeinträge geändert haben.
+#   go neu [de|en]             alles löschen und von Grund auf neu setzen
+#   go [de|en] Teil1 [Teil2]   nur diese Teile setzen (\includeonly per
+#                              Kommandozeile, ein pdflatex-Lauf, schnell);
+#                              Kurzform "Teil1" für "Generisch_Teil1"
+#   go teile                   vorhandene Teile auflisten
+#   go clean                   erzeugte Dateien löschen
+#
+# Die Teile sind in Generisch.tex mit "%%%TEIL <Datei>" markiert.
+# Die Einstellungen für latexmk stehen in ./latexmkrc.
+#
+# Sprache: Beim Wechsel (de <-> en) wird automatisch von Grund auf neu
+# gesetzt, da Register, Literatur und Verweise von der Sprache abhängen.
+#
+# Teillauf: Setzt einen vorherigen Komplettlauf in derselben Sprache
+# voraus (.aux der übrigen Teile, .ind, .bbl werden weiterverwendet).
+# Neue Zitate und Registereinträge erscheinen erst nach dem nächsten
+# Komplettlauf korrekt. Nach einem Teillauf setzt "go" automatisch wieder
+# das ganze Dokument.
+
+NAME="Generisch"		# Rumpf der Dateinamen
+LATEX="pdflatex"
+PDFREADER="okular"		# PDF-Viewer
+#PDFREADER="evince"
+
+BACKUPDIR=Backup		# Ort der Backup-Dateien
+NBACKUPFILES=10			# Anzahl der Backup-Archive; was älter ist, wird gelöscht
+
+LANGFILE="${NAME}.lang"		# Sprache des letzten Laufs
+PARTIAL="${NAME}.partial"	# Markierung: das PDF enthält nur einzelne Teile
+
+
+# Teile laut Markierungen in der Hauptdatei
+list_parts() {
+    sed -n 's/^%%%TEIL[[:space:]]\+\([^[:space:]]\+\).*/\1/p' ${NAME}.tex
+}
+
+# Alle erzeugten Dateien löschen
+clean_all() {
+    latexmk -C -silent ${NAME}.tex >/dev/null 2>&1
+    rm -f *.aux *.bbl *.blg *.bcf *.run.xml *.fls *.fdb_latexmk ${NAME}.dvi \
+       *.idx *.ilg *.ind ${NAME}.log ${NAME}.out ${NAME}.pdf ${NAME}.toc \
+       ${NAME}.url "$LANGFILE" "$PARTIAL" *.keep
+}
+
+# PDF anzeigen
+show_pdf() {
+    ${PDFREADER} ${NAME}.pdf
+}
+
+# Fehlermeldungen aus der .log-Datei zeigen
+show_errors() {
+    echo
+    echo "Fehler beim Setzen - Details in ${NAME}.log"
+    grep -a -n -A3 -E '^!|^[^ ]+\.tex:[0-9]+: ' ${NAME}.log | head -20
+}
+
+
+# ---------------------------------------------------------------- Argumente
+
+NEU=""
+DOCLANG=""
+PARTS=""
+for ARG in "$@"
+do
+    case "$ARG" in
+	clean)
+	    clean_all
+	    exit 0
+	    ;;
+	teile)
+	    list_parts
+	    exit 0
+	    ;;
+	neu)
+	    NEU=1
+	    ;;
+	de|en)
+	    DOCLANG="$ARG"
+	    ;;
+	*)
+	    # Teil; Kurzform "Teil1" -> "Generisch_Teil1"
+	    P="${ARG%.tex}"
+	    [ -f "${P}.tex" ] || P="${NAME}_${P}"
+	    if ! list_parts | grep -qx "$P"
+	    then
+		echo "Fehler: '${ARG}' ist weder Sprache (de, en), neu, clean, teile"
+		echo "noch ein Teil. Vorhandene Teile:"
+		list_parts | sed 's/^/  /'
+		exit 1
+	    fi
+	    PARTS="${PARTS:+${PARTS},}${P}"
+	    ;;
+    esac
+done
+
+if [ -z "$DOCLANG" ]
+then
+    DOCLANG="de"
+    echo "Keine Sprache angegeben. Standard: 'de'."
+fi
+if [ "$DOCLANG" = "en" ]
+then
+    LANG_PARAM='\def\SETLANGEN{}'
+else
+    LANG_PARAM='\def\SETLANGDE{}'
+fi
+
+
+# ------------------------------------------------------------------- Backup
+
+# Ein Archiv pro Tag mit allen .tex-Dateien des Projekts
+mkdir -p "$BACKUPDIR"
+tar czf "${BACKUPDIR}/${NAME}_$(date +%Y%m%d).tar.gz" ${NAME}.tex $(list_parts | sed 's/$/.tex/')
+
+# Nur die neuesten NBACKUPFILES Archive behalten (andere Dateien im
+# Backup-Verzeichnis bleiben unberührt)
+ls -1t "$BACKUPDIR"/${NAME}_*.tar.gz 2>/dev/null | tail -n +$((NBACKUPFILES + 1)) | while read -r F
+do
+    rm -f "$F"
+done
+
+
+# ----------------------------------------------------------------- Teillauf
+
+if [ -n "$PARTS" ]
+then
+    if [ -n "$NEU" ]
+    then
+	echo "Fehler: 'neu' und Teillauf schließen sich aus."
+	exit 1
+    fi
+    if [ ! -f ${NAME}.aux ] || { grep -q '^\\addbibresource' ${NAME}.tex && [ ! -f ${NAME}.bbl ]; } || [ "$(cat "$LANGFILE" 2>/dev/null)" != "$DOCLANG" ]
+    then
+	echo "Für einen Teillauf ist zuerst ein Komplettlauf in derselben Sprache"
+	echo "nötig: go $DOCLANG"
+	exit 1
+    fi
+    echo "Teillauf (${DOCLANG}): ${PARTS}"
+    touch "$PARTIAL"
+    # Register-, biber- und Haupt-aux-Dateien sichern: der Teillauf würde
+    # sie mit den Einträgen nur dieser Teile überschreiben. Danach müsste
+    # latexmk biber und makeindex unnötig neu aufrufen, und biblatex
+    # merkt sich in ${NAME}.aux eine biber-Anforderung, die bei unveränderter
+    # .bbl nie mehr verschwindet. Die .aux-Dateien der Teile bleiben neu.
+    KEEP="$(ls *.idx 2>/dev/null) ${NAME}.bcf ${NAME}.aux"
+    for F in $KEEP; do [ -f "$F" ] && cp -p "$F" "$F.keep"; done
+    # \includeonly wird auf der Kommandozeile vor \input gesetzt,
+    # ${NAME}.tex selbst bleibt unverändert
+    ${LATEX} -interaction=nonstopmode -file-line-error -jobname="${NAME}" \
+	"${LANG_PARAM}"'\includeonly{'"${PARTS}"'}\input{'"${NAME}"'}' >/dev/null
+    RC=$?
+    for F in $KEEP; do [ -f "$F.keep" ] && mv -f "$F.keep" "$F"; done
+    if [ $RC -eq 0 ]
+    then
+	show_pdf
+    else
+	show_errors
+    fi
+    exit $RC
+fi
+
+
+# -------------------------------------------------------------- Komplettlauf
+
+# Neu aufsetzen, wenn verlangt oder wenn sich die Sprache geändert hat
+if [ -n "$NEU" ] || [ "$(cat "$LANGFILE" 2>/dev/null)" != "$DOCLANG" ]
+then
+    clean_all
+fi
+
+# Nach einem Teillauf ist das PDF unvollständig: PDF löschen, damit
+# latexmk wieder das ganze Dokument setzt (biber und makeindex nur,
+# wenn nötig)
+[ -f "$PARTIAL" ] && rm -f ${NAME}.pdf
+
+if GO_LANG="$DOCLANG" latexmk ${NAME}.tex
+then
+    rm -f "$PARTIAL"
+    echo "$DOCLANG" > "$LANGFILE"
+    show_pdf
+else
+    show_errors
+    exit 1
+fi

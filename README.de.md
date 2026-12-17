@@ -1,0 +1,247 @@
+# MHSPublish
+
+[English](README.md) | Deutsch
+
+Erzeugt aus einfachem XML ein vollständiges LaTeX-Dokument und ein PDF (pdfLaTeX), ein E-Book
+(EPUB) oder eine Webseite. Alte LaTeX-Dokumente wandelt es wie LaTeX2Ebook in EPUB und HTML um.
+Wie man damit schreibt, zeigt die [Anleitung](anleitung/anleitung.pdf) mit Beispielen
+([Quelle](anleitung/anleitung.xml)). Überlegungen dahinter: [Entwurf](ENTWURF.md).
+
+## Installation
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -e .
+```
+
+Benötigt Python ≥ 3.10, `lxml`, TeX Live mit `latexmk` und `biber`.
+
+Register und das Bibel-Modul brauchen weitere Dateien im eigenen TeX-Verzeichnis (meist
+`~/texmf`): `mhs.ist`, `bibleref.tex`, `übersetzungen.tex` und `mhsdefault.tex` liegen hier unter
+`texmf/`, [`multind.sty`](https://ctan.org/pkg/multind) kommt von CTAN. `cp -n` lässt vorhandene
+Dateien unverändert:
+
+```
+TEXMF=$(kpsewhich -var-value TEXMFHOME)
+mkdir -p "$TEXMF/tex/latex/multind"
+cp -rn texmf/. "$TEXMF/"
+curl -Lf -o "$TEXMF/tex/latex/multind/multind.sty" \
+  https://mirrors.ctan.org/macros/latex209/contrib/misc/multind.sty
+```
+
+## Benutzung
+
+```
+mhspublish text.xml              LaTeX und PDF erzeugen
+mhspublish text.xml --lang en    PDF der englischen Fassung
+mhspublish text.xml --tex        nur LaTeX
+mhspublish text.xml --check      nur prüfen
+mhspublish text.xml --epub       E-Book text_DE.epub
+mhspublish text.xml --html       Webseite text_DE.html
+mhspublish altes.tex --epub      E-Book aus einem vorhandenen LaTeX-Dokument (auch --html)
+mhspublish altes.ini             dasselbe mit einer Konfiguration von LaTeX2Ebook
+mhspublish --emacs               Einrichtung für Emacs anzeigen
+mhspublish text.xml --force      von Hand geänderte .tex ersetzen (mit Sicherung)
+```
+
+Neben `text.xml` entstehen `text.tex`, `go` und `latexmkrc`. Vorhandene `go` und
+`latexmkrc` bleiben unverändert. Leerzeichen und Umlaute im Dateinamen werden ersetzt.
+
+### Feinschliff
+
+`text.tex` ist vollständig und enthält alle Sprachen (`\ifbool{LANG_DE}{…}%LANG_DE`).
+Man kann sie von Hand ändern und mit `./go`, `./go en`, `./go neu` setzen. `mhspublish`
+erkennt Änderungen von Hand und überschreibt die Datei dann nur mit `--force`.
+**Änderungen im LaTeX fließen nicht ins XML zurück**, der Feinschliff gehört also ans Ende.
+
+### E-Book
+
+EPUB und HTML entstehen direkt aus dem XML; Feinschliff im LaTeX wirkt dort nicht. Für
+PDF-Bilder wird `pdftocairo` gebraucht. Der Weg für alte LaTeX-Dokumente steckt in
+`src/mhspublish/latex2ebook/` und ist das frühere eigenständige Programm LaTeX2Ebook.
+
+## Dokument
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="article" lang="de">
+  <meta>
+    <title>Titel</title>
+    <author>Name</author>
+  </meta>
+
+  <heading id="eins">
+    <title>Überschrift</title>
+
+    Ein Absatz.<fn>Fußnote</fn>
+
+    Eine Leerzeile beginnt den nächsten. Siehe <ref to="zwei"/>.
+
+    <heading id="zwei">
+      <title>Eine Ebene tiefer</title>
+      Text
+    </heading>
+  </heading>
+</document>
+```
+
+Beispiele: `beispiele/beispiel_buch.xml` (Text), `beispiele/artikel/beispiel_artikel.xml`
+(Tabellen, Bilder, Literatur, Register), `beispiele/bibel/beispiel_bibel.xml` (Bibel-Modul)
+und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
+
+- `type`: `book`, `report`, `article`. `top="chapter"` legt die oberste Ebene fest.
+- In XML schreibt man `&` als `&amp;` und `<` als `&lt;`; alle anderen Zeichen direkt.
+
+| Bereich | Elemente |
+|---|---|
+| Dokument | `meta`, `preamble` (eigenes LaTeX), `front`, `back` |
+| Angaben in `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
+| Mehrere Dateien | `include` (`src`) |
+| Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
+| Blöcke | `p`, `block`, `quote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
+| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `q`, `person`, `num`, `br`, `span` |
+| Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
+| Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `tr`, `th`, `td` (`span`), `figure` (`src`, `width`, `height`), `caption` |
+| Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
+| Register | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
+| Textbausteine | `define` in `meta`, `use` (`name`) |
+| Fremdsprache | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
+| Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
+| 1:1 | `verbatim` (wird gedruckt), `tex` (geht an LaTeX), `math` (`display="yes"`) |
+
+`lang="de"` oder `lang="en"` beschränkt jedes Element auf eine Sprache, `only="pdf"` oder
+`only="epub"` auf eine Ausgabeart. Bei `<document>` ist `lang` die Hauptsprache. `<block>`
+fasst mehrere Absätze oder Überschriften zusammen, `<span>` Textstücke.
+
+## Emacs
+
+`mhspublish --emacs >> ~/.emacs` richtet Vervollständigung und Prüfung beim Schreiben ein
+(nxml-mode, `C-M-i`). Das Schema `src/mhspublish/schema/mhspublish.rnc` wird aus `spec.py` erzeugt;
+nach Änderungen dort: `.venv/bin/python -m mhspublish.schema`.
+
+### mhspublish-mode
+
+Der Minor-Mode ergänzt den nxml-mode um Tasten, die fertiges XML einfügen und PDF oder EPUB
+erzeugen. Es sind dieselben `C-l`-Tasten, die `mhs-latex-functions.el` für LaTeX belegt. Er liegt
+nicht hier, sondern in `~/emacs/mhspublish-mode.el` (Repository `elisp-scripts`, nicht öffentlich) und braucht von dort
+auch `mhs-latex-functions.el`, `bibel.el` und `tnach.el`. Für `~/.emacs`, nachdem
+`mhs-latex-functions.el` geladen ist:
+
+```elisp
+(add-to-list 'load-path "~/emacs")
+(load-file "~/emacs/mhspublish-mode.el")
+```
+
+Er schaltet sich von selbst ein, wenn das äußerste Element `<document type="…">`, `<heading>` oder
+`<block>` ist; die Statuszeile zeigt dann `MPub`. Andere XML-Dateien bleiben unberührt. In eine
+leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Dokuments.
+
+**Auszeichnen** – gilt für die Region, sonst für das Wort am Cursor:
+
+| Taste | Wirkung |
+|---|---|
+| `C-l b`, `C-l i` | `<strong>`, `<em>` |
+| `C-l q`, `C-l p` | `<q>` (vorhandene Anführungszeichen entfallen), `<person>` |
+| `C-l g`, `C-l h` | `<greek>`, `<hebrew>`, die Umschrift kommt von selbst |
+| `C-l v e` | `<hl>`, Hervorhebung im Bibelvers |
+| `C-l x` | gleichlautenden Registereintrag `<index>` anhängen |
+| `C-l m v` | jede Zahl in der Region wird zur Versnummer `<vn>` |
+| `C-l r a` | Kürzel einer Übersetzung wird zu `<version key="…"/>` |
+
+**Einfügen** – `TAB` ist auch `C-i`:
+
+| Taste | Wirkung |
+|---|---|
+| `C-l TAB f` | Fußnote `<fn>`, auch aus der Region |
+| `C-l TAB t` | Tabelle; fragt Spalten, Überschriften, Beschriftung usw. ab, `?` zeigt Hilfe |
+| `C-l TAB e`, `C-c C-e` | Liste; fragt Art und Anzahl der Punkte ab |
+| `C-c C-j` | `<item>` |
+| `C-l TAB q` | `<q>` mit abgefragtem Text |
+| `C-l TAB y` | `<yhwh/>`; fragt Fall und Schreibung ab |
+| `C-l TAB b` | deutsche und englische Fassung nebeneinander |
+| `C-l TAB s r` | Bibelstelle `<bible/>`, aus der Region oder aus einem Dialog |
+| `C-l TAB s p` | Bibeltext `<verse>`, nachgeschlagen mit `lookupbv`: ein Vers oder mehrere Verse eines Kapitels |
+| `C-l TAB h s`, `h u`, `h d` | Überschrift auf derselben Ebene, eine höher, eine tiefer |
+
+Bibelstellen versteht der Mode in den üblichen Schreibweisen: Aus `1. Sam 3,16.18; 4,1` wird
+`1S 3:16.18; 4:1`.
+
+**Erzeugen** – speichert vorher und findet bei einer eingebundenen Datei das Hauptdokument; mit
+`C-u` davor wird nach der Sprache gefragt:
+
+| Taste | Wirkung |
+|---|---|
+| `C-l c p`, `C-l c e`, `C-l c h` | PDF, EPUB, HTML |
+| `C-l c c` | nur prüfen |
+| `C-l c v` | das zuletzt Erzeugte ansehen |
+
+``C-x ` `` springt zu den gemeldeten Fehlern.
+
+Anpassen mit `M-x customize-group RET mhspublish`: `mhspublish-program` (sonst im Suchpfad, dann im
+`.venv` dieses Projekts), `mhspublish-lookup-program` (`~/bin/lookupbv`) und `mhspublish-viewers`
+(Okular, `ebook-viewer`, `xdg-open`). Wird das Hauptdokument nicht gefunden, nennt man es in der
+Variablen `mhspublish-main-file`.
+
+## Einstellungen
+
+Sie stehen in `mhspublish.ini` neben dem Dokument oder für alle Dokumente in
+`~/.config/mhspublish.ini`. Die Datei neben dem Dokument hat Vorrang. Jede Zeile darf fehlen,
+dann gilt die Vorgabe. Was nach `#` steht, ist Kommentar. Jeder Abschnitt darf nur einmal vorkommen.
+
+```ini
+[text]
+sz = aggressive      # ß nur in Zitaten
+
+[bible]
+emphasis = italic    # <hl> kursiv
+```
+
+| Abschnitt | Name | Vorgabe | Werte | gilt für |
+|---|---|---|---|---|
+| `[document]` | `paper` | `a4` | Papierformat: `a4`, `a5`, `letter` … | PDF |
+| | `fontsize` | `12pt` | Schriftgröße, z. B. `11pt` | PDF |
+| | `twoside` | `yes` | `yes`, `no`: zweiseitiger Druck | PDF |
+| | `paragraphs` | `spaced` | Absätze: `spaced` mit Abstand, `indented` mit Einzug | PDF |
+| | `footnotes` | `continuous` | Zählung: `continuous` durchgehend, `chapter` in jedem Kapitel neu; nicht bei Artikeln | PDF |
+| | `tocdepth` | `4` | Tiefe des Inhaltsverzeichnisses | alle |
+| `[text]` | `sz` | `normal` | `normal`: ß überall, `aggressive`: ß nur in Zitaten, sonst ss, `radical`: überall ss | alle |
+| `[tables]` | `style` | `booktabs` | `booktabs`: waagrechte Linien, `lines`: Gitter mit schwarzer Kopfzeile, `plain`: ohne Linien | alle |
+| | `justify` | `left` | Spalten mit Umbruch ohne eigene Angabe: `left` Flattersatz, `full` Blocksatz | alle |
+| | `spacing` | `1` | Zeilenabstand in Tabellen als Faktor, z. B. `1.5` | alle |
+| `[literature]` | `file` | `literatur.bib` | `.bib`-Dateien, mehrere durch Komma; gesucht neben dem Dokument und in `~/texmf` | alle |
+| | `style` | `authortitle` | Stil von `biblatex` | PDF |
+| `[bible]` | `yhwh` | `Jahwe` | Gottesname `<yhwh/>`: `Jahwe`, `JHWH`, `HERR`, `hebrew` (hebräische Schrift) | alle |
+| | `names` | `short` | Bibelbücher: `short` (Gen), `long` (Genesis); nur im Deutschen | alle |
+| | `verse_version` | `short` | Übersetzung unter `<verse>`: `short` (ELB), `long` (Elberfelder) | alle |
+| | `style_de` | `LThK` | Stil von `bibleref-german` | alle |
+| | `style_en` | `jerusalem` | Stil von `bibleref` | alle |
+| | `emphasis` | `bold` | Hervorhebung `<hl>`: `bold` fett, `italic` kursiv | alle |
+| | `load` | `auto` | Bibel-Modul: `auto` bei Bedarf, `yes` immer | PDF |
+| `[ebook]` | `footnotes` | `inline` | Fußnoten: `inline` gleich nach dem Wort, `end` am Kapitelende | EPUB |
+| | `cover` | – | Titelbild | EPUB |
+| | `css` | – | Datei mit eigenem CSS, ergänzt das mitgelieferte | EPUB, HTML |
+| `[latex]` | `preamble` | – | Datei mit eigenen Paketen und Befehlen | PDF |
+
+Pfade bei `cover`, `css` und `preamble` gelten ab dem Verzeichnis der `.ini`, in der sie stehen.
+„Alle“ heißt PDF, EPUB und HTML aus XML. Bei alten LaTeX-Dokumenten (`mhspublish altes.tex --epub`)
+wirken nur `sz`, `yhwh`, `emphasis` und die Literaturdatei.
+
+Das Programm hieß früher XML2LaTeX. Eine Datei `xml2latex.ini` gilt weiter, solange es am selben Ort
+keine `mhspublish.ini` gibt.
+
+Eine kommentierte Vorlage ist `beispiele/artikel/mhspublish.ini`.
+
+## Tests
+
+```
+.venv/bin/python -m unittest discover -s tests
+```
+
+Für alle Tests braucht man die TeX-Dateien aus [Installation](#installation). Der Test mit Emacs
+entfällt, wenn Emacs fehlt.
+
+## Lizenz
+
+[MIT](LICENSE). Einige kleine Teile sind von LaTeX-Paketen abgeleitet, siehe
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

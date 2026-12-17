@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="book" lang="de" top="chapter">
+  <meta>
+    <title>Ein Buch aus Teilen</title>
+    <author>Vorname Nachname</author>
+  </meta>
+
+  <front>
+    <heading>
+      <title>Vorwort</title>
+      Das erste Kapitel ist <ref to="anfang"/>.
+    </heading>
+  </front>
+
+  <!-- Jede Datei wird eine eigene .tex; einzeln setzen: ./go anfang -->
+  <include src="kapitel/anfang.xml"/>
+  <include src="kapitel/schluss.xml"/>
+</document>
