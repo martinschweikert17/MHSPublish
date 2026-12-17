@@ -135,9 +135,24 @@ changes there, run `.venv/bin/python -m mhspublish.schema`.
 
 ## Settings
 
-Settings are in `mhspublish.ini` next to the document, or in `~/.config/mhspublish.ini` for all
-documents. Both files are read; where both set the same value, the one next to the document wins.
-Every line is optional. Text after `#` is a comment. Each section may appear only once.
+There are two files, both optional:
+
+| File | Applies to |
+|---|---|
+| `~/.config/mhspublish.ini` (global) | all documents |
+| `mhspublish.ini` next to the document (local) | the documents in that directory |
+
+The local file **does not replace the global one; it adds to it and overrides it** value by value. If
+both set a value, the local one wins. Values missing from the local file come from the global file,
+and values missing there too come from the defaults below. Example:
+
+| | global | local | result |
+|---|---|---|---|
+| `[document]` `paper` | `a5` | – | `a5` (global) |
+| `[document]` `fontsize` | `11pt` | `10pt` | `10pt` (local) |
+| `[document]` `twoside` | – | – | `yes` (default) |
+
+Text after `#` is a comment. Each section may appear only once per file.
 
 ```ini
 [text]

@@ -185,9 +185,24 @@ Variablen `mhspublish-main-file`.
 
 ## Einstellungen
 
-Sie stehen in `mhspublish.ini` neben dem Dokument oder für alle Dokumente in
-`~/.config/mhspublish.ini`. Die Datei neben dem Dokument hat Vorrang. Jede Zeile darf fehlen,
-dann gilt die Vorgabe. Was nach `#` steht, ist Kommentar. Jeder Abschnitt darf nur einmal vorkommen.
+Es gibt zwei Dateien, beide sind freiwillig:
+
+| Datei | gilt für |
+|---|---|
+| `~/.config/mhspublish.ini` (global) | alle Dokumente |
+| `mhspublish.ini` neben dem Dokument (lokal) | die Dokumente in diesem Verzeichnis |
+
+Die lokale Datei **ersetzt die globale nicht, sie ergänzt und ändert sie** Wert für Wert: Steht ein
+Wert in beiden, gilt der lokale. Was lokal fehlt, kommt aus der globalen Datei, was auch dort fehlt,
+aus den Vorgaben unten. Beispiel:
+
+| | global | lokal | es gilt |
+|---|---|---|---|
+| `[document]` `paper` | `a5` | – | `a5` (global) |
+| `[document]` `fontsize` | `11pt` | `10pt` | `10pt` (lokal) |
+| `[document]` `twoside` | – | – | `yes` (Vorgabe) |
+
+Was nach `#` steht, ist Kommentar. Jeder Abschnitt darf in einer Datei nur einmal vorkommen.
 
 ```ini
 [text]

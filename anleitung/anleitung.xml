@@ -606,7 +606,8 @@ Im Text: <math>a^2+b^2=c^2</math>, abgesetzt:
   <heading id="einstellungen">
     <title>Einstellungen</title>
     Sie stehen in <code>mhspublish.ini</code> neben dem Dokument oder für alle Dokumente in
-    <code>~/.config/mhspublish.ini</code>. Jede Zeile darf fehlen.
+    <code>~/.config/mhspublish.ini</code>. Gibt es beide, ergänzt die Datei neben dem Dokument die
+    gemeinsame: Nur die Werte, die sie selbst nennt, haben Vorrang. Jede Zeile darf fehlen.
     <verbatim>[document]
 paper = a5
 fontsize = 11pt

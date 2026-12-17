@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 from lxml import etree
 
@@ -297,6 +298,16 @@ class Stage2(Base):
         tex = self.full('<use name="heiden"/>', meta=meta)
         self.assertIn("\\newcommand{\\heiden}{Heiden}", tex)
         self.assertIn("{\\heiden}", tex)
+
+    def test_config_global_and_local(self):
+        """Das Beispiel aus der README: Die lokale Datei ergänzt die globale Wert für Wert."""
+        (self.dir / ".config").mkdir()
+        (self.dir / "text").mkdir()
+        (self.dir / ".config" / "mhspublish.ini").write_text("[document]\npaper = a5\nfontsize = 11pt\n")
+        (self.dir / "text" / "mhspublish.ini").write_text("[document]\nfontsize = 10pt\n")
+        with mock.patch.object(Path, "home", return_value=self.dir):
+            conf = config.Config.load(self.dir / "text")
+        self.assertEqual([conf("document", k) for k in ("paper", "fontsize", "twoside")], ["a5", "10pt", "yes"])
 
     def test_config(self):
         tex = self.full("a", self.conf("[document]\nfontsize = 11pt # Kommentar\ntwoside = no\n"
