@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import unicodedata
 import unittest
 import zipfile
 from pathlib import Path
@@ -349,8 +350,30 @@ class Bible(Base):
                          ("יִשְׂרָאֵל", "yi,s:rA'el"), ("כִּי־טוֹב׃", "k*iy--.tOb;"), ("הַשָּׁמַ֖יִם", "ha+s*AmayiM"),
                          ("בֶּאֱרֹת", "b*E'E:rot"), ("הַקֳּדָשִׁים", "haq*A:dA+siyM"), ("שׁמע", "+sm`")]:
             self.assertEqual(bible.to_cjhebrew(text), cj, text)
+            self.assertEqual(bible.to_cjhebrew(bible.from_cjhebrew(cj)), cj)
         with self.assertRaises(ValueError):
             bible.to_cjhebrew("abc")
+
+    def test_from_cjhebrew(self):
+        for cj, text in [("mlk", "מלך"), ("hAlok: 'a:roN", "הָלֹךְ אֲרֹן"), ("k*Al--b*A,sAr", "כָּל־בָּשָׂר"), ("+sAlwoM", "שָׁלוֹם"),
+                         ("m|", "מ"), ("m!l", "םל"), ("'ErE.s", "אֶרֶץ"), ("qaUoh", "קַוֹּה"), ("`am*iym;", "עַמִּים׃"),
+                         ("rU/a.h", "רוּחַ"), ("b*at\n  ha", "בַּת הַ")]:
+            self.assertEqual(bible.from_cjhebrew(cj), unicodedata.normalize("NFC", text), cj)
+        for cj in ("b*:X", "äb", "b%", "b, b"):      # Kommas kann die Schrift nicht
+            with self.assertRaises(ValueError):
+                bible.from_cjhebrew(cj)
+
+    def test_hebrew_only_cj(self):
+        """Ohne hebräische Zeichen entsteht dasselbe wie mit ihnen."""
+        text, cj = "דָּבָר", "d*AbAr"
+        both, only = (f'<hebrew translit="x">{text}</hebrew>', f'<hebrew cj="{cj}" translit="x"/>')
+        self.assertEqual(self.body(only), self.body(both).replace(text, unicodedata.normalize("NFC", text)))
+        self.assertIn(unicodedata.normalize("NFC", text), self.body(only))
+        self.assertEqual(self.body(f"<index>{only}</index>"), self.body(f"<index>{both}</index>").replace(
+            text, unicodedata.normalize("NFC", text)))
+        for xml, message in ((only, None), ("<hebrew/>", "ist leer"), ('<hebrew cj="Xb"/>', "nicht vorgesehen")):
+            found = self.errors(xml)
+            self.assertTrue(message in found[0] if message else not found, (xml, found))
 
     def test_commands(self):
         for xml, tex in [

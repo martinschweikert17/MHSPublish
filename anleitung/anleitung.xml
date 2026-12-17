@@ -540,7 +540,16 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
         <translit>logos</translit></quote>
       Mit <code>show="original"</code> oder <code>show="translit"</code> wird nur ein Teil gedruckt. Das
       Hebräische wird für das Paket <code>cjhebrew</code> umgesetzt; <code>cj="…"</code> gibt dessen
-      Schreibweise selbst an, falls die Umsetzung einmal nicht passt. In <code>&lt;verbatim></code> und
+      Schreibweise selbst an, falls die Umsetzung einmal nicht passt oder die hebräischen Zeichen gerade nicht
+      zur Hand sind. Dann darf das Element leer sein, die Zeichen für das E-Book entstehen aus
+      <code>cj</code>:
+      <verbatim><![CDATA[
+<hebrew cj="b*:tUlAh" translit="b:tulah"/>
+]]></verbatim>
+      <quote><hebrew cj="b*:tUlAh" translit="b:tulah"/></quote>
+      Endbuchstaben entstehen am Wortende von selbst: <code>mlk</code> wird zu <hebrew cj="mlk"/>. Schin ist
+      <code>+s</code>, Sin <code>,s</code>, Dagesch <code>*</code> und Maqqef <code>--</code>; alle Zeichen nennt
+      die Beschreibung des Pakets (<code>texdoc cjhebrew</code>). In <code>&lt;verbatim></code> und
       <code>&lt;code></code> sind hebräische und griechische Zeichen nicht möglich.
     </heading>
   </heading>

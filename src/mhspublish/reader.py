@@ -6,6 +6,8 @@ from pathlib import Path
 
 from lxml import etree
 
+from mhspublish import bible
+
 
 class XmlError(Exception):
     """Fehler in der Eingabe; die Meldungen sind für den Benutzer fertig formuliert."""
@@ -25,6 +27,7 @@ def read(path: Path):
     _include(root, path.name, path.parent, [path.resolve()], errors)
     if errors:
         raise XmlError(errors)
+    bible.complete_hebrew(root)
     return root
 
 

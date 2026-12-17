@@ -175,11 +175,18 @@ class _Checker:
             self.error(el, f"Unbekannte Bibelübersetzung „{key}“.{_similar(key, known)}")
         if el.tag in ("hebrew", "greek"):
             text = el.text or ""
-            if not text.strip():
-                self.error(el, f"<{el.tag}> ist leer.")
+            cj = (el.get("cj") or "").strip() if el.tag == "hebrew" else ""
+            if not text.strip() and cj:
+                try:
+                    bible.from_cjhebrew(cj)
+                except ValueError as err:
+                    self.error(el, f"cj=\"{cj}\": {err}.")
+            elif not text.strip():
+                self.error(el, f"<{el.tag}> ist leer." + (
+                    " Statt der hebräischen Zeichen genügt auch cj=\"…\"." if el.tag == "hebrew" else ""))
             if el.get("show") in ("both", "translit") and not el.get("translit"):
                 self.error(el, f"show=\"{el.get('show')}\" braucht das Attribut „translit“.")
-            if el.tag == "hebrew" and not el.get("cj"):
+            if el.tag == "hebrew" and text.strip() and not cj:
                 try:
                     bible.to_cjhebrew(text)
                 except ValueError as err:

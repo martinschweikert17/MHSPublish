@@ -713,7 +713,7 @@ class _Writer:
 
     def _el_hebrew(self, el, ctx):
         original = " ".join(el.text.split())
-        cj = el.get("cj") or " ".join(bible.to_cjhebrew(el.text).split())
+        cj = " ".join((el.get("cj") or "").split()) or " ".join(bible.to_cjhebrew(el.text).split())
         translit = self._esc(el.get("translit") or "")
         show = el.get("show") or ("both" if translit else "original")
         if show == "translit":

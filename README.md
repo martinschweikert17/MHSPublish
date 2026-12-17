@@ -123,6 +123,9 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Bible | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
 | Verbatim | `verbatim` (is printed), `tex` (goes to LaTeX), `math` (`display="yes"`) |
 
+If you have no Hebrew characters at hand, `<hebrew cj="b*:tUlAh"/>` takes the input format of the LaTeX
+package `cjhebrew` instead; the characters for EPUB and HTML are derived from it.
+
 `lang="de"` or `lang="en"` limits any element to one language, `only="pdf"` or `only="epub"` to one
 kind of output. On `<document>`, `lang` is the main language. `<block>` groups paragraphs or
 headings, `<span>` groups pieces of text.

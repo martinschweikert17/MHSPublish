@@ -110,6 +110,9 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
 | 1:1 | `verbatim` (wird gedruckt), `tex` (geht an LaTeX), `math` (`display="yes"`) |
 
+Hat man keine hebräischen Zeichen zur Hand, genügt `<hebrew cj="b*:tUlAh"/>` in der Schreibweise des
+LaTeX-Pakets `cjhebrew`; die Zeichen für EPUB und HTML entstehen daraus.
+
 `lang="de"` oder `lang="en"` beschränkt jedes Element auf eine Sprache, `only="pdf"` oder
 `only="epub"` auf eine Ausgabeart. Bei `<document>` ist `lang` die Hauptsprache. `<block>`
 fasst mehrere Absätze oder Überschriften zusammen, `<span>` Textstücke.

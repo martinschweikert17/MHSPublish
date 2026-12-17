@@ -217,6 +217,50 @@ def to_cjhebrew(text: str) -> str:
     return "".join(out)
 
 
+# Umkehrung, nach den Ligaturen der Schrift cjhbltx; S, W, x, T, v und Z sind Kurzformen
+_LETTERS = {code: letter for letter, code in _CONSONANTS.items()} | {
+    "+s": "ש" + _SHIN, "S": "ש" + _SHIN, ",s": "ש" + _SIN, "W": "ש" + _SIN, "x": "ח", "T": "ט", "v": "צ", "Z": "ץ"}
+_FINAL = {"כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ"}
+_POINTS = {code: sign for sign, code in reversed(_VOWELS.items())}
+_CODE = re.compile(
+    r"(?P<furtive>/a)?(?P<letter>[.][htsS]|[+,/]s|['`bgdhwzyklmnpqrtsKMNPSWxTvZ])(?P<dagesh>[*])?"
+    r"(?P<vowel>[EaA]:|[:ieEaAou])?(?P<join>[|!])?"
+    r"|(?P<waw>[OU])(?P<after>[:ieEaAou])?|(?P<sign>--|;| )")
+
+
+def from_cjhebrew(code: str) -> str:
+    """Eingabeform von cjhebrew in Unicode umsetzen; am Wortende entstehen Endbuchstaben wie im PDF."""
+    code, out, i = " ".join(code.split()), [], 0
+    while i < len(code):
+        m = _CODE.match(code, i)
+        if not m:
+            raise ValueError(f"„{code[i:i + 5]}“ ist in cjhebrew nicht vorgesehen")
+        i = m.end()
+        if m["sign"]:
+            out.append({"--": "\u05be", ";": "\u05c3"}.get(m["sign"], " "))
+        elif m["waw"]:
+            out.append("ו" + (_HOLAM if m["waw"] == "O" else _DAGESH) + _POINTS.get(m["after"], ""))
+        else:
+            letter = _LETTERS[m["letter"]]
+            at_end = i == len(code) or code[i] in " -;"
+            if m["join"] == "!" or (at_end and not m["join"] and not m["dagesh"]
+                                    and m["vowel"] in (None, *((":", "A") if letter == "כ" else ()))):
+                letter = _FINAL.get(letter, letter)
+            out.append(letter + (_DAGESH if m["dagesh"] else "") + (_PATAH if m["furtive"] else "")
+                       + _POINTS.get(m["vowel"], ""))
+    return unicodedata.normalize("NFC", "".join(out))
+
+
+def complete_hebrew(root) -> None:
+    """Fehlen in <hebrew> die Zeichen, entstehen sie aus dem Attribut cj. Fehler darin meldet der Prüfer."""
+    for el in root.iter("hebrew"):
+        if not (el.text or "").strip() and not len(el) and el.get("cj"):
+            try:
+                el.text = from_cjhebrew(el.get("cj"))
+            except ValueError:
+                pass
+
+
 # -------------------------------------------------------------------- Griechisch
 
 _GREEK_LATIN = dict(zip("αβγδεζηικλμνξοπρστυφω", "abgdezeiklmnxoprstyfo")) | {
