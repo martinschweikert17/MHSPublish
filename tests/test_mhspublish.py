@@ -45,7 +45,7 @@ class Base(unittest.TestCase):
         return writer.write(root, self.config()).text
 
     def body(self, *a, **k):
-        return self.tex(*a, **k).split("  }\n\\bigskip\n")[1].split("\\end{document}")[0].strip()
+        return self.tex(*a, **k).split("  }\n\\vspace*{3\\baselineskip}\n")[1].split("\\end{document}")[0].strip()
 
 
 class Levels(Base):
