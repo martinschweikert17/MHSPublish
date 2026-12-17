@@ -1,7 +1,8 @@
-"""RELAX-NG-Schema (Kompaktschreibweise) für Emacs, erzeugt aus spec.py.
+"""RELAX-NG-Schema (Kompaktschreibweise) für Emacs und DTD für andere Editoren, erzeugt aus spec.py.
 
-Das Schema dient der Vervollständigung und der Prüfung beim Schreiben. Es ist nie strenger als
-checker.py, meldet aber weniger (zum Beispiel keine fehlenden Verweisziele).
+Beide dienen der Vervollständigung und der Prüfung beim Schreiben. Sie sind nie strenger als
+checker.py, melden aber weniger (zum Beispiel keine fehlenden Verweisziele). Die DTD kann weniger
+ausdrücken als das Schema.
 
 Nach Änderungen an spec.py neu schreiben:  python -m mhspublish.schema
 """
@@ -12,6 +13,7 @@ from mhspublish import spec
 
 DIRECTORY = Path(__file__).parent / "schema"
 RNC = DIRECTORY / "mhspublish.rnc"
+DTD = DIRECTORY / "mhspublish.dtd"
 LOCATE = DIRECTORY / "schemas.xml"      # sagt Emacs, für welche Dokumente das Schema gilt
 
 _NAME = 'xsd:string { pattern = "[A-Za-z]+" }'
@@ -34,6 +36,7 @@ _VALUES = {
     (None, "start"): _NUMBER,
 }
 _NUMBERED = ("number", "alpha", "roman")
+_UNLIMITED = ("document", "preamble", "td", "th")   # ohne lang und only
 
 
 def _choice(values) -> str:
@@ -67,7 +70,7 @@ def _element(tag, rule) -> str:
         return [_attribute(tag, name, values, name in rule.required)
                 for name, values in rule.attrs.items() if name not in skip]
 
-    limits = [] if tag in ("document", "preamble", "td", "th") else ["limits"]
+    limits = [] if tag in _UNLIMITED else ["limits"]
     children = _refs(rule.children)
     if tag == "list":           # Begriffslisten haben andere Attribute und Punkte
         plain = _define("e.list", "list", [
@@ -114,6 +117,37 @@ def rnc() -> str:
         *(_element(tag, rule) for tag, rule in spec.ELEMENTS.items())])
 
 
+def _dtd_type(tag, name, values) -> str:
+    values = values or _VALUES.get((tag, name)) or _VALUES.get((None, name))
+    if values in (_NAME, _REGISTER, _ID, _NUMBER):
+        return "NMTOKEN"        # nicht ID: deutsche und englische Fassung dürfen dieselbe id haben
+    return "CDATA" if values is None or isinstance(values, str) else f"({' | '.join(values)})"
+
+
+def _dtd_element(tag, rule) -> str:
+    children = sorted(rule.children)
+    if tag == "include" or not (children or rule.text):
+        body = "EMPTY"
+    elif rule.text:
+        body = f"(#PCDATA | {' | '.join(children)})*" if children else "(#PCDATA)"
+    else:
+        body = f"({' | '.join(children)})" + ("+" if tag in ("list", "table") else "*")
+    lines = [f"  {name} {_dtd_type(tag, name, values)} {'#REQUIRED' if name in rule.required else '#IMPLIED'}"
+             for name, values in rule.attrs.items()] + ([] if tag in _UNLIMITED else ["  %limits;"])
+    return f"<!ELEMENT {tag} {body}>\n" + (f"<!ATTLIST {tag}\n" + "\n".join(lines) + ">\n" if lines else "")
+
+
+def dtd() -> str:
+    return "\n".join([
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        "<!-- Erzeugt aus spec.py mit: python -m mhspublish.schema\n",
+        '     <!DOCTYPE document SYSTEM "mhspublish.dtd">',
+        "     In Dateien für <include> steht heading oder block statt document. -->\n",
+        f"<!-- lang: {', '.join(spec.LANGS)}; only: {', '.join(spec.TARGETS)}; mehrere durch Leerzeichen getrennt -->",
+        '<!ENTITY % limits "lang NMTOKENS #IMPLIED\n  only NMTOKENS #IMPLIED">\n',
+        *(_dtd_element(tag, rule) for tag, rule in spec.ELEMENTS.items())])
+
+
 def emacs() -> str:
     """Zeile für ~/.emacs."""
     return ("(with-eval-after-load 'rng-loc\n"
@@ -122,4 +156,5 @@ def emacs() -> str:
 
 if __name__ == "__main__":
     RNC.write_text(rnc(), encoding="utf-8")
-    print(f"{RNC} geschrieben.")
+    DTD.write_text(dtd(), encoding="utf-8")
+    print(f"{RNC} und {DTD.name} geschrieben.")

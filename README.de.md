@@ -183,6 +183,20 @@ Anpassen mit `M-x customize-group RET mhspublish`: `mhspublish-program` (sonst i
 (Okular, `ebook-viewer`, `xdg-open`). Wird das Hauptdokument nicht gefunden, nennt man es in der
 Variablen `mhspublish-main-file`.
 
+## Andere Editoren: DTD
+
+Für Editoren, die RELAX NG nicht kennen, gibt es `src/mhspublish/schema/mhspublish.dtd`, ebenfalls aus
+`spec.py` erzeugt. Man gibt sie im Dokument nach der ersten Zeile an, mit dem Pfad zur Datei:
+
+```xml
+<!DOCTYPE document SYSTEM "/pfad/zu/mhspublish.dtd">
+```
+
+In Dateien für `<include>` steht dort `heading` oder `block` statt `document`. `mhspublish` selbst
+braucht die Zeile nicht. Prüfen ohne Eintrag im Dokument:
+`xmllint --noout --dtdvalid src/mhspublish/schema/mhspublish.dtd text.xml`. Eine DTD kann weniger
+ausdrücken als das Schema; vollständig prüft nur `mhspublish --check`.
+
 ## Einstellungen
 
 Es gibt zwei Dateien, beide sind freiwillig:

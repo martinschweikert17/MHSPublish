@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erzeugt aus spec.py mit: python -m mhspublish.schema
+
+     <!DOCTYPE document SYSTEM "mhspublish.dtd">
+     In Dateien für <include> steht heading oder block statt document. -->
+
+<!-- lang: de, en; only: pdf, epub; mehrere durch Leerzeichen getrennt -->
+<!ENTITY % limits "lang NMTOKENS #IMPLIED
+  only NMTOKENS #IMPLIED">
+
+<!ELEMENT document (#PCDATA | anchor | back | bible | bibliography | block | br | center | cite | code | em | figure | fn | foreign | front | greek | heading | hebrew | hl | include | index | link | list | math | meta | minihead | num | p | pagebreak | person | preamble | printindex | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST document
+  type (book | scrbook | report | scrreprt | article | scrartcl | scrarticle) #REQUIRED
+  lang (de | en) #IMPLIED
+  top (part | chapter | section | subsection | subsubsection | paragraph | subparagraph) #IMPLIED>
+
+<!ELEMENT meta (author | contact | dedication | define | description | keywords | legal | publisher | subtitle | title | year)*>
+<!ATTLIST meta
+  %limits;>
+
+<!ELEMENT preamble (#PCDATA)>
+
+<!ELEMENT front (#PCDATA | anchor | bible | bibliography | block | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST front
+  %limits;>
+
+<!ELEMENT back (#PCDATA | anchor | bible | bibliography | block | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST back
+  %limits;>
+
+<!ELEMENT heading (#PCDATA | anchor | bible | bibliography | block | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | title | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST heading
+  id NMTOKEN #IMPLIED
+  numbered (yes | no) #IMPLIED
+  toc (yes | no) #IMPLIED
+  %limits;>
+
+<!ELEMENT title (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST title
+  short CDATA #IMPLIED
+  %limits;>
+
+<!ELEMENT p (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | list | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST p
+  %limits;>
+
+<!ELEMENT block (#PCDATA | anchor | bible | bibliography | block | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST block
+  %limits;>
+
+<!ELEMENT include EMPTY>
+<!ATTLIST include
+  src CDATA #REQUIRED
+  %limits;>
+
+<!ELEMENT list (item)+>
+<!ATTLIST list
+  type (bullet | plain | number | alpha | roman | terms) #IMPLIED
+  continue (yes | no) #IMPLIED
+  compact (yes | no) #IMPLIED
+  start NMTOKEN #IMPLIED
+  %limits;>
+
+<!ELEMENT item (#PCDATA | anchor | bible | block | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | index | link | list | math | minihead | num | p | pagebreak | person | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST item
+  term CDATA #IMPLIED
+  %limits;>
+
+<!ELEMENT quote (#PCDATA | anchor | bible | block | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | index | link | list | math | minihead | num | p | pagebreak | person | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST quote
+  %limits;>
+
+<!ELEMENT center (#PCDATA | anchor | bible | block | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | index | link | list | math | minihead | num | p | pagebreak | person | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST center
+  %limits;>
+
+<!ELEMENT right (#PCDATA | anchor | bible | block | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | index | link | list | math | minihead | num | p | pagebreak | person | q | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST right
+  %limits;>
+
+<!ELEMENT minihead (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST minihead
+  %limits;>
+
+<!ELEMENT verbatim (#PCDATA)>
+<!ATTLIST verbatim
+  %limits;>
+
+<!ELEMENT rule EMPTY>
+<!ATTLIST rule
+  %limits;>
+
+<!ELEMENT pagebreak EMPTY>
+<!ATTLIST pagebreak
+  %limits;>
+
+<!ELEMENT toc EMPTY>
+<!ATTLIST toc
+  of (contents | figures | tables) #IMPLIED
+  %limits;>
+
+<!ELEMENT table (caption | column | tr)+>
+<!ATTLIST table
+  cols CDATA #IMPLIED
+  id NMTOKEN #IMPLIED
+  style (booktabs | lines | plain) #IMPLIED
+  width CDATA #IMPLIED
+  justify (left | full) #IMPLIED
+  valign (top | middle | bottom) #IMPLIED
+  spacing CDATA #IMPLIED
+  split (yes | no) #IMPLIED
+  float (yes | no) #IMPLIED
+  %limits;>
+
+<!ELEMENT column EMPTY>
+<!ATTLIST column
+  justify (left | center | right | full) #IMPLIED
+  width CDATA #IMPLIED
+  heading CDATA #IMPLIED
+  %limits;>
+
+<!ELEMENT caption (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST caption
+  %limits;>
+
+<!ELEMENT tr (td | th)*>
+<!ATTLIST tr
+  %limits;>
+
+<!ELEMENT th (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST th
+  span NMTOKEN #IMPLIED>
+
+<!ELEMENT td (#PCDATA | anchor | bible | block | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | index | link | list | math | num | p | person | q | quote | ref | right | sc | span | strong | sub | sup | tex | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST td
+  span NMTOKEN #IMPLIED>
+
+<!ELEMENT figure (caption)*>
+<!ATTLIST figure
+  src CDATA #REQUIRED
+  width CDATA #IMPLIED
+  height CDATA #IMPLIED
+  id NMTOKEN #IMPLIED
+  %limits;>
+
+<!ELEMENT bibliography EMPTY>
+<!ATTLIST bibliography
+  title CDATA #IMPLIED
+  keys CDATA #IMPLIED
+  also CDATA #IMPLIED
+  %limits;>
+
+<!ELEMENT printindex EMPTY>
+<!ATTLIST printindex
+  name NMTOKEN #IMPLIED
+  title CDATA #IMPLIED
+  %limits;>
+
+<!ELEMENT q (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST q
+  %limits;>
+
+<!ELEMENT fn (#PCDATA | anchor | bible | block | br | center | cite | code | em | foreign | greek | hebrew | hl | index | link | list | math | num | p | person | q | quote | ref | right | rule | sc | span | strong | sub | sup | tex | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST fn
+  %limits;>
+
+<!ELEMENT ref (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | math | num | person | q | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST ref
+  to CDATA #REQUIRED
+  show (full | number | title | page) #IMPLIED
+  %limits;>
+
+<!ELEMENT anchor EMPTY>
+<!ATTLIST anchor
+  id NMTOKEN #REQUIRED
+  title CDATA #IMPLIED
+  %limits;>
+
+<!ELEMENT link (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | math | num | person | q | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST link
+  href CDATA #REQUIRED
+  %limits;>
+
+<!ELEMENT math (#PCDATA)>
+<!ATTLIST math
+  display (yes | no) #IMPLIED
+  %limits;>
+
+<!ELEMENT tex (#PCDATA)>
+<!ATTLIST tex
+  %limits;>
+
+<!ELEMENT br EMPTY>
+<!ATTLIST br
+  %limits;>
+
+<!ELEMENT cite EMPTY>
+<!ATTLIST cite
+  key CDATA #REQUIRED
+  at CDATA #IMPLIED
+  note (yes | no) #IMPLIED
+  show (short | title | full) #IMPLIED
+  %limits;>
+
+<!ELEMENT index (#PCDATA | code | em | foreign | greek | hebrew | hl | link | math | num | person | q | sc | span | strong | sub | sup | translit | use | version | yhwh)*>
+<!ATTLIST index
+  name NMTOKEN #IMPLIED
+  sort CDATA #IMPLIED
+  %limits;>
+
+<!ELEMENT define (#PCDATA | bible | br | cite | code | em | foreign | greek | hebrew | hl | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | version | vn | yhwh)*>
+<!ATTLIST define
+  name NMTOKEN #REQUIRED
+  %limits;>
+
+<!ELEMENT use EMPTY>
+<!ATTLIST use
+  name NMTOKEN #REQUIRED
+  %limits;>
+
+<!ELEMENT foreign (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST foreign
+  language (de | en | fr | la | it | es | nl) #REQUIRED
+  %limits;>
+
+<!ELEMENT bible EMPTY>
+<!ATTLIST bible
+  ref CDATA #REQUIRED
+  index (yes | no) #IMPLIED
+  show (full | chapter | verse | none) #IMPLIED
+  %limits;>
+
+<!ELEMENT verse (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | p | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST verse
+  ref CDATA #IMPLIED
+  bible CDATA #IMPLIED
+  index (yes | no) #IMPLIED
+  quotes (yes | no) #IMPLIED
+  %limits;>
+
+<!ELEMENT version EMPTY>
+<!ATTLIST version
+  key CDATA #REQUIRED
+  long (yes | no) #IMPLIED
+  %limits;>
+
+<!ELEMENT hebrew (#PCDATA)>
+<!ATTLIST hebrew
+  translit CDATA #IMPLIED
+  cj CDATA #IMPLIED
+  show (both | original | translit) #IMPLIED
+  %limits;>
+
+<!ELEMENT greek (#PCDATA)>
+<!ATTLIST greek
+  translit CDATA #IMPLIED
+  show (both | original | translit) #IMPLIED
+  %limits;>
+
+<!ELEMENT yhwh EMPTY>
+<!ATTLIST yhwh
+  case (nom | gen | dat | acc) #IMPLIED
+  cap (yes | no) #IMPLIED
+  article (yes | no) #IMPLIED
+  %limits;>
+
+<!ELEMENT vn (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST vn
+  %limits;>
+
+<!ELEMENT hl (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST hl
+  %limits;>
+
+<!ELEMENT translit (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST translit
+  %limits;>
+
+<!ELEMENT em (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST em
+  %limits;>
+
+<!ELEMENT strong (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST strong
+  %limits;>
+
+<!ELEMENT sc (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST sc
+  %limits;>
+
+<!ELEMENT sup (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST sup
+  %limits;>
+
+<!ELEMENT sub (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST sub
+  %limits;>
+
+<!ELEMENT code (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST code
+  %limits;>
+
+<!ELEMENT person (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST person
+  %limits;>
+
+<!ELEMENT span (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST span
+  %limits;>
+
+<!ELEMENT num (#PCDATA | anchor | bible | br | cite | code | em | fn | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST num
+  %limits;>
+
+<!ELEMENT subtitle (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST subtitle
+  %limits;>
+
+<!ELEMENT author (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST author
+  %limits;>
+
+<!ELEMENT year (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST year
+  %limits;>
+
+<!ELEMENT publisher (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST publisher
+  %limits;>
+
+<!ELEMENT legal (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST legal
+  %limits;>
+
+<!ELEMENT contact (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST contact
+  %limits;>
+
+<!ELEMENT dedication (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST dedication
+  %limits;>
+
+<!ELEMENT description (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST description
+  %limits;>
+
+<!ELEMENT keywords (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | index | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
+<!ATTLIST keywords
+  %limits;>

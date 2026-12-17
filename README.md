@@ -133,6 +133,20 @@ headings, `<span>` groups pieces of text.
 `C-M-i`). The schema `src/mhspublish/schema/mhspublish.rnc` is generated from `spec.py`; after
 changes there, run `.venv/bin/python -m mhspublish.schema`.
 
+## Other editors: DTD
+
+For editors without RELAX NG support there is `src/mhspublish/schema/mhspublish.dtd`, also generated
+from `spec.py`. Refer to it after the first line of the document, with the path to the file:
+
+```xml
+<!DOCTYPE document SYSTEM "/path/to/mhspublish.dtd">
+```
+
+In files for `<include>`, write `heading` or `block` instead of `document`. `mhspublish` itself does
+not need this line. To validate without it:
+`xmllint --noout --dtdvalid src/mhspublish/schema/mhspublish.dtd text.xml`. A DTD can express less than
+the schema; only `mhspublish --check` checks everything.
+
 ## Settings
 
 There are two files, both optional:

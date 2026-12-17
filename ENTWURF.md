@@ -216,7 +216,7 @@ Zuerst las `LaTeX2Ebook` dieselbe `.tex`, die dafür doppelte Fassungen (`\hidef
 | `cli` | Kommandozeile |
 | `config` | Einstellungen |
 | `spec` | welche Elemente und Attribute es gibt, Gliederungsebenen |
-| `schema` | Schema für Emacs aus `spec` |
+| `schema` | Schema für Emacs und DTD aus `spec` |
 | `reader` | XML lesen, Dateien einbinden |
 | `checker` | Aufbau und Inhalt prüfen |
 | `escape` | Sonderzeichen, ß |

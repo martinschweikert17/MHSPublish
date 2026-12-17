@@ -454,6 +454,27 @@ class Schema(Base):
 
     def test_up_to_date(self):
         self.assertEqual(schema.RNC.read_text(encoding="utf-8"), schema.rnc(), "python -m mhspublish.schema")
+        self.assertEqual(schema.DTD.read_text(encoding="utf-8"), schema.dtd(), "python -m mhspublish.schema")
+
+    def test_dtd(self):
+        dtd, home = etree.DTD(str(schema.DTD)), SAMPLE.parent.parent
+        for file in [*home.glob("beispiele/**/*.xml"), home / "anleitung/anleitung.xml"]:
+            if not file.name.endswith(".run.xml"):
+                self.assertTrue(dtd.validate(etree.parse(str(file))), f"{file}: {dtd.error_log}")
+        for body in ("<hedding/>", '<list type="x"><item/></list>', "<list>x</list>", "<ref/>", '<em color="red"/>'):
+            self.assertFalse(dtd.validate(etree.fromstring(doc(body))), body)
+
+    def test_doctype(self):
+        """Ein Dokument mit DOCTYPE ergibt dasselbe wie ohne."""
+        path = self.dir / "x.xml"
+        text = doc("<heading><title>A</title>b</heading>")
+        results = []
+        for head in ("", f'<!DOCTYPE document SYSTEM "{schema.DTD}">\n'):
+            path.write_text(head + text, encoding="utf-8")
+            root = reader.read(path)
+            self.assertEqual(checker.check(root, path.name), [])
+            results.append(writer.write(root, self.config()).text)
+        self.assertEqual(*results)
 
     def test_samples(self):
         home = SAMPLE.parent.parent
@@ -484,6 +505,7 @@ class Schema(Base):
                 way[child] = [*way[tag], tag]
                 queue.append(child)
         files = []
+        dtd = etree.DTD(str(schema.DTD))
         for tag in queue:
             rule = spec.ELEMENTS[tag]
             variants = [self.instance(tag, "".join(self.instance(c) for c in sorted(rule.children - {"include"})))]
@@ -503,6 +525,7 @@ class Schema(Base):
                 found = [m for m in checker.check(reader.read(path), path.name, config.Config(self.dir))
                          if "nicht erlaubt" in m or "kein Attribut" in m or "erlaubt ist" in m or "Text direkt" in m]
                 self.assertEqual(found, [], xml)
+                self.assertTrue(dtd.validate(etree.fromstring(xml)), f"{xml}: {dtd.error_log}")
                 files.append(path)
         wrong = {name: count for name, count in self.emacs(*files).items() if count}
         self.assertEqual(wrong, {})
