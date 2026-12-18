@@ -896,6 +896,18 @@ class Include(Base):
 
 
 class Pdf(Base):
+    def test_old_documents_keep_their_own_definitions(self):
+        own = "".join(f"\\newcommand{{\\{n}}}{{}}" for n in ("personenname", "fullref", "versenumber", "idx", "elemsep"))
+        bools = "".join(f"\\newbool{{{b}}}" for b in ("SZ_NORMAL", "SZ_AGGRESSIV", "SZ_RADIKAL"))
+        texmf = Path(__file__).parent.parent / "texmf" / "tex" / "latex" / "mhspublish"
+        for before, after in ((own, ""), ("", own)):
+            (self.dir / "old.tex").write_text(
+                "\\documentclass{article}\\usepackage{etoolbox}" + bools + before
+                + "\\input{mhsdefault}" + after + "\\begin{document}x\\end{document}")
+            run = subprocess.run(["pdflatex", "-halt-on-error", "old.tex"], cwd=self.dir, capture_output=True,
+                                 env={**os.environ, "TEXINPUTS": f"{texmf}:"})
+            self.assertEqual(run.returncode, 0, run.stdout.decode("utf-8", "replace")[-800:])
+
     def run_cli(self, *args):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):

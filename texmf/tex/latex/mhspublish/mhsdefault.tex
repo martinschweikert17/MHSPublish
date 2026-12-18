@@ -56,6 +56,12 @@
 %%% Default ist JHWH
 
 
+%% Dokumente ohne Bibel-Modul legen die Schalter nicht selbst an
+\providebool{JHWH}
+\providebool{JHWH_JHWH}
+\providebool{JHWH_Jahwe}
+\providebool{JHWH_HERR}
+
 %% Sicher stellen, dass eine Methode aktiviert ist
 \ifbool{JHWH}{
 }{ 
@@ -182,6 +188,27 @@
 \fi
 
 
+%%% PDF-Lesezeichen der Register (multind)
+%% \printindex aus multind schreibt den Eintrag ins Inhaltsverzeichnis
+%% ohne eigenen Sprungpunkt; die Lesezeichen "Schriftstellen" und
+%% "Sach- und Personenregister" sprangen daher zur vorigen Überschrift.
+%% \phantomsection (hyperref) setzt den Sprungpunkt an den Anfang des
+%% jeweiligen Registers (in \twocolumn[...], also auf dessen erste Seite).
+%% (geändert aus multind, https://ctan.org/pkg/multind)
+%% Ohne hyperref ist \csname phantomsection\endcsname wirkungslos (\relax).
+\edef\mhsRestoreAtCatcode{\catcode64=\the\catcode64\relax}
+\catcode64=11
+\@ifpackageloaded{multind}{%
+  \def\printindex#1#2{\@restonecoltrue\if@twocolumn\@restonecolfalse\fi
+    \columnseprule \z@ \columnsep 35pt
+    \newpage \twocolumn[{\csname phantomsection\endcsname\Large\textbf #2 \vskip4ex}]
+    \markright{\uppercase{#2}}
+    \addcontentsline{toc}{section}{#2}
+    \@input{#1.ind}}%
+}{}
+\mhsRestoreAtCatcode
+
+
 %%% Zitieren von Grundtextwörtern
 %% (vorher in den einzelnen Dokumenten definiert)
 
@@ -232,3 +259,194 @@
 %% \transliteration{schama\ayin}
 \DeclareRobustCommand{\alef}{\textquoteright}
 \DeclareRobustCommand{\ayin}{\textquoteleft}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Ab hier nur für Dokumente, die MHSPublish erzeugt
+%%
+%% Sie definieren \MHSPUBLISH, bevor sie diese Datei laden. Für alle anderen
+%% Dokumente endet die Datei hier: Sie definieren vieles davon selbst
+%% (\personenname, \versenumber ...), und zwar teils vor, teils nach dem Laden.
+\ifdefined\MHSPUBLISH\else\expandafter\endinput\fi
+
+\newcommand{\mhsdefaultready}{}  % daran erkennt das Dokument, dass dieser Teil vorhanden ist
+
+%% Hurenkinder und Schusterjungen vermeiden
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+%%% Text und Verweise
+\newcommand{\personenname}{\textsc} % Personennamen in Kapitälchen
+
+%% Verweise
+%% \fullref: Nummer und Titel (kursiv); \titleref: nur der Titel
+\newcommand*{\fullref}[1]{\hyperref[{#1}]{\ref*{#1}\textit{\ \nameref*{#1}}}}
+\newcommand*{\titleref}[1]{\hyperref[{#1}]{\textit{\nameref*{#1}}}}
+\newcommand{\bilingualpageref}[1]{\ifbool{LANG_DE}{Seite \pageref{#1}}{page \pageref{#1}}}
+%% Verweisziel ohne Überschrift
+\newcommand{\anchor}[1]{\phantomsection\label{#1}}
+
+%% Absätze: durch Abstand getrennt oder mit Einzug
+\newcommand{\setparagraphsseparated}{%
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{1ex plus 0.2ex minus 0.1ex}}
+\newcommand{\setparagraphsindented}{%
+  \setlength{\parindent}{4mm}%
+  \setlength{\parskip}{0mm}}
+
+%% Fussnote mit mehreren Absätzen
+\newcommand{\pfootnote}[1]{\footnote{\setparagraphsindented{#1}\setdefaultparagraphmode}}
+
+%% Copyright-Vermerk im Impressum
+\newcommand{\fmcopyright}{\copyright~\fmyear~by \fmauthor}
+
+
+%%% Tabellen
+%% Zellen mit Umbruch: senkrecht in der Mitte bzw. unten statt oben
+\newcommand{\cellsmiddle}{\renewcommand{\tabularxcolumn}[1]{m{##1}}}
+\newcommand{\cellsbottom}{\renewcommand{\tabularxcolumn}[1]{b{##1}}}
+%% Nach einer Tabellenzeile: kein Seitenwechsel, ohne bzw. mit Linie
+\newcommand{\keeprow}{\noalign{\nobreak}}
+\newcommand{\keepline}[1]{%        % Anzahl der Spalten
+  \noalign{\nobreak}\multispan{#1}\leaders\hrule height\arrayrulewidth\hfill\cr\noalign{\nobreak}}
+%% Flexible Spalten wie L (oben): C zentriert, R rechtsbündig
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newcommand{\continuedname}{\ifbool{LANG_DE}{Fortsetzung}{continued}}
+
+
+%%% Register (Paket multind)
+\makeatletter
+\@ifpackageloaded{multind}{%
+\newcommand{\idx}[1]{\index{general}{#1}} % das normale Register
+\newcommand{\registername}{\ifbool{LANG_DE}{Register}{Index}}
+\newcommand{\scripturename}{\ifbool{LANG_DE}{Schriftstellen}{Scripture Index}}
+%% Überschrift wie im übrigen Dokument, mit Sprungziel fürs Lesezeichen
+%% (ersetzt \printindex aus multind, https://ctan.org/pkg/multind)
+\def\printindex#1#2{\@restonecoltrue\if@twocolumn\@restonecolfalse\fi
+  \columnseprule \z@ \columnsep 35pt
+  \newpage \twocolumn[{\phantomsection
+    \usekomafont{disposition}\usekomafont{\indexlevel}#2\par\vskip4ex}]%
+  \markboth{#2}{#2}%
+  \addcontentsline{toc}{\indexlevel}{#2}%
+  \@input{#1.ind}%
+  \if@twocolumn\if@restonecol\onecolumn\fi\fi}
+}{}
+\makeatother
+
+
+%%% Literatur (Paket biblatex)
+\makeatletter
+\@ifpackageloaded{biblatex}{%
+\renewcommand*{\mkbibnamefamily}[1]{\textsc{#1}} % Autorenname in Kapitälchen
+\renewcommand*{\nametitledelim}{\addcolon\space} % dem Autor folgt ein Doppelpunkt
+\AtEveryCitekey{%                                % mehrere Autoren mit / trennen
+  \renewcommand*{\multinamedelim}{\addslash}%
+  \renewcommand*{\finalnamedelim}{\addslash}}
+\DeclareFieldFormat{url}{\url{#1}}
+\AtBeginBibliography{\DeclareFieldFormat{url}{\mkbibparens{\url{#1}}}}
+\setcounter{biburlnumpenalty}{9000}              % lange URLs überall umbrechen
+\setcounter{biburlucpenalty}{9000}
+\setcounter{biburllcpenalty}{9000}
+}{}
+\makeatother
+
+
+%%% Bibel (Paket bibleref); für Dokumente ohne Bibelstellen endet die Datei hier
+\ifdefined\biblerefstyle\else\expandafter\endinput\fi
+
+\input{übersetzungen}             % \biblename, \longbiblename
+\makeatletter
+\let\mhslongbiblename\longbiblename
+\renewcommand{\longbiblename}[1]{\textit{\mhslongbiblename{#1}}}
+\makeatother
+
+\newcommand{\transliteration}[1]{\textit{#1}}
+\newcommand{\versenumber}[1]{{\footnotesize #1}}
+\newcommand{\bibleverseformat}{quote} % Umgebung für abgesetzte Bibelverse
+
+%% Trennzeichen in Versreihen (Dtn 28,18.21); danach darf die Zeile umbrechen
+\newcommand{\elemsep}{.\allowbreak}
+
+%% Wie \hdquotehebrew, aber ohne Umschrift
+\DeclareRobustCommand{\hdhebrew}[1]{{\larger[1]\mdseries\upshape\cjRL{#1}}}
+
+%% Wie \ibiblechvs und \ibiblevs, aber ohne Registereintrag
+%% (geändert aus dem Paket bibleref, LPPL 1.3, https://ctan.org/pkg/bibleref)
+\makeatletter
+\DeclareRobustCommand*{\biblechvs}{%
+  \let\@bv@current@bkchsep\BRbkchsep
+  \let\@bv@current@titlestyle\BRbooktitlestyle
+  \def\@bv@restore{%
+    \let\BRbkchsep\@bv@current@bkchsep
+    \let\BRbooktitlestyle\@bv@current@titlestyle}%
+  \def\BRbkchsep{}%
+  \def\BRbooktitlestyle##1{}%
+  \@bible@verse}
+\DeclareRobustCommand*{\biblevs}{%
+  \let\@bv@current@titlestyle\BRbooktitlestyle
+  \let\@bv@current@chapterstyle\BRchapterstyle
+  \let\@bv@current@bkchsep\BRbkchsep
+  \let\@bv@current@chvsep\BRchvsep
+  \def\@bv@restore{%
+    \let\BRbooktitlestyle\@bv@current@titlestyle
+    \let\BRchapterstyle\@bv@current@chapterstyle
+    \let\BRbkchsep\@bv@current@bkchsep
+    \let\BRchvsep\@bv@current@chvsep}%
+  \def\BRbooktitlestyle##1{}%
+  \def\BRchapterstyle##1{}%
+  \def\BRbkchsep{}%
+  \def\BRchvsep{}%
+  \@bible@verse}
+\makeatother
+
+%% bibleref.tex ordnet im Englischen nur die langen Buchnamen den Testamenten zu.
+%% \mapenglishbooks holt das für die Namen des gewählten Stils nach.
+\makeatletter
+\def\mhs@splitkey#1\relax#2\mhs@end{\def\mhs@key{#1}}
+\newcommand{\mhs@mapbook}[2]{%
+  \advance\count@ by 1
+  \begingroup\@bv@idxtrue\@bv@idxsort{\csname br@#2\endcsname}\endgroup
+  \expandafter\mhs@splitkey\@@bv@idxsort\relax\mhs@end
+  \edef\mhs@do{\noexpand\biblerefmap{\mhs@key}{#1!\ifnum\count@<10 0\fi\the\count@}}%
+  \mhs@do}
+\newcommand{\mapenglishbooks}{%
+  \count@=0
+  \forcsvlist{\mhs@mapbook{1@\indexheadingot}}{Genesis,Exodus,Leviticus,Numbers,%
+    Deuteronomy,Joshua,Judges,Ruth,ISamuel,IISamuel,IKings,IIKings,IChronicles,%
+    IIChronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,SongofSongs,%
+    Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,%
+    Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi}%
+  \forcsvlist{\mhs@mapbook{2@\indexheadingnt}}{Matthew,Mark,Luke,John,Acts,Romans,%
+    ICorinthians,IICorinthians,Galatians,Ephesians,Philippians,Colossians,%
+    IThessalonians,IIThessalonians,ITimothy,IITimothy,Titus,Philemon,Hebrews,James,%
+    IPeter,IIPeter,IJohn,IIJohn,IIIJohn,Jude,Revelation}}
+\makeatother
+
+%% PDF-Lesezeichen: dort sind weder Sprachumschaltung noch hebräische Schrift möglich
+\pdfstringdefDisableCommands{%
+  \def\hdquotehebrew#1#2{#2}%
+  \def\hdhebrew#1{}%
+  \def\quotegreek#1{#1}%
+  \def\bibleverse#1{#1 }%
+  \def\biblechvs#1{}%
+  \def\biblevs#1{}%
+  \def\elemsep{.}%
+  \def\larger[#1]{}%
+  \def\cjRL#1{JHWH}%
+}
+
+%% kein Zeilenumbruch zwischen Buch und Kapitel (Dt 28:1) und nach der Nummer des Buches (1 Sam):
+%% Leerraum, den der Stil dort setzt, wird durch gleich breiten ersetzt, an dem nicht umbrochen wird
+\makeatletter
+\newcommand*{\mhs@nobreakskip}{\ifhmode\ifdim\lastskip>\z@
+  \skip@\lastskip\unskip\nobreak\hskip\skip@\fi\fi}
+\newcommand{\keepbiblerefs}{%
+  \let\mhs@BRbkchsep\BRbkchsep
+  \renewcommand*{\BRbkchsep}{\mhs@BRbkchsep\mhs@nobreakskip}%
+  \let\mhs@BRbooknumberstyle\BRbooknumberstyle
+  \renewcommand*{\BRbooknumberstyle}[1]{\mhs@BRbooknumberstyle{##1}\mhs@nobreakskip}%
+  \let\mhs@BRepistlenumberstyle\BRepistlenumberstyle
+  \renewcommand*{\BRepistlenumberstyle}[1]{\mhs@BRepistlenumberstyle{##1}\mhs@nobreakskip}}
+\makeatother

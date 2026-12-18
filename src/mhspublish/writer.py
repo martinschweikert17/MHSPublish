@@ -196,7 +196,7 @@ class _Writer:
 
     def _bible_parts(self) -> dict[str, str]:
         if not self.bible:
-            return {"BABEL": "", "BIBLEPACKAGES": "", "BIBLEDOC": "", "BIBLE": _template("sz.tex")}
+            return {"BABEL": "", "BIBLEPACKAGES": "", "BIBLEDOC": "", "BIBLE": ""}
         conf = self.config
         chosen = {"Jahwe": "JHWH_Jahwe", "JHWH": "JHWH_JHWH", "HERR": "JHWH_HERR",
                   "hebrew": "JHWH"}[conf("bible", "yhwh")]

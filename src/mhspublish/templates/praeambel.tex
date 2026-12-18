@@ -51,20 +51,8 @@ numbers=noenddot       % Nummerierungen ohne abschliessenden Punkt
 \usepackage{array}
 \usepackage{xltabular}            % mehrseitige Tabellen mit flexiblen Spalten
 \usepackage{booktabs}             % \toprule, \midrule, \bottomrule
-%% Zellen mit Umbruch: senkrecht in der Mitte bzw. unten statt oben
-\newcommand{\cellsmiddle}{\renewcommand{\tabularxcolumn}[1]{m{##1}}}
-\newcommand{\cellsbottom}{\renewcommand{\tabularxcolumn}[1]{b{##1}}}
-%% Nach einer Tabellenzeile: kein Seitenwechsel, ohne bzw. mit Linie
-\newcommand{\keeprow}{\noalign{\nobreak}}
-\newcommand{\keepline}[1]{%        % Anzahl der Spalten
-  \noalign{\nobreak}\multispan{#1}\leaders\hrule height\arrayrulewidth\hfill\cr\noalign{\nobreak}}
 \usepackage{xcolor}
 \usepackage{colortbl}             % \rowcolor
-%% Flexible Spalten: L linksbündig, C zentriert, R rechtsbündig
-\newcolumntype{L}{>{\raggedright\arraybackslash}X}
-\newcolumntype{C}{>{\centering\arraybackslash}X}
-\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
-\newcommand{\continuedname}{\ifbool{LANG_DE}{Fortsetzung}{continued}}
 
 %% Bilder
 \usepackage{graphicx}
@@ -86,36 +74,17 @@ numbers=noenddot       % Nummerierungen ohne abschliessenden Punkt
 }
 
 \setcounter{tocdepth}{@@TOCDEPTH@@}          % Hierarchiestufen im Inhaltsverzeichnis
-\setlength{\emergencystretch}{3em} % gegen überstehende Zeilen
 
-%% Hurenkinder und Schusterjungen vermeiden
-\clubpenalty=10000
-\widowpenalty=10000
-\displaywidowpenalty=10000
+@@INDEX@@@@BIBLE@@%% Gemeinsame Definitionen; \MHSPUBLISH schaltet darin den Teil für MHSPublish ein
+\newcommand{\MHSPUBLISH}{}
+\input{mhsdefault}
+\ifdefined\mhsdefaultready\else
+  \errmessage{mhsdefault.tex ist veraltet (siehe README)}
+\fi
 
-@@BIBLE@@
-\newcommand{\personenname}{\textsc} % Personennamen in Kapitälchen
-
-%% Verweise
-%% \fullref: Nummer und Titel (kursiv); \titleref: nur der Titel
-\newcommand*{\fullref}[1]{\hyperref[{#1}]{\ref*{#1}\textit{\ \nameref*{#1}}}}
-\newcommand*{\titleref}[1]{\hyperref[{#1}]{\textit{\nameref*{#1}}}}
-\newcommand{\bilingualpageref}[1]{\ifbool{LANG_DE}{Seite \pageref{#1}}{page \pageref{#1}}}
-%% Verweisziel ohne Überschrift
-\newcommand{\anchor}[1]{\phantomsection\label{#1}}
-
-%% Absätze: durch Abstand getrennt oder mit Einzug
-\newcommand{\setparagraphsseparated}{%
-  \setlength{\parindent}{0pt}%
-  \setlength{\parskip}{1ex plus 0.2ex minus 0.1ex}}
-\newcommand{\setparagraphsindented}{%
-  \setlength{\parindent}{4mm}%
-  \setlength{\parskip}{0mm}}
+%% Absätze: durch Abstand getrennt (separated) oder mit Einzug (indented)
 \newcommand{\setdefaultparagraphmode}{\setparagraphs@@PARAGRAPHS@@}
-
-%% Fussnote mit mehreren Absätzen
-\newcommand{\pfootnote}[1]{\footnote{\setparagraphsindented{#1}\setdefaultparagraphmode}}
-@@INDEX@@@@PREAMBLE@@
+@@PREAMBLE@@
 
 \begin{document}
 
@@ -126,5 +95,4 @@ numbers=noenddot       % Nummerierungen ohne abschliessenden Punkt
 
 @@META@@
 
-\newcommand{\fmcopyright}{\copyright~\fmyear~by \fmauthor}
 

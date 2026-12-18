@@ -136,7 +136,7 @@ von Hand gedacht.
 
 - Buchkürzel wie bisher in `bibleref` (`Gn`, `IIK`, `Jr`); unbekannte Kürzel sind ein Fehler.
 - Das Modul verwendet `mhsdefault.tex`, `bibleref.tex`, `übersetzungen.tex` und
-  `literatur.bib` aus `~/texmf` unverändert weiter.
+  `literatur.bib` aus `~/texmf`.
 - Bereiche über Kapitelgrenzen (`Ex 7:26-8:11`) werden in die vorhandenen Befehle zerlegt.
 
 ### Hebräisch unter pdfLaTeX
@@ -170,7 +170,10 @@ der deutschen und der englischen Fassung je einmal vorkommen.
   PDF-Lesezeichen werden passend bereinigt.
 - **`<verbatim>`** in Fußnoten und Tabellen, wo LaTeX es nicht erlaubt, wird ersatzweise
   maskiert in Schreibmaschinenschrift gesetzt.
-- **Präambel:** vollständig und kommentiert, nach dem Vorbild von `Generisch.tex`.
+- **Präambel:** kommentiert, nach dem Vorbild von `Generisch.tex`. Sie enthält Pakete und
+  Einstellungen; die gemeinsamen Befehle stehen in `mhsdefault.tex`. Den Teil, der nur für
+  MHSPublish gilt, schaltet `\MHSPUBLISH` ein. Ältere Dokumente lesen ihn nicht, sie definieren
+  vieles davon selbst.
 - **Prüfung vor dem Satz:** tote Verweise, doppelte `id`, unbekannte Elemente,
   Literaturschlüssel, Bibelkürzel und fehlende Bilder, jeweils mit Datei und Zeile.
 - **LaTeX-Fehler** werden, soweit möglich, auf die XML-Zeile zurückgeführt.

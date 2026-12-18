@@ -7,14 +7,4 @@
   uniquelist=false
 ]{biblatex}
 @@RESOURCES@@
-\renewcommand*{\mkbibnamefamily}[1]{\textsc{#1}} % Autorenname in Kapitälchen
-\renewcommand*{\nametitledelim}{\addcolon\space} % dem Autor folgt ein Doppelpunkt
-\AtEveryCitekey{%                                % mehrere Autoren mit / trennen
-  \renewcommand*{\multinamedelim}{\addslash}%
-  \renewcommand*{\finalnamedelim}{\addslash}}
-\DeclareFieldFormat{url}{\url{#1}}
-\AtBeginBibliography{\DeclareFieldFormat{url}{\mkbibparens{\url{#1}}}}
-\setcounter{biburlnumpenalty}{9000}              % lange URLs überall umbrechen
-\setcounter{biburlucpenalty}{9000}
-\setcounter{biburllcpenalty}{9000}
 @@CATEGORIES@@

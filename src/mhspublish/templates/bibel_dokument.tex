@@ -1,7 +1,4 @@
 
-%% Trennzeichen in Versreihen (Dtn 28,18.21); danach darf die Zeile umbrechen
-\newcommand{\elemsep}{.\allowbreak}
-
 %% Format der Bibelstellen
 \ifbool{LANG_DE}{
 
@@ -17,15 +14,4 @@
 
 }%LANG_EN
 
-%% kein Zeilenumbruch zwischen Buch und Kapitel (Dt 28:1) und nach der Nummer des Buches (1 Sam):
-%% Leerraum, den der Stil dort setzt, wird durch gleich breiten ersetzt, an dem nicht umbrochen wird
-\makeatletter
-\newcommand*{\mhs@nobreakskip}{\ifhmode\ifdim\lastskip>\z@
-  \skip@\lastskip\unskip\nobreak\hskip\skip@\fi\fi}
-\let\mhs@BRbkchsep\BRbkchsep
-\renewcommand*{\BRbkchsep}{\mhs@BRbkchsep\mhs@nobreakskip}
-\let\mhs@BRbooknumberstyle\BRbooknumberstyle
-\renewcommand*{\BRbooknumberstyle}[1]{\mhs@BRbooknumberstyle{#1}\mhs@nobreakskip}
-\let\mhs@BRepistlenumberstyle\BRepistlenumberstyle
-\renewcommand*{\BRepistlenumberstyle}[1]{\mhs@BRepistlenumberstyle{#1}\mhs@nobreakskip}
-\makeatother
+\keepbiblerefs                    % kein Zeilenumbruch zwischen Buch und Kapitel

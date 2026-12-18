@@ -28,8 +28,9 @@ python3 -m venv .venv
 Requires Python ≥ 3.10, `lxml` (installed by `pip`) and TeX Live with `latexmk` and `biber`.
 Developed and used on Linux.
 
-Indexes and the Bible module need a few more files in your personal TeX directory (usually
-`~/texmf`). `mhs.ist`, `bibleref.tex`, `übersetzungen.tex` and `mhsdefault.tex` are in `texmf/`;
+Every document loads the common commands from `mhsdefault.tex` in your personal TeX directory (usually
+`~/texmf`). Indexes and the Bible module also need `mhs.ist`, `bibleref.tex` and `übersetzungen.tex`.
+All four are in `texmf/`;
 [`multind.sty`](https://ctan.org/pkg/multind) comes from CTAN. `cp -n` leaves existing files alone:
 
 ```
@@ -39,6 +40,9 @@ cp -rn texmf/. "$TEXMF/"
 curl -Lf -o "$TEXMF/tex/latex/multind/multind.sty" \
   https://mirrors.ctan.org/macros/latex209/contrib/misc/multind.sty
 ```
+
+If LaTeX reports “mhsdefault.tex ist veraltet” (is outdated), replace the installed file:
+`cp texmf/tex/latex/mhspublish/mhsdefault.tex "$(kpsewhich mhsdefault.tex)"`
 
 ## Usage
 

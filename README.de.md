@@ -16,9 +16,9 @@ python3 -m venv .venv
 
 Benötigt Python ≥ 3.10, `lxml`, TeX Live mit `latexmk` und `biber`.
 
-Register und das Bibel-Modul brauchen weitere Dateien im eigenen TeX-Verzeichnis (meist
-`~/texmf`): `mhs.ist`, `bibleref.tex`, `übersetzungen.tex` und `mhsdefault.tex` liegen hier unter
-`texmf/`, [`multind.sty`](https://ctan.org/pkg/multind) kommt von CTAN. `cp -n` lässt vorhandene
+Jedes Dokument lädt `mhsdefault.tex` mit den gemeinsamen Befehlen aus dem eigenen TeX-Verzeichnis
+(meist `~/texmf`). Register und das Bibel-Modul brauchen außerdem `mhs.ist`, `bibleref.tex` und
+`übersetzungen.tex`. Alle vier liegen hier unter `texmf/`, [`multind.sty`](https://ctan.org/pkg/multind) kommt von CTAN. `cp -n` lässt vorhandene
 Dateien unverändert:
 
 ```
@@ -28,6 +28,9 @@ cp -rn texmf/. "$TEXMF/"
 curl -Lf -o "$TEXMF/tex/latex/multind/multind.sty" \
   https://mirrors.ctan.org/macros/latex209/contrib/misc/multind.sty
 ```
+
+Meldet LaTeX „mhsdefault.tex ist veraltet“, die installierte Datei durch die von hier ersetzen:
+`cp texmf/tex/latex/mhspublish/mhsdefault.tex "$(kpsewhich mhsdefault.tex)"`
 
 ## Benutzung
 
