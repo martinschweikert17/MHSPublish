@@ -164,7 +164,7 @@ e.table =
     attribute split { "yes" | "no" }?,
     attribute float { "yes" | "no" }?,
     limits,
-    (e.caption* & e.column* & e.tr+)
+    (e.caption* & e.column* & e.row+)
   }
 
 e.column =
@@ -182,20 +182,15 @@ e.caption =
     (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
-e.tr =
-  element tr {
+e.row =
+  element row {
+    attribute heading { "yes" | "no" }?,
     limits,
-    (e.td | e.th)*
+    (e.cell)*
   }
 
-e.th =
-  element th {
-    attribute span { xsd:string { pattern = "[0-9]+" } }?,
-    (text | e.anchor | e.bible | e.br | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.link | e.math | e.num | e.person | e.q | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.version | e.vn | e.yhwh)*
-  }
-
-e.td =
-  element td {
+e.cell =
+  element cell {
     attribute span { xsd:string { pattern = "[0-9]+" } }?,
     (text | e.anchor | e.bible | e.block | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.q | e.quote | e.ref | e.right | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }

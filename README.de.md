@@ -102,7 +102,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
 | Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `q`, `person`, `num`, `br`, `span` |
 | Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
-| Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `tr`, `th`, `td` (`span`), `figure` (`src`, `width`, `height`), `caption` |
+| Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption` |
 | Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
 | Register | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
 | Textbausteine | `define` in `meta`, `use` (`name`) |
@@ -215,8 +215,8 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 Beim Tippen ergänzt der Mode häufige Tags: Aus `<p` und Leerzeichen (oder `<p>`) wird `<p lang="de">`,
 eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elements (meist der von
 `<document>`). Wer doch Attribute schreiben will, tippt `C-q SPC` oder macht es gleich rückgängig. Ebenso bei
-`<block>` und `<heading>`; `<q>`, `<em>`, `<strong>`, `<fn>`, `<person>`, `<index>`, `<sc>` und `<code>`
-werden gleich geschlossen. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
+`<block>` und `<heading>`; `<row>` bekommt gleich eine `<cell>`; `<q>`, `<em>`, `<strong>`, `<fn>`,
+`<person>`, `<index>`, `<sc>`, `<code>` und `<cell>` werden gleich geschlossen. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
 `<heading>` mit Titel, `<bl` zu `<block>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
 nichts: Der Rest des Namens und ein `>` oder Leerzeichen danach verschwinden wieder. Welche Tags das
 sind, legt `mhspublish-electric-tags` fest (`nil` schaltet es ab).

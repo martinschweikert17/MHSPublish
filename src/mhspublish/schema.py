@@ -36,7 +36,7 @@ _VALUES = {
     (None, "start"): _NUMBER,
 }
 _NUMBERED = ("number", "alpha", "roman")
-_UNLIMITED = ("document", "preamble", "td", "th")   # ohne lang und only
+_UNLIMITED = ("document", "preamble", "cell")   # ohne lang und only
 
 
 def _choice(values) -> str:
@@ -92,7 +92,7 @@ def _element(tag, rule) -> str:
         rest = _refs(rule.children - {"title"})
         body = f"(e.title+ & {_mixed(rest) if rule.text else '(' + ' | '.join(rest) + ')*'})"
     elif tag == "table":
-        body = "(e.caption* & e.column* & e.tr+)"
+        body = "(e.caption* & e.column* & e.row+)"
     elif tag == "include" or not children:
         body = "text" if rule.text else "empty"
     elif rule.text:

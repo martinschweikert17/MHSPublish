@@ -173,7 +173,7 @@ class Messages(Base):
 
 
 class Stage2(Base):
-    ROWS = "<tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr>"
+    ROWS = '<row heading="yes"><cell>a</cell><cell>b</cell></row><row><cell>c</cell><cell>d</cell></row>'
 
     def setUp(self):
         super().setUp()
@@ -212,11 +212,11 @@ class Stage2(Base):
         """Jede Spalte hat ihre eigene Ausrichtung und Breite."""
         xml = ('<table><column justify="left" heading="A &amp; B"/><column justify="right" heading="r"/><column justify="full"/>'
                '<column justify="center" width="3cm"/><column width="30%" justify="full"/><column width="content" justify="right"/>'
-               '<tr><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td></tr></table>')
+               '<row><cell>a</cell><cell>b</cell><cell>c</cell><cell>d</cell><cell>e</cell><cell>f</cell></row></table>')
         tex = self.full(xml)
         self.assertIn("{LRX>{\\centering\\arraybackslash}p{3cm}p{0.3\\linewidth}r}\n\\toprule\n"
                       "\\textbf{A \\& B} & \\textbf{r} &  &  &  &  \\\\\n\\midrule\na & b", tex)
-        self.assertIn("{LXXr}", self.full('<table cols="X J J r"><tr><td/><td/><td/><td/></tr></table>'))
+        self.assertIn("{LXXr}", self.full('<table cols="X J J r"><row><cell/><cell/><cell/><cell/></row></table>'))
         html = Web.html(self, xml)
         for part in ("<thead>\n<tr><th>A &amp; B</th><th style=\"text-align: right\">r</th>", "<td>a</td>",
                      '<td style="text-align: justify">c</td><td style="text-align: center">d</td>',
@@ -225,7 +225,7 @@ class Stage2(Base):
 
     def test_table_environment(self):
         """Die Umgebung ergibt sich aus den Anforderungen."""
-        cap, note = "<caption>C</caption>", "<tr><td>x</td><td>y<fn>n</fn></td></tr>"
+        cap, note = "<caption>C</caption>", "<row><cell>x</cell><cell>y<fn>n</fn></cell></row>"
         for attrs, content, inside, env in [
                 ('cols="l l"', self.ROWS, "center", "tabular"), ('cols="l X"', self.ROWS, "center", "tabularx"),
                 ('cols="l 3cm"', cap + self.ROWS, "table", "tabular"), ("", cap + self.ROWS, "table", "tabularx"),
@@ -250,7 +250,7 @@ class Stage2(Base):
 
     def test_table_errors(self):
         for body, message in [
-            ("<table><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>", "hat 1 Spalten, erwartet sind 2"),
+            ("<table><row><cell>a</cell><cell>b</cell></row><row><cell>c</cell></row></table>", "hat 1 Spalten, erwartet sind 2"),
             (f'<table cols="l y">{self.ROWS}</table>', "keine Spaltenart"),
             (f'<table id="t">{self.ROWS}</table>', "braucht eine <caption>"),
             (f'<table cols="l l" width="80%">{self.ROWS}</table>', "braucht eine Spalte mit Umbruch"),
@@ -262,9 +262,11 @@ class Stage2(Base):
             (f'<table width="breit">{self.ROWS}</table>', "erlaubt sind Maße"),
             (f'<table spacing="0">{self.ROWS}</table>', "Faktor"),
             (f'<table float="yes" split="yes">{self.ROWS}</table>', "nicht zugleich"),
-            ('<table float="yes"><tr><td>a<fn>b</fn></td></tr></table>', "kann nicht gleiten"),
-            ('<table cols="l"><tr><td>a<br/>b</td></tr></table>', "nicht möglich"),
-            ('<table><tr><td lang="de">a</td></tr></table>', "<span>"),
+            ('<table float="yes"><row><cell>a<fn>b</fn></cell></row></table>', "kann nicht gleiten"),
+            ('<table cols="l"><row><cell>a<br/>b</cell></row></table>', "nicht möglich"),
+            ('<table><row><cell lang="de">a</cell></row></table>', "<span>"),
+            ('<table><tr><td>a</td></tr></table>', "heißt jetzt <row>"),
+            ('<table><row heading="yes"><cell>a<fn>b</fn></cell></row><row><cell>c</cell></row></table>', "Kopfzeile"),
             ('<figure src="fehlt.png"/>', "Bild nicht gefunden"),
             ('<figure src="b.png" width="breit"/>', "erlaubt sind Maße"),
             ('<cite key="KEX"/>', "Meinten Sie „KEY“"),
@@ -435,7 +437,7 @@ class Bible(Base):
 class Praxis(Base):
     """Was beim Übertragen eines echten Textes gefehlt hat."""
 
-    ROW = "<tr><td>a</td><td>b</td></tr>"
+    ROW = "<row><cell>a</cell><cell>b</cell></row>"
 
     def test_short_tables_stay_together(self):
         for style, row, last in [("booktabs", "a & b \\\\\\keeprow", "a & b \\\\\n"), ("plain", "a & b \\\\\\keeprow", "a & b \\\\\n"),
@@ -443,10 +445,10 @@ class Praxis(Base):
             tex = self.body(f'<table cols="l l" style="{style}" float="no"><caption>C</caption>{self.ROW * 3}</table>')
             self.assertEqual((tex.count(row), tex.count(last)), (2, 1), tex)
         self.assertNotIn("\\keeprow", self.body(f"<table>{self.ROW * 13}</table>"))
-        self.assertNotIn("\\keeprow", self.body(f"<table>{self.ROW}<tr><td>{'lang ' * 250}</td><td/></tr></table>"))
+        self.assertNotIn("\\keeprow", self.body(f"<table>{self.ROW}<row><cell>{'lang ' * 250}</cell><cell/></row></table>"))
 
     def test_table_without_lines(self):
-        tex = self.body(f'<table cols="l l" style="plain"><tr><th>A</th><th>B</th></tr>{self.ROW}</table>')
+        tex = self.body(f'<table cols="l l" style="plain"><row heading="yes"><cell>A</cell><cell>B</cell></row>{self.ROW}</table>')
         self.assertNotRegex(tex, r"\\(top|mid|bottom)rule|\\hline")
 
     def test_plain_list(self):
@@ -529,7 +531,7 @@ class Schema(Base):
 
     FILL = {"id": "a1", "name": "abc", "span": "1", "start": "2", "top": "section", "type": "article",
             "width": "80%", "height": "3cm", "cols": "l X 3cm", "spacing": "1.5"}
-    MINIMAL = {"meta": "<title>T</title>", "heading": "<title>T</title>", "list": "<item/>", "table": "<tr/>"}
+    MINIMAL = {"meta": "<title>T</title>", "heading": "<title>T</title>", "list": "<item/>", "table": "<row/>"}
 
     def instance(self, tag, inner="", **attrs):
         rule = spec.ELEMENTS[tag]
@@ -678,7 +680,7 @@ class Web(Base):
 
     def test_references(self):
         xml = ('<heading id="a"><title>T<fn>n</fn></title><ref to="b"/>, <ref to="b" show="number"/>, <ref to="t"/>, '
-               '<ref to="x"/>, <ref to="b">c</ref><table id="t"><caption>C</caption><tr><td>z</td></tr></table></heading>'
+               '<ref to="x"/>, <ref to="b">c</ref><table id="t"><caption>C</caption><row><cell>z</cell></row></table></heading>'
                '<heading id="b"><title>U</title><anchor id="x"/></heading>')
         html = self.html(xml)
         for part in ('<a class="ref" href="#b">2 <em>U</em></a>, <a class="ref" href="#b">2</a>',
@@ -707,14 +709,14 @@ class Web(Base):
             self.assertIn(part, html)
 
     def test_table(self):
-        html = self.html('<table cols="l R 3cm"><tr><th>a</th><th span="2">b</th></tr>'
-                         '<tr><td>c</td><td>d</td><td>e\n\nf</td></tr></table>')
+        html = self.html('<table cols="l R 3cm"><row heading="yes"><cell>a</cell><cell span="2">b</cell></row>'
+                         '<row><cell>c</cell><cell>d</cell><cell>e\n\nf</cell></row></table>')
         for part in ('<col/><col/><col style="width: 3cm"/>', '<thead>\n<tr><th>a</th><th colspan="2">b</th></tr>\n</thead>',
                      '<td style="text-align: right">d</td><td><p>e</p>\n<p>f</p></td>'):
             self.assertIn(part, html)
 
     def test_table_options(self):
-        html = self.html('<table cols="r X" width="80%" justify="full" valign="middle" spacing="1.5"><tr><td>25 cm</td><td>b</td></tr></table>')
+        html = self.html('<table cols="r X" width="80%" justify="full" valign="middle" spacing="1.5"><row><cell>25 cm</cell><cell>b</cell></row></table>')
         self.assertIn('<table class="booktabs middle" style="width: 80%">', html)
         self.assertIn('<td style="text-align: right; padding-top: 0.6em; padding-bottom: 0.6em; white-space: nowrap">25 cm', html)
         self.assertIn('<td style="text-align: justify; padding', html)
@@ -987,11 +989,11 @@ class Pdf(Base):
                 self.assertIn(part, text)
 
     def test_book_with_long_table_and_index(self):
-        rows = "".join(f"<tr><td>Zeile {i}</td><td>x</td></tr>" for i in range(90))
+        rows = "".join(f"<row><cell>Zeile {i}</cell><cell>x</cell></row>" for i in range(90))
         xml = self.dir / "buch.xml"
         xml.write_text(doc(
             '<heading><title>K</title>Wort<index>Wort</index><index name="orte">Bern</index>'
-            f'<table><caption>Lang</caption><tr><th>A</th><th>B</th></tr>{rows}</table></heading>'
+            f'<table><caption>Lang</caption><row heading="yes"><cell>A</cell><cell>B</cell></row>{rows}</table></heading>'
             '<back><heading><title>Register</title><printindex title="Sachen"/>'
             '<printindex name="orte" title="Orte"/></heading></back>', 'type="book" top="chapter"'))
         code, out = self.run_cli(xml)

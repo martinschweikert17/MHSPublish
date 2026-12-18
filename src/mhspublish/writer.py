@@ -431,7 +431,7 @@ class _Writer:
         mehrseitig, Fußnoten, ortsfest  xltabular      longtable
         (*) keine Spalte, die sich den übrigen Platz teilt
         """
-        rows = el.findall("tr")
+        rows = spec.rows(el)
         cols = spec.columns(el, self.config("tables", "justify"))
         style = el.get("style") or self.config("tables", "style")
         grid, rules = style == "lines", style == "booktabs"
@@ -439,7 +439,7 @@ class _Writer:
         colspec = "|" + "|".join(colspec) + "|" if grid else "".join(colspec)
 
         heads = []
-        while rows and all(cell.tag == "th" for cell in rows[0]):
+        while rows and spec.is_head(rows[0]):
             heads.append(rows.pop(0))
         if not rows:                    # nur Kopfzeilen: als gewöhnliche Zeilen setzen
             heads, rows = [], heads
@@ -496,7 +496,7 @@ class _Writer:
         for cell in row:
             n = spec.span(cell)
             text = self.content(cell, replace(ctx, in_arg=True, cell=True))
-            if cell.tag == "th" and text:
+            if spec.is_head(row) and text:
                 text = f"\\textbf{{{text}}}"
             if dark:
                 text = f"\\textcolor{{white}}{{{text}}}"

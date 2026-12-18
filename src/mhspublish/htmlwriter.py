@@ -434,10 +434,10 @@ class _Writer:
 
     def _el_table(self, el, ctx):
         caption = self._caption(el, ctx, "table")
-        rows = el.findall("tr")
+        rows = spec.rows(el)
         cols = spec.columns(el, self.config("tables", "justify"))
         heads = []
-        while rows and all(cell.tag == "th" for cell in rows[0]):
+        while rows and spec.is_head(rows[0]):
             heads.append(rows.pop(0))
         style = el.get("style") or self.config("tables", "style")
         if el.get("valign", "top") != "top":
@@ -465,14 +465,15 @@ class _Writer:
             n = spec.span(cell)
             own = cols[position:position + n]
             align = own[0].justify if len({c.justify for c in own}) == 1 else "left"
-            align = {"left": "", "full": "justify" if cell.tag == "td" else ""}.get(align, align)
+            tag = "th" if spec.is_head(row) else "td"
+            align = {"left": "", "full": "justify" if tag == "td" else ""}.get(align, align)
             css = [f"text-align: {align}"] * bool(align) + [f"padding-top: {padding}; padding-bottom: {padding}"] * bool(padding)
             # Solche Spalten brechen wie im PDF nicht um, solange andere Spalten nachgeben können
             if n == 1 and own[0].width == "content" and any(c.width == "fill" for c in cols) and (
                     re.fullmatch(r"(?=.*\s).{,20}", "".join(cell.itertext()).strip())):
                 css.append("white-space: nowrap")
             attributes = (f' colspan="{n}"' if n > 1 else "") + (f' style="{"; ".join(css)}"' if css else "")
-            cells.append(f"<{cell.tag}{attributes}>{self._cell(cell, ctx)}</{cell.tag}>")
+            cells.append(f"<{tag}{attributes}>{self._cell(cell, ctx)}</{tag}>")
             position += n
         return "<tr>" + "".join(cells) + "</tr>"
 
@@ -484,7 +485,7 @@ class _Writer:
         src = self._image(el)
         style = f' style="{size}"' if size else ""
         image = f'<img src="{esc(src)}" alt="{esc(alt)}"{style}/>' if src else ""
-        if el.getparent().tag == "td":
+        if el.getparent().tag == "cell":
             return f"<div>{image}</div>"
         return f"<figure{self._ident(el)}>{image}" + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>"
 

@@ -74,15 +74,14 @@ ELEMENTS: dict[str, Element] = {
     "rule": _e(**_EMPTY),
     "pagebreak": _e(**_EMPTY),
     "toc": _e(text=False, attrs={"of": ("contents", "figures", "tables")}),
-    "table": _e({"caption", "column", "tr"}, text=False,
+    "table": _e({"caption", "column", "row"}, text=False,
                 attrs={"cols": None, "id": None, "style": ("booktabs", "lines", "plain"), "width": None,
                        "justify": ("left", "full"), "valign": ("top", "middle", "bottom"), "spacing": None,
                        "split": YESNO, "float": YESNO}),
     "column": _e(text=False, attrs={"justify": JUSTIFY, "width": None, "heading": None}),
     "caption": _e(INLINE - {"fn", "index"}),
-    "tr": _e({"th", "td"}, text=False),
-    "th": _e(INLINE - {"fn", "index"}, attrs={"span": None}),
-    "td": _e(CELL, attrs={"span": None}),
+    "row": _e({"cell"}, text=False, attrs={"heading": YESNO}),
+    "cell": _e(CELL, attrs={"span": None}),
     "figure": _e({"caption"}, text=False, required=("src",),
                  attrs={"src": None, "width": None, "height": None, "id": None}),
     "bibliography": _e(text=False, attrs={"title": None, "keys": None, "also": None}),
@@ -156,9 +155,19 @@ def columns(table, default: str) -> list[Column]:
     """Spalten aus <column>, cols oder der ersten Zeile; default gilt für Spalten ohne eigene Ausrichtung."""
     found = [(c.get("width") or "fill", c.get("justify")) for c in table.findall("column")]
     found = found or [_SHORT.get(c, (c, None)) for c in (table.get("cols") or "").split()]
-    found = found or [("fill", None)] * row_width(table.find("tr"))
+    found = found or [("fill", None)] * row_width(rows(table)[0])
     return [Column(width, justify or ("left" if width == "content" else table.get("justify") or default))
             for width, justify in found]
+
+
+def rows(table) -> list:
+    """Alle Zeilen einer Tabelle, auch die Kopfzeilen."""
+    return table.findall("row")
+
+
+def is_head(row) -> bool:
+    """Kopfzeile <row heading="yes">?"""
+    return row.get("heading") == "yes"
 
 
 def row_width(row) -> int:
@@ -233,11 +242,11 @@ def version(root, target: str, lang: str | None = None):
     for table in root.iter("table"):        # <column heading="…"> ist eine Kopfzeile
         headings = [c.get("heading") for c in table.findall("column")]
         if any(headings):
-            row = table.makeelement("tr")
+            row = table.makeelement("row", heading="yes")
             for column, heading in zip(table.findall("column"), headings):
-                etree.SubElement(row, "th").text = heading
+                etree.SubElement(row, "cell").text = heading
                 row[-1].sourceline = row.sourceline = column.sourceline
-            table.find("tr").addprevious(row)
+            rows(table)[0].addprevious(row)
     return root
 
 

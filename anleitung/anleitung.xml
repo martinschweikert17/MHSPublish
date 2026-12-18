@@ -58,16 +58,16 @@
     <heading id="aufruf">
       <title>Die Aufrufe</title>
       <table cols="l X">
-        <tr><th>Aufruf</th><th>Wirkung</th></tr>
-        <tr><td><code>mhspublish text.xml</code></td><td>LaTeX und PDF erzeugen</td></tr>
-        <tr><td><code>… --lang en</code></td><td>PDF, E-Book oder Webseite der englischen Fassung</td></tr>
-        <tr><td><code>… --check</code></td><td>nur prüfen, nichts schreiben</td></tr>
-        <tr><td><code>… --tex</code></td><td>nur LaTeX, kein PDF</td></tr>
-        <tr><td><code>… --force</code></td><td>von Hand geänderte <code>.tex</code> ersetzen; die alte
-          Fassung kommt nach <code>Backup/</code></td></tr>
-        <tr><td><code>… --epub</code></td><td>E-Book erzeugen, kein PDF (<ref to="ebook"/>)</td></tr>
-        <tr><td><code>… --html</code></td><td>Webseite erzeugen, kein PDF</td></tr>
-        <tr><td><code>mhspublish --emacs</code></td><td>Zeilen für <code>~/.emacs</code> anzeigen (<ref to="emacs"/>)</td></tr>
+        <row heading="yes"><cell>Aufruf</cell><cell>Wirkung</cell></row>
+        <row><cell><code>mhspublish text.xml</code></cell><cell>LaTeX und PDF erzeugen</cell></row>
+        <row><cell><code>… --lang en</code></cell><cell>PDF, E-Book oder Webseite der englischen Fassung</cell></row>
+        <row><cell><code>… --check</code></cell><cell>nur prüfen, nichts schreiben</cell></row>
+        <row><cell><code>… --tex</code></cell><cell>nur LaTeX, kein PDF</cell></row>
+        <row><cell><code>… --force</code></cell><cell>von Hand geänderte <code>.tex</code> ersetzen; die alte
+          Fassung kommt nach <code>Backup/</code></cell></row>
+        <row><cell><code>… --epub</code></cell><cell>E-Book erzeugen, kein PDF (<ref to="ebook"/>)</cell></row>
+        <row><cell><code>… --html</code></cell><cell>Webseite erzeugen, kein PDF</cell></row>
+        <row><cell><code>mhspublish --emacs</code></cell><cell>Zeilen für <code>~/.emacs</code> anzeigen (<ref to="emacs"/>)</cell></row>
       </table>
     </heading>
   </heading>
@@ -98,10 +98,10 @@
 
     Die oberste Ebene folgt aus dem Dokumenttyp, <code>top</code> legt sie anders fest:
     <table cols="l l X">
-      <tr><th>type</th><th>beginnt mit</th><th>Bemerkung</th></tr>
-      <tr><td><code>article</code></td><td>Abschnitt</td><td>für Aufsätze, ohne Kapitel</td></tr>
-      <tr><td><code>report</code></td><td>Teil</td><td>mit <code>top="chapter"</code> ohne Teile</td></tr>
-      <tr><td><code>book</code></td><td>Teil</td><td>mit <code>top="chapter"</code> ohne Teile</td></tr>
+      <row heading="yes"><cell>type</cell><cell>beginnt mit</cell><cell>Bemerkung</cell></row>
+      <row><cell><code>article</code></cell><cell>Abschnitt</cell><cell>für Aufsätze, ohne Kapitel</cell></row>
+      <row><cell><code>report</code></cell><cell>Teil</cell><cell>mit <code>top="chapter"</code> ohne Teile</cell></row>
+      <row><cell><code>book</code></cell><cell>Teil</cell><cell>mit <code>top="chapter"</code> ohne Teile</cell></row>
     </table>
 
     <heading>
@@ -315,27 +315,41 @@ Text dazwischen.
       <verbatim><![CDATA[
 <table cols="l X r" id="voegel">
   <caption>Vögel</caption>
-  <tr><th>Name</th><th>Beschreibung</th><th>Größe</th></tr>
-  <tr><td>Amsel</td><td>Das Männchen ist schwarz mit gelbem Schnabel,
-    das Weibchen braun.</td><td>25 cm</td></tr>
-  <tr><td>Star</td><td span="2">über zwei Spalten</td></tr>
+  <row heading="yes">
+    <cell>Name</cell>
+    <cell>Beschreibung</cell>
+    <cell>Größe</cell>
+  </row>
+  <row>
+    <cell>Amsel</cell>
+    <cell>Das Männchen ist schwarz mit gelbem Schnabel, das Weibchen braun.</cell>
+    <cell>25 cm</cell>
+  </row>
+  <row>
+    <cell>Star</cell>
+    <cell span="2">über zwei Spalten</cell>
+  </row>
 </table>
 ]]></verbatim>
       <table cols="l X r" id="voegel">
         <caption>Vögel</caption>
-        <tr><th>Name</th><th>Beschreibung</th><th>Größe</th></tr>
-        <tr><td>Amsel</td><td>Das Männchen ist schwarz mit gelbem Schnabel,
-          das Weibchen braun.</td><td>25 cm</td></tr>
-        <tr><td>Star</td><td span="2">über zwei Spalten</td></tr>
+        <row heading="yes"><cell>Name</cell><cell>Beschreibung</cell><cell>Größe</cell></row>
+        <row><cell>Amsel</cell><cell>Das Männchen ist schwarz mit gelbem Schnabel,
+          das Weibchen braun.</cell><cell>25 cm</cell></row>
+        <row><cell>Star</cell><cell span="2">über zwei Spalten</cell></row>
       </table>
+      Jede Zeile ist ein <code>&lt;row></code>, jede Zelle darin ein <code>&lt;cell></code>. Die Überschriften
+      stehen in einer Kopfzeile <code>&lt;row heading="yes"></code>.
+      <code>span="2"</code> lässt eine Zelle über zwei Spalten gehen. Ob die Zellen nebeneinander oder
+      untereinander geschrieben werden, ist gleich.
 
       <code>cols</code> beschreibt die Spalten, getrennt durch Leerzeichen:
       <table cols="l X">
-        <tr><th>Art</th><th>Bedeutung</th></tr>
-        <tr><td><code>l</code> <code>c</code> <code>r</code></td><td>links, Mitte, rechts; so breit wie der Inhalt, ohne Umbruch</td></tr>
-        <tr><td><code>X</code> <code>C</code> <code>R</code></td><td>links, Mitte, rechts; teilen sich den übrigen Platz, mit Umbruch</td></tr>
-        <tr><td><code>J</code></td><td>wie <code>X</code>, aber im Blocksatz</td></tr>
-        <tr><td><code>3cm</code></td><td>feste Breite, mit Umbruch</td></tr>
+        <row heading="yes"><cell>Art</cell><cell>Bedeutung</cell></row>
+        <row><cell><code>l</code> <code>c</code> <code>r</code></cell><cell>links, Mitte, rechts; so breit wie der Inhalt, ohne Umbruch</cell></row>
+        <row><cell><code>X</code> <code>C</code> <code>R</code></cell><cell>links, Mitte, rechts; teilen sich den übrigen Platz, mit Umbruch</cell></row>
+        <row><cell><code>J</code></cell><cell>wie <code>X</code>, aber im Blocksatz</cell></row>
+        <row><cell><code>3cm</code></cell><cell>feste Breite, mit Umbruch</cell></row>
       </table>
 
       Ausführlicher geht es mit einem <code>&lt;column></code> für jede Spalte statt <code>cols</code>:
@@ -344,35 +358,35 @@ Text dazwischen.
   <column width="content" heading="Name"/>
   <column justify="full" heading="Blocksatz"/>
   <column justify="right" width="3cm" heading="Rechts"/>
-  <tr><td>Amsel</td><td>…</td><td>…</td></tr>
+  <row><cell>Amsel</cell><cell>…</cell><cell>…</cell></row>
 </table>
 ]]></verbatim>
       <table>
         <column width="content" heading="Name"/>
         <column justify="full" heading="Blocksatz"/>
         <column justify="right" width="3cm" heading="Rechts"/>
-        <tr><td>Amsel</td><td>Das Männchen ist schwarz mit gelbem Schnabel, das Weibchen braun. Beide sind
-          das ganze Jahr über zu sehen.</td><td>häufig in Gärten und Parks</td></tr>
+        <row><cell>Amsel</cell><cell>Das Männchen ist schwarz mit gelbem Schnabel, das Weibchen braun. Beide sind
+          das ganze Jahr über zu sehen.</cell><cell>häufig in Gärten und Parks</cell></row>
       </table>
       <table cols="l X">
-        <tr><th>Attribut</th><th>Werte, die Vorgabe zuerst</th></tr>
-        <tr><td><code>justify</code></td><td><code>left</code>, <code>center</code>, <code>right</code>, <code>full</code> (Blocksatz)</td></tr>
-        <tr><td><code>width</code></td><td><code>fill</code> (teilt sich den übrigen Platz), <code>content</code> (so breit wie der Inhalt, ohne Umbruch), <code>3cm</code>, <code>30%</code></td></tr>
-        <tr><td><code>heading</code></td><td>Überschrift; mit Auszeichnungen oder in zwei Sprachen steht sie stattdessen in einer Zeile mit <code>&lt;th></code></td></tr>
+        <row heading="yes"><cell>Attribut</cell><cell>Werte, die Vorgabe zuerst</cell></row>
+        <row><cell><code>justify</code></cell><cell><code>left</code>, <code>center</code>, <code>right</code>, <code>full</code> (Blocksatz)</cell></row>
+        <row><cell><code>width</code></cell><cell><code>fill</code> (teilt sich den übrigen Platz), <code>content</code> (so breit wie der Inhalt, ohne Umbruch), <code>3cm</code>, <code>30%</code></cell></row>
+        <row><cell><code>heading</code></cell><cell>Überschrift; mit Auszeichnungen oder in zwei Sprachen steht sie stattdessen in einer Kopfzeile <code>&lt;row heading="yes"></code></cell></row>
       </table>
-      Fehlt <code>cols</code>, sind alle Spalten <code>X</code>. Zeilen nur aus <code>&lt;th></code> am Anfang
-      sind Kopfzeilen; bei mehrseitigen Tabellen werden sie auf jeder Seite wiederholt. Mit
+      Fehlt <code>cols</code>, sind alle Spalten <code>X</code>. Kopfzeilen am Anfang werden
+      bei mehrseitigen Tabellen auf jeder Seite wiederholt. Mit
       <code>&lt;caption></code> bekommt die Tabelle eine Nummer, mit <code>id</code> kann man auf sie verweisen.
       Weiteres regeln Attribute von <code>&lt;table></code>:
       <table cols="l X">
-        <tr><th>Attribut</th><th>Wirkung</th></tr>
-        <tr><td><code>style="plain"</code></td><td>ohne Linien; <code>lines</code>: Gitter, <code>booktabs</code>: waagrechte Linien (Vorgabe)</td></tr>
-        <tr><td><code>width="80%"</code></td><td>Breite, auch <code>12cm</code>; nur mit einer Spalte, die sich den Platz teilt</td></tr>
-        <tr><td><code>justify="full"</code></td><td>Blocksatz in allen Spalten mit Umbruch, die nichts anderes angeben</td></tr>
-        <tr><td><code>valign="middle"</code></td><td>Zellen senkrecht in der Mitte, <code>bottom</code>: unten, <code>top</code>: oben (Vorgabe)</td></tr>
-        <tr><td><code>spacing="1.5"</code></td><td>mehr Abstand zwischen den Zeilen</td></tr>
-        <tr><td><code>split="yes"</code></td><td>darf über mehrere Seiten gehen, <code>no</code>: bleibt zusammen</td></tr>
-        <tr><td><code>float="no"</code></td><td>bleibt genau an dieser Stelle, <code>yes</code>: darf gleiten</td></tr>
+        <row heading="yes"><cell>Attribut</cell><cell>Wirkung</cell></row>
+        <row><cell><code>style="plain"</code></cell><cell>ohne Linien; <code>lines</code>: Gitter, <code>booktabs</code>: waagrechte Linien (Vorgabe)</cell></row>
+        <row><cell><code>width="80%"</code></cell><cell>Breite, auch <code>12cm</code>; nur mit einer Spalte, die sich den Platz teilt</cell></row>
+        <row><cell><code>justify="full"</code></cell><cell>Blocksatz in allen Spalten mit Umbruch, die nichts anderes angeben</cell></row>
+        <row><cell><code>valign="middle"</code></cell><cell>Zellen senkrecht in der Mitte, <code>bottom</code>: unten, <code>top</code>: oben (Vorgabe)</cell></row>
+        <row><cell><code>spacing="1.5"</code></cell><cell>mehr Abstand zwischen den Zeilen</cell></row>
+        <row><cell><code>split="yes"</code></cell><cell>darf über mehrere Seiten gehen, <code>no</code>: bleibt zusammen</cell></row>
+        <row><cell><code>float="no"</code></cell><cell>bleibt genau an dieser Stelle, <code>yes</code>: darf gleiten</cell></row>
       </table>
       Ohne <code>split</code> und <code>float</code> entscheidet <code>mhspublish</code> selbst: Lange Tabellen (über 12
       Zeilen oder viel Text) gehen über mehrere Seiten. Kurze bleiben zusammen; mit Beschriftung dürfen sie
@@ -382,8 +396,8 @@ Text dazwischen.
 
       Ein Beispiel mit <code>style="lines" width="60%" valign="middle"</code>:
       <table cols="l X" style="lines" width="60%" valign="middle">
-        <tr><th>Links</th><th>Rechts</th></tr>
-        <tr><td>kurz</td><td>Dieser Text ist länger und wird deshalb in seiner Spalte umbrochen.</td></tr>
+        <row heading="yes"><cell>Links</cell><cell>Rechts</cell></row>
+        <row><cell>kurz</cell><cell>Dieser Text ist länger und wird deshalb in seiner Spalte umbrochen.</cell></row>
       </table>
     </heading>
 
@@ -467,12 +481,12 @@ Ein ganzes Kapitel: <bible ref="Ps 23"/>.
       Stellen. Möglich sind auch <code>3:16b</code> und <code>3:16ff</code>. Das Leerzeichen nach dem Buch
       ist entbehrlich. Im Druck richtet sich die Schreibweise nach der Sprache.
       <table cols="l X">
-        <tr><th>Zusatz</th><th>Wirkung</th></tr>
-        <tr><td><code>show="chvs"</code></td><td>Kapitel und Vers ohne Buch</td></tr>
-        <tr><td><code>show="ch"</code></td><td>nur das Kapitel; ins Register kommt die ganze Stelle</td></tr>
-        <tr><td><code>show="vs"</code></td><td>nur der Vers (innerhalb eines Kapitels)</td></tr>
-        <tr><td><code>show="none"</code></td><td>nur Eintrag ins Register der Bibelstellen</td></tr>
-        <tr><td><code>index="no"</code></td><td>kein Eintrag ins Register</td></tr>
+        <row heading="yes"><cell>Zusatz</cell><cell>Wirkung</cell></row>
+        <row><cell><code>show="chvs"</code></cell><cell>Kapitel und Vers ohne Buch</cell></row>
+        <row><cell><code>show="ch"</code></cell><cell>nur das Kapitel; ins Register kommt die ganze Stelle</cell></row>
+        <row><cell><code>show="vs"</code></cell><cell>nur der Vers (innerhalb eines Kapitels)</cell></row>
+        <row><cell><code>show="none"</code></cell><cell>nur Eintrag ins Register der Bibelstellen</cell></row>
+        <row><cell><code>index="no"</code></cell><cell>kein Eintrag ins Register</cell></row>
       </table>
       <code>&lt;printindex name="scripture"/></code> druckt das Register der Bibelstellen.
 
@@ -480,34 +494,34 @@ Ein ganzes Kapitel: <bible ref="Ps 23"/>.
       werden verstanden. Links steht, was man schreibt, rechts, was gedruckt wird:
       <table cols="l X l X l X">
         <caption>Buchkürzel</caption>
-        <tr><th span="2">Altes Testament</th><th span="2">Altes Testament</th><th span="2">Neues Testament</th></tr>
-        <tr><td><code>Gn</code></td><td><bible ref="Gn" index="no"/></td><td><code>Pr</code></td><td><bible ref="Pr" index="no"/></td><td><code>Mt</code></td><td><bible ref="Mt" index="no"/></td></tr>
-        <tr><td><code>Ex</code></td><td><bible ref="Ex" index="no"/></td><td><code>Qo</code></td><td><bible ref="Qo" index="no"/></td><td><code>Mk</code></td><td><bible ref="Mk" index="no"/></td></tr>
-        <tr><td><code>Lv</code></td><td><bible ref="Lv" index="no"/></td><td><code>Sg</code></td><td><bible ref="Sg" index="no"/></td><td><code>Lk</code></td><td><bible ref="Lk" index="no"/></td></tr>
-        <tr><td><code>Nb</code></td><td><bible ref="Nb" index="no"/></td><td><code>Ws</code></td><td><bible ref="Ws" index="no"/></td><td><code>Jn</code></td><td><bible ref="Jn" index="no"/></td></tr>
-        <tr><td><code>Dt</code></td><td><bible ref="Dt" index="no"/></td><td><code>Si</code></td><td><bible ref="Si" index="no"/></td><td><code>Ac</code></td><td><bible ref="Ac" index="no"/></td></tr>
-        <tr><td><code>Jos</code></td><td><bible ref="Jos" index="no"/></td><td><code>Is</code></td><td><bible ref="Is" index="no"/></td><td><code>Rm</code></td><td><bible ref="Rm" index="no"/></td></tr>
-        <tr><td><code>Jg</code></td><td><bible ref="Jg" index="no"/></td><td><code>Jr</code></td><td><bible ref="Jr" index="no"/></td><td><code>1Co</code></td><td><bible ref="1Co" index="no"/></td></tr>
-        <tr><td><code>Rt</code></td><td><bible ref="Rt" index="no"/></td><td><code>Lm</code></td><td><bible ref="Lm" index="no"/></td><td><code>2Co</code></td><td><bible ref="2Co" index="no"/></td></tr>
-        <tr><td><code>1S</code></td><td><bible ref="1S" index="no"/></td><td><code>Ba</code></td><td><bible ref="Ba" index="no"/></td><td><code>Ga</code></td><td><bible ref="Ga" index="no"/></td></tr>
-        <tr><td><code>2S</code></td><td><bible ref="2S" index="no"/></td><td><code>Ezk</code></td><td><bible ref="Ezk" index="no"/></td><td><code>Ep</code></td><td><bible ref="Ep" index="no"/></td></tr>
-        <tr><td><code>1K</code></td><td><bible ref="1K" index="no"/></td><td><code>Dn</code></td><td><bible ref="Dn" index="no"/></td><td><code>Ph</code></td><td><bible ref="Ph" index="no"/></td></tr>
-        <tr><td><code>2K</code></td><td><bible ref="2K" index="no"/></td><td><code>Ho</code></td><td><bible ref="Ho" index="no"/></td><td><code>Col</code></td><td><bible ref="Col" index="no"/></td></tr>
-        <tr><td><code>1Ch</code></td><td><bible ref="1Ch" index="no"/></td><td><code>Jl</code></td><td><bible ref="Jl" index="no"/></td><td><code>1Th</code></td><td><bible ref="1Th" index="no"/></td></tr>
-        <tr><td><code>2Ch</code></td><td><bible ref="2Ch" index="no"/></td><td><code>Am</code></td><td><bible ref="Am" index="no"/></td><td><code>2Th</code></td><td><bible ref="2Th" index="no"/></td></tr>
-        <tr><td><code>Ezr</code></td><td><bible ref="Ezr" index="no"/></td><td><code>Ob</code></td><td><bible ref="Ob" index="no"/></td><td><code>1Tm</code></td><td><bible ref="1Tm" index="no"/></td></tr>
-        <tr><td><code>Ne</code></td><td><bible ref="Ne" index="no"/></td><td><code>Jon</code></td><td><bible ref="Jon" index="no"/></td><td><code>2Tm</code></td><td><bible ref="2Tm" index="no"/></td></tr>
-        <tr><td><code>Tb</code></td><td><bible ref="Tb" index="no"/></td><td><code>Mi</code></td><td><bible ref="Mi" index="no"/></td><td><code>Tt</code></td><td><bible ref="Tt" index="no"/></td></tr>
-        <tr><td><code>Jdt</code></td><td><bible ref="Jdt" index="no"/></td><td><code>Na</code></td><td><bible ref="Na" index="no"/></td><td><code>Phm</code></td><td><bible ref="Phm" index="no"/></td></tr>
-        <tr><td><code>Est</code></td><td><bible ref="Est" index="no"/></td><td><code>Hab</code></td><td><bible ref="Hab" index="no"/></td><td><code>Heb</code></td><td><bible ref="Heb" index="no"/></td></tr>
-        <tr><td><code>1M</code></td><td><bible ref="1M" index="no"/></td><td><code>Zp</code></td><td><bible ref="Zp" index="no"/></td><td><code>Jm</code></td><td><bible ref="Jm" index="no"/></td></tr>
-        <tr><td><code>2M</code></td><td><bible ref="2M" index="no"/></td><td><code>Hg</code></td><td><bible ref="Hg" index="no"/></td><td><code>1P</code></td><td><bible ref="1P" index="no"/></td></tr>
-        <tr><td><code>Jb</code></td><td><bible ref="Jb" index="no"/></td><td><code>Zc</code></td><td><bible ref="Zc" index="no"/></td><td><code>2P</code></td><td><bible ref="2P" index="no"/></td></tr>
-        <tr><td><code>Ps</code></td><td><bible ref="Ps" index="no"/></td><td><code>Ml</code></td><td><bible ref="Ml" index="no"/></td><td><code>1Jn</code></td><td><bible ref="1Jn" index="no"/></td></tr>
-        <tr><td/><td/><td/><td/><td><code>2Jn</code></td><td><bible ref="2Jn" index="no"/></td></tr>
-        <tr><td/><td/><td/><td/><td><code>3Jn</code></td><td><bible ref="3Jn" index="no"/></td></tr>
-        <tr><td/><td/><td/><td/><td><code>Jude</code></td><td><bible ref="Jude" index="no"/></td></tr>
-        <tr><td/><td/><td/><td/><td><code>Rv</code></td><td><bible ref="Rv" index="no"/></td></tr>
+        <row heading="yes"><cell span="2">Altes Testament</cell><cell span="2">Altes Testament</cell><cell span="2">Neues Testament</cell></row>
+        <row><cell><code>Gn</code></cell><cell><bible ref="Gn" index="no"/></cell><cell><code>Pr</code></cell><cell><bible ref="Pr" index="no"/></cell><cell><code>Mt</code></cell><cell><bible ref="Mt" index="no"/></cell></row>
+        <row><cell><code>Ex</code></cell><cell><bible ref="Ex" index="no"/></cell><cell><code>Qo</code></cell><cell><bible ref="Qo" index="no"/></cell><cell><code>Mk</code></cell><cell><bible ref="Mk" index="no"/></cell></row>
+        <row><cell><code>Lv</code></cell><cell><bible ref="Lv" index="no"/></cell><cell><code>Sg</code></cell><cell><bible ref="Sg" index="no"/></cell><cell><code>Lk</code></cell><cell><bible ref="Lk" index="no"/></cell></row>
+        <row><cell><code>Nb</code></cell><cell><bible ref="Nb" index="no"/></cell><cell><code>Ws</code></cell><cell><bible ref="Ws" index="no"/></cell><cell><code>Jn</code></cell><cell><bible ref="Jn" index="no"/></cell></row>
+        <row><cell><code>Dt</code></cell><cell><bible ref="Dt" index="no"/></cell><cell><code>Si</code></cell><cell><bible ref="Si" index="no"/></cell><cell><code>Ac</code></cell><cell><bible ref="Ac" index="no"/></cell></row>
+        <row><cell><code>Jos</code></cell><cell><bible ref="Jos" index="no"/></cell><cell><code>Is</code></cell><cell><bible ref="Is" index="no"/></cell><cell><code>Rm</code></cell><cell><bible ref="Rm" index="no"/></cell></row>
+        <row><cell><code>Jg</code></cell><cell><bible ref="Jg" index="no"/></cell><cell><code>Jr</code></cell><cell><bible ref="Jr" index="no"/></cell><cell><code>1Co</code></cell><cell><bible ref="1Co" index="no"/></cell></row>
+        <row><cell><code>Rt</code></cell><cell><bible ref="Rt" index="no"/></cell><cell><code>Lm</code></cell><cell><bible ref="Lm" index="no"/></cell><cell><code>2Co</code></cell><cell><bible ref="2Co" index="no"/></cell></row>
+        <row><cell><code>1S</code></cell><cell><bible ref="1S" index="no"/></cell><cell><code>Ba</code></cell><cell><bible ref="Ba" index="no"/></cell><cell><code>Ga</code></cell><cell><bible ref="Ga" index="no"/></cell></row>
+        <row><cell><code>2S</code></cell><cell><bible ref="2S" index="no"/></cell><cell><code>Ezk</code></cell><cell><bible ref="Ezk" index="no"/></cell><cell><code>Ep</code></cell><cell><bible ref="Ep" index="no"/></cell></row>
+        <row><cell><code>1K</code></cell><cell><bible ref="1K" index="no"/></cell><cell><code>Dn</code></cell><cell><bible ref="Dn" index="no"/></cell><cell><code>Ph</code></cell><cell><bible ref="Ph" index="no"/></cell></row>
+        <row><cell><code>2K</code></cell><cell><bible ref="2K" index="no"/></cell><cell><code>Ho</code></cell><cell><bible ref="Ho" index="no"/></cell><cell><code>Col</code></cell><cell><bible ref="Col" index="no"/></cell></row>
+        <row><cell><code>1Ch</code></cell><cell><bible ref="1Ch" index="no"/></cell><cell><code>Jl</code></cell><cell><bible ref="Jl" index="no"/></cell><cell><code>1Th</code></cell><cell><bible ref="1Th" index="no"/></cell></row>
+        <row><cell><code>2Ch</code></cell><cell><bible ref="2Ch" index="no"/></cell><cell><code>Am</code></cell><cell><bible ref="Am" index="no"/></cell><cell><code>2Th</code></cell><cell><bible ref="2Th" index="no"/></cell></row>
+        <row><cell><code>Ezr</code></cell><cell><bible ref="Ezr" index="no"/></cell><cell><code>Ob</code></cell><cell><bible ref="Ob" index="no"/></cell><cell><code>1Tm</code></cell><cell><bible ref="1Tm" index="no"/></cell></row>
+        <row><cell><code>Ne</code></cell><cell><bible ref="Ne" index="no"/></cell><cell><code>Jon</code></cell><cell><bible ref="Jon" index="no"/></cell><cell><code>2Tm</code></cell><cell><bible ref="2Tm" index="no"/></cell></row>
+        <row><cell><code>Tb</code></cell><cell><bible ref="Tb" index="no"/></cell><cell><code>Mi</code></cell><cell><bible ref="Mi" index="no"/></cell><cell><code>Tt</code></cell><cell><bible ref="Tt" index="no"/></cell></row>
+        <row><cell><code>Jdt</code></cell><cell><bible ref="Jdt" index="no"/></cell><cell><code>Na</code></cell><cell><bible ref="Na" index="no"/></cell><cell><code>Phm</code></cell><cell><bible ref="Phm" index="no"/></cell></row>
+        <row><cell><code>Est</code></cell><cell><bible ref="Est" index="no"/></cell><cell><code>Hab</code></cell><cell><bible ref="Hab" index="no"/></cell><cell><code>Heb</code></cell><cell><bible ref="Heb" index="no"/></cell></row>
+        <row><cell><code>1M</code></cell><cell><bible ref="1M" index="no"/></cell><cell><code>Zp</code></cell><cell><bible ref="Zp" index="no"/></cell><cell><code>Jm</code></cell><cell><bible ref="Jm" index="no"/></cell></row>
+        <row><cell><code>2M</code></cell><cell><bible ref="2M" index="no"/></cell><cell><code>Hg</code></cell><cell><bible ref="Hg" index="no"/></cell><cell><code>1P</code></cell><cell><bible ref="1P" index="no"/></cell></row>
+        <row><cell><code>Jb</code></cell><cell><bible ref="Jb" index="no"/></cell><cell><code>Zc</code></cell><cell><bible ref="Zc" index="no"/></cell><cell><code>2P</code></cell><cell><bible ref="2P" index="no"/></cell></row>
+        <row><cell><code>Ps</code></cell><cell><bible ref="Ps" index="no"/></cell><cell><code>Ml</code></cell><cell><bible ref="Ml" index="no"/></cell><cell><code>1Jn</code></cell><cell><bible ref="1Jn" index="no"/></cell></row>
+        <row><cell/><cell/><cell/><cell/><cell><code>2Jn</code></cell><cell><bible ref="2Jn" index="no"/></cell></row>
+        <row><cell/><cell/><cell/><cell/><cell><code>3Jn</code></cell><cell><bible ref="3Jn" index="no"/></cell></row>
+        <row><cell/><cell/><cell/><cell/><cell><code>Jude</code></cell><cell><bible ref="Jude" index="no"/></cell></row>
+        <row><cell/><cell/><cell/><cell/><cell><code>Rv</code></cell><cell><bible ref="Rv" index="no"/></cell></row>
       </table>
     </heading>
 
@@ -626,31 +640,31 @@ fontsize = 11pt
 [literature]
 file = literatur.bib</verbatim>
     <table cols="l l X">
-      <tr><th>Abschnitt</th><th>Name</th><th>Werte, die Vorgabe zuerst</th></tr>
-      <tr><td><code>[document]</code></td><td><code>paper</code></td><td><code>a4</code>, <code>a5</code> …</td></tr>
-      <tr><td/><td><code>fontsize</code></td><td><code>12pt</code> …</td></tr>
-      <tr><td/><td><code>twoside</code></td><td><code>yes</code>, <code>no</code>: zweiseitiger Druck</td></tr>
-      <tr><td/><td><code>paragraphs</code></td><td><code>spaced</code> (Abstand), <code>indented</code> (Einzug)</td></tr>
-      <tr><td/><td><code>footnotes</code></td><td><code>continuous</code> (durchgehend gezählt), <code>chapter</code></td></tr>
-      <tr><td/><td><code>tocdepth</code></td><td><code>4</code>: Tiefe des Inhaltsverzeichnisses</td></tr>
-      <tr><td><code>[text]</code></td><td><code>sz</code></td><td><code>normal</code>, <code>aggressive</code> (ß nur in Zitaten), <code>radical</code> (immer ss)</td></tr>
-      <tr><td><code>[tables]</code></td><td><code>style</code></td><td><code>booktabs</code>, <code>lines</code> (Gitter), <code>plain</code> (ohne Linien)</td></tr>
-      <tr><td/><td><code>justify</code></td><td><code>left</code>, <code>full</code> (Blocksatz): für Spalten mit Umbruch ohne eigene Angabe</td></tr>
-      <tr><td/><td><code>spacing</code></td><td><code>1</code>: Zeilenabstand als Faktor</td></tr>
-      <tr><td><code>[literature]</code></td><td><code>file</code></td><td><code>literatur.bib</code>; mehrere durch Komma</td></tr>
-      <tr><td/><td><code>style</code></td><td><code>authortitle</code>: Stil von <code>biblatex</code></td></tr>
-      <tr><td><code>[bible]</code></td><td><code>yhwh</code></td><td><code>Jahwe</code>, <code>JHWH</code>, <code>HERR</code>, <code>hebrew</code></td></tr>
-      <tr><td/><td><code>names</code></td><td><code>short</code> (Gen), <code>long</code> (Genesis)</td></tr>
-      <tr><td/><td><code>version</code></td><td><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung <code>&lt;version/></code></td></tr>
-      <tr><td/><td><code>verse_version</code></td><td><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung unter <code>&lt;verse></code></td></tr>
-      <tr><td/><td><code>style_de</code></td><td><code>LThK</code>: Stil von <code>bibleref-german</code></td></tr>
-      <tr><td/><td><code>style_en</code></td><td><code>jerusalem</code>: Stil von <code>bibleref</code></td></tr>
-      <tr><td/><td><code>emphasis</code></td><td><code>bold</code>, <code>italic</code>: für <code>&lt;hl></code></td></tr>
-      <tr><td/><td><code>load</code></td><td><code>auto</code>, <code>yes</code>: auch laden, wenn kein Bibel-Element vorkommt</td></tr>
-      <tr><td><code>[ebook]</code></td><td><code>footnotes</code></td><td><code>inline</code> (gleich nach dem Wort), <code>end</code> (am Kapitelende): Fußnoten im EPUB</td></tr>
-      <tr><td/><td><code>cover</code></td><td>Titelbild des EPUB</td></tr>
-      <tr><td/><td><code>css</code></td><td>Datei mit eigenem CSS, ergänzt das mitgelieferte</td></tr>
-      <tr><td><code>[latex]</code></td><td><code>preamble</code></td><td>Datei mit eigenen Paketen und Befehlen</td></tr>
+      <row heading="yes"><cell>Abschnitt</cell><cell>Name</cell><cell>Werte, die Vorgabe zuerst</cell></row>
+      <row><cell><code>[document]</code></cell><cell><code>paper</code></cell><cell><code>a4</code>, <code>a5</code> …</cell></row>
+      <row><cell/><cell><code>fontsize</code></cell><cell><code>12pt</code> …</cell></row>
+      <row><cell/><cell><code>twoside</code></cell><cell><code>yes</code>, <code>no</code>: zweiseitiger Druck</cell></row>
+      <row><cell/><cell><code>paragraphs</code></cell><cell><code>spaced</code> (Abstand), <code>indented</code> (Einzug)</cell></row>
+      <row><cell/><cell><code>footnotes</code></cell><cell><code>continuous</code> (durchgehend gezählt), <code>chapter</code></cell></row>
+      <row><cell/><cell><code>tocdepth</code></cell><cell><code>4</code>: Tiefe des Inhaltsverzeichnisses</cell></row>
+      <row><cell><code>[text]</code></cell><cell><code>sz</code></cell><cell><code>normal</code>, <code>aggressive</code> (ß nur in Zitaten), <code>radical</code> (immer ss)</cell></row>
+      <row><cell><code>[tables]</code></cell><cell><code>style</code></cell><cell><code>booktabs</code>, <code>lines</code> (Gitter), <code>plain</code> (ohne Linien)</cell></row>
+      <row><cell/><cell><code>justify</code></cell><cell><code>left</code>, <code>full</code> (Blocksatz): für Spalten mit Umbruch ohne eigene Angabe</cell></row>
+      <row><cell/><cell><code>spacing</code></cell><cell><code>1</code>: Zeilenabstand als Faktor</cell></row>
+      <row><cell><code>[literature]</code></cell><cell><code>file</code></cell><cell><code>literatur.bib</code>; mehrere durch Komma</cell></row>
+      <row><cell/><cell><code>style</code></cell><cell><code>authortitle</code>: Stil von <code>biblatex</code></cell></row>
+      <row><cell><code>[bible]</code></cell><cell><code>yhwh</code></cell><cell><code>Jahwe</code>, <code>JHWH</code>, <code>HERR</code>, <code>hebrew</code></cell></row>
+      <row><cell/><cell><code>names</code></cell><cell><code>short</code> (Gen), <code>long</code> (Genesis)</cell></row>
+      <row><cell/><cell><code>version</code></cell><cell><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung <code>&lt;version/></code></cell></row>
+      <row><cell/><cell><code>verse_version</code></cell><cell><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung unter <code>&lt;verse></code></cell></row>
+      <row><cell/><cell><code>style_de</code></cell><cell><code>LThK</code>: Stil von <code>bibleref-german</code></cell></row>
+      <row><cell/><cell><code>style_en</code></cell><cell><code>jerusalem</code>: Stil von <code>bibleref</code></cell></row>
+      <row><cell/><cell><code>emphasis</code></cell><cell><code>bold</code>, <code>italic</code>: für <code>&lt;hl></code></cell></row>
+      <row><cell/><cell><code>load</code></cell><cell><code>auto</code>, <code>yes</code>: auch laden, wenn kein Bibel-Element vorkommt</cell></row>
+      <row><cell><code>[ebook]</code></cell><cell><code>footnotes</code></cell><cell><code>inline</code> (gleich nach dem Wort), <code>end</code> (am Kapitelende): Fußnoten im EPUB</cell></row>
+      <row><cell/><cell><code>cover</code></cell><cell>Titelbild des EPUB</cell></row>
+      <row><cell/><cell><code>css</code></cell><cell>Datei mit eigenem CSS, ergänzt das mitgelieferte</cell></row>
+      <row><cell><code>[latex]</code></cell><cell><code>preamble</code></cell><cell>Datei mit eigenen Paketen und Befehlen</cell></row>
     </table>
   </heading>
 
@@ -697,11 +711,11 @@ mhspublish BuZ.ini</verbatim>
     einmal die Einrichtung anhängen und Emacs neu starten:
     <verbatim>mhspublish --emacs >> ~/.emacs</verbatim>
     <table cols="l X">
-      <tr><th>Taste</th><th>Wirkung</th></tr>
-      <tr><td><code>C-M-i</code></td><td>vervollständigen: nach &lt; Elemente, im Element Attribute, in den Anführungszeichen Werte</td></tr>
-      <tr><td><code>C-c C-f</code></td><td>offenes Element schließen</td></tr>
-      <tr><td><code>C-c C-n</code></td><td>zum nächsten Fehler; die Meldung steht unten</td></tr>
-      <tr><td><code>M-x compile</code></td><td><code>mhspublish text.xml</code> ausführen; <code>C-x `</code> springt zu den gemeldeten Zeilen</td></tr>
+      <row heading="yes"><cell>Taste</cell><cell>Wirkung</cell></row>
+      <row><cell><code>C-M-i</code></cell><cell>vervollständigen: nach &lt; Elemente, im Element Attribute, in den Anführungszeichen Werte</cell></row>
+      <row><cell><code>C-c C-f</code></cell><cell>offenes Element schließen</cell></row>
+      <row><cell><code>C-c C-n</code></cell><cell>zum nächsten Fehler; die Meldung steht unten</cell></row>
+      <row><cell><code>M-x compile</code></cell><cell><code>mhspublish text.xml</code> ausführen; <code>C-x `</code> springt zu den gemeldeten Zeilen</cell></row>
     </table>
     Bei <code>(setq tab-always-indent 'complete)</code> vervollständigt auch die Tabulatortaste. Emacs
     prüft nur den Aufbau. Fehlende Verweisziele, Bilder oder Literaturschlüssel findet
@@ -712,12 +726,12 @@ mhspublish BuZ.ini</verbatim>
     <title>Wenn etwas nicht klappt</title>
     Jede Meldung nennt Datei und Zeile. Häufige Ursachen:
     <table cols="X X">
-      <tr><th>Meldung</th><th>Abhilfe</th></tr>
-      <tr><td>Text nach der Unterüberschrift</td><td>Text vor den ersten Unterabschnitt stellen oder ihm eine eigene Überschrift geben</td></tr>
-      <tr><td>Leerzeile innerhalb von <code>&lt;em></code></td><td>Auszeichnung in jedem Absatz schließen und neu beginnen</td></tr>
-      <tr><td>Hebräische Zeichen in …</td><td>in <code>&lt;hebrew></code> einschließen</td></tr>
-      <tr><td>… wurde von Hand geändert</td><td><code>./go</code> setzt die geänderte Fassung, <code>--force</code> ersetzt sie</td></tr>
-      <tr><td>LaTeX meldet Fehler</td><td>die genannte Zeile prüfen, vor allem <code>&lt;tex></code> und <code>&lt;math></code></td></tr>
+      <row heading="yes"><cell>Meldung</cell><cell>Abhilfe</cell></row>
+      <row><cell>Text nach der Unterüberschrift</cell><cell>Text vor den ersten Unterabschnitt stellen oder ihm eine eigene Überschrift geben</cell></row>
+      <row><cell>Leerzeile innerhalb von <code>&lt;em></code></cell><cell>Auszeichnung in jedem Absatz schließen und neu beginnen</cell></row>
+      <row><cell>Hebräische Zeichen in …</cell><cell>in <code>&lt;hebrew></code> einschließen</cell></row>
+      <row><cell>… wurde von Hand geändert</cell><cell><code>./go</code> setzt die geänderte Fassung, <code>--force</code> ersetzt sie</cell></row>
+      <row><cell>LaTeX meldet Fehler</cell><cell>die genannte Zeile prüfen, vor allem <code>&lt;tex></code> und <code>&lt;math></code></cell></row>
     </table>
   </heading>
 

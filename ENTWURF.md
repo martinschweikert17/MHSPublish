@@ -93,7 +93,7 @@ von Hand gedacht.
 | `<p>` | Absatz (optional) |
 | `<list type="bullet\|number\|alpha\|roman\|terms">` | mit `<item>`; bei `terms`: `<item term="…">`; `continue="yes"` zählt weiter |
 | `<quote>` | abgesetztes Zitat |
-| `<table cols="l X X">` | mit `<caption>`, `<tr>`, `<th>`, `<td span="2">`; bricht über Seiten um und wiederholt die Kopfzeile. Ohne `cols`: gleich breite Spalten |
+| `<table cols="l X X">` | mit `<caption>`, `<row heading="yes">`, `<row>`, `<cell span="2">`; bricht über Seiten um und wiederholt die Kopfzeile. Ohne `cols`: gleich breite Spalten |
 | `<figure src="…" width="80%">` | mit `<caption>` |
 | `<math>` | LaTeX-Formel; `display="yes"` abgesetzt |
 | `<verbatim>` | 1:1 gedruckt, auch mehrzeilig; Inhalt mit `<` oder `&` in `<![CDATA[ … ]]>` |

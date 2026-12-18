@@ -21,19 +21,19 @@
     <table id="t1" cols="l X R">
       <caption lang="de">Größen &amp; Preise</caption>
       <caption lang="en">Sizes &amp; prices</caption>
-      <tr><th>Nr.</th><th>Text</th><th>Preis</th></tr>
-      <tr><td>1</td><td>Langer Text, der in der Zelle umbrochen wird, weil die Spalte flexibel ist.<fn>Fußnote in der Tabelle.</fn></td><td>10 %</td></tr>
-      <tr><td>[2]</td><td>Zwei Absätze.
+      <row heading="yes"><cell>Nr.</cell><cell>Text</cell><cell>Preis</cell></row>
+      <row><cell>1</cell><cell>Langer Text, der in der Zelle umbrochen wird, weil die Spalte flexibel ist.<fn>Fußnote in der Tabelle.</fn></cell><cell>10 %</cell></row>
+      <row><cell>[2]</cell><cell>Zwei Absätze.
 
-        Der zweite<br/>mit Umbruch.</td><td>20 %</td></tr>
-      <tr lang="de"><td>3</td><td span="2">Nur deutsch, über zwei Spalten: ein Text, der lang genug ist, um umbrochen zu werden, wenn er breiter als die Seite ist.</td></tr>
-      <tr lang="en"><td>3</td><td span="2">English only.</td></tr>
+        Der zweite<br/>mit Umbruch.</cell><cell>20 %</cell></row>
+      <row lang="de"><cell>3</cell><cell span="2">Nur deutsch, über zwei Spalten: ein Text, der lang genug ist, um umbrochen zu werden, wenn er breiter als die Seite ist.</cell></row>
+      <row lang="en"><cell>3</cell><cell span="2">English only.</cell></row>
     </table>
 
     <table cols="l 3cm X" style="lines">
-      <tr><th>A</th><th>B</th><th>C</th></tr>
-      <tr><td>eins</td><td>feste Breite mit Umbruch</td><td><list><item>Punkt</item><item>Punkt</item></list></td></tr>
-      <tr><th>Summe</th><td span="2">gemischt</td></tr>
+      <row heading="yes"><cell>A</cell><cell>B</cell><cell>C</cell></row>
+      <row><cell>eins</cell><cell>feste Breite mit Umbruch</cell><cell><list><item>Punkt</item><item>Punkt</item></list></cell></row>
+      <row><cell><strong>Summe</strong></cell><cell span="2">gemischt</cell></row>
     </table>
   </heading>
 

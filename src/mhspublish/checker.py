@@ -12,6 +12,9 @@ _BLANK_LINE = re.compile(r"\n[ \t\r]*\n")
 _HEBREW = re.compile(r"[֐-׿יִ-ﭏ]")
 _GREEK = re.compile(r"[Ͱ-Ͽἀ-῿]")
 _ID = re.compile(r"[A-Za-z0-9_.:-]+\Z")
+_OLD_TABLE = {"tr": " Eine Tabellenzeile heißt jetzt <row>, eine Kopfzeile <row heading=\"yes\">.",
+              "td": " Eine Tabellenzelle heißt jetzt <cell>.",
+              "th": " Überschriften stehen jetzt als <cell> in einer Kopfzeile <row heading=\"yes\">."}
 _MAX_QUOTES = 4     # wie \usepackage[maxlevel=4]{csquotes}
 
 
@@ -71,7 +74,7 @@ class _Checker:
             self.error(el, f"In <{el.tag}> darf kein Text direkt stehen.")
         if not rule.raw:
             self._characters(el, texts)
-            if el.tag in spec.INLINE - {"fn", "span"} | {"title", "p", "minihead", "caption", "th", "define"} | set(spec.META):
+            if el.tag in spec.INLINE - {"fn", "span"} | {"title", "p", "minihead", "caption", "define"} | set(spec.META):
                 if any(_BLANK_LINE.search((t or "").strip(_WS)) for t in texts) and rule.text:
                     self.error(el, f"Leerzeile innerhalb von <{el.tag}>: Das Element darf "
                                    "nicht über mehrere Absätze gehen.")
@@ -82,7 +85,8 @@ class _Checker:
             if not isinstance(child.tag, str):
                 self.error(el, "Unbekannte Entität.")
             elif child.tag not in spec.ELEMENTS:
-                self.error(child, f"Unbekanntes Element <{child.tag}>.{_similar(child.tag, spec.ELEMENTS)}")
+                hint = _OLD_TABLE.get(child.tag) or _similar(child.tag, spec.ELEMENTS)
+                self.error(child, f"Unbekanntes Element <{child.tag}>.{hint}")
             elif child.tag not in rule.children:
                 if rule.raw:
                     self.error(child, f"In <{el.tag}> sind keine Elemente möglich. "
@@ -133,12 +137,12 @@ class _Checker:
         if el.tag == "q" and sum(1 for a in el.iterancestors("q", "verse")) >= _MAX_QUOTES:
             self.error(el, f"<q> ist tiefer als {_MAX_QUOTES}-fach verschachtelt.")
 
-        if el.tag in ("td", "th", "column"):
+        if el.tag in ("cell", "column"):
             if el.get("lang") or el.get("only"):
                 self.error(el, "„lang“ und „only“ sind bei <column> nicht möglich; Überschriften in mehreren "
-                               "Sprachen stehen in einer Zeile <tr> mit <th>." if el.tag == "column" else
-                               f"„lang“ und „only“ sind bei <{el.tag}> nicht möglich. Entweder die ganze "
-                               "Zeile <tr> beschränken oder den Inhalt in <span> einschließen.")
+                               "Sprachen stehen in einer Kopfzeile <row heading=\"yes\">." if el.tag == "column" else
+                               "„lang“ und „only“ sind bei <cell> nicht möglich. Entweder die ganze "
+                               "Zeile <row> beschränken oder den Inhalt in <span> einschließen.")
             if el.get("span") and not re.match(r"[1-9]\d*\Z", el.get("span")):
                 self.error(el, "span muss eine Zahl sein.")
         if el.tag == "table":
@@ -154,7 +158,8 @@ class _Checker:
         if el.tag == "index" and not "".join(el.itertext()).strip() and el.find(".//yhwh") is None:
             self.error(el, "<index> ist leer.")
         if el.tag == "cite":
-            if el.get("note") == "yes" and any(True for _ in el.iterancestors("fn", "caption", "th", "index")):
+            if el.get("note") == "yes" and (any(True for _ in el.iterancestors("fn", "caption", "index"))
+                                              or any(spec.is_head(r) for r in el.iterancestors("row"))):
                 self.error(el, "note=\"yes\" ist hier nicht möglich (Fußnote in einer Fußnote, "
                                "Bildunterschrift oder Kopfzeile).")
             if el.get("at") and len(el.get("key", "").split()) > 1:
@@ -208,9 +213,10 @@ class _Checker:
             self.error(el, "„article“ gibt es nur bei case=\"dat\".")
 
     def _table(self, el):
-        rows = el.findall("tr")
+        rows = spec.rows(el)
         if not rows:
-            self.error(el, "Die Tabelle hat keine Zeilen.")
+            if el.find("tr") is None:       # alte <tr> meldet schon der Hinweis auf <row>
+                self.error(el, "Die Tabelle hat keine Zeilen.")
             return
         for col in (el.get("cols") or "").split():
             if not spec.COLUMN.match(col):
@@ -237,6 +243,8 @@ class _Checker:
                 self.error(row, "Die Tabellenzeile ist leer.")
             elif spec.row_width(row) != expected:
                 self.error(row, f"Die Tabellenzeile hat {spec.row_width(row)} Spalten, erwartet sind {expected}.")
+            if spec.is_head(row):
+                self._head(row)
             position = 0
             for cell in row:
                 # Spalten ohne feste Breite können nicht umbrechen
@@ -246,6 +254,15 @@ class _Checker:
                     self.error(cell, "Absätze, Listen und <br/> sind in einer Spalte, die so breit wie der "
                                      "Inhalt ist (l, c, r), nicht möglich; bitte X oder eine feste Breite verwenden.")
                 position += spec.span(cell)
+
+    def _head(self, row):
+        """Kopfzeilen wiederholen sich auf jeder Seite: nur kurzer Text, keine Fußnoten."""
+        for cell in row:
+            inner = [c for c in cell.iter() if c is not cell]
+            if any(c.tag in ("fn", "index") or c.tag in spec.BLOCKS | {"br"} for c in inner) or any(
+                    _BLANK_LINE.search((t or "").strip(_WS)) for t in [cell.text, *(c.tail for c in cell)]):
+                self.error(cell, "In einer Kopfzeile sind Fußnoten, Registereinträge, Absätze und "
+                                 "Zeilenumbrüche nicht möglich.")
 
     def _table_options(self, el, cols):
         width, spacing = el.get("width"), el.get("spacing")
@@ -263,7 +280,7 @@ class _Checker:
 
     def _figure(self, el):
         src = el.get("src") or ""
-        if el.getparent().tag == "td" and el.find("caption") is not None:
+        if el.getparent().tag == "cell" and el.find("caption") is not None:
             self.error(el, "In einer Tabelle ist <figure> nur ohne <caption> möglich.")
         for name in ("width", "height"):
             if el.get(name) and not spec.SIZE.match(el.get(name)) or (el.get(name) or "").endswith("%") and name == "height":

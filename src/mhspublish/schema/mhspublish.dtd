@@ -99,7 +99,7 @@
   of (contents | figures | tables) #IMPLIED
   %limits;>
 
-<!ELEMENT table (caption | column | tr)+>
+<!ELEMENT table (caption | column | row)+>
 <!ATTLIST table
   cols CDATA #IMPLIED
   id NMTOKEN #IMPLIED
@@ -123,16 +123,13 @@
 <!ATTLIST caption
   %limits;>
 
-<!ELEMENT tr (td | th)*>
-<!ATTLIST tr
+<!ELEMENT row (cell)*>
+<!ATTLIST row
+  heading (yes | no) #IMPLIED
   %limits;>
 
-<!ELEMENT th (#PCDATA | anchor | bible | br | cite | code | em | foreign | greek | hebrew | hl | link | math | num | person | q | ref | sc | span | strong | sub | sup | tex | translit | use | version | vn | yhwh)*>
-<!ATTLIST th
-  span NMTOKEN #IMPLIED>
-
-<!ELEMENT td (#PCDATA | anchor | bible | block | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | index | link | list | math | num | p | person | q | quote | ref | right | sc | span | strong | sub | sup | tex | translit | use | verbatim | verse | version | vn | yhwh)*>
-<!ATTLIST td
+<!ELEMENT cell (#PCDATA | anchor | bible | block | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | index | link | list | math | num | p | person | q | quote | ref | right | sc | span | strong | sub | sup | tex | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ATTLIST cell
   span NMTOKEN #IMPLIED>
 
 <!ELEMENT figure (caption)*>
