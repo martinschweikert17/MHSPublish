@@ -746,7 +746,8 @@ class _Writer:
         return f"<em>{esc(bible.version_names().get(key, key))}</em>" if long else esc(key)
 
     def _el_version(self, el, ctx):
-        return self._version(el.get("key"), el.get("long") == "yes")
+        long = el.get("long") == "yes" if el.get("long") else self.config("bible", "version") == "long"
+        return self._version(el.get("key"), long)
 
     def _foreign_script(self, el, lang, kind) -> str:
         translit = self._text(el.get("translit") or "", Context())

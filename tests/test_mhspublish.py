@@ -460,6 +460,18 @@ class Praxis(Base):
         conf._values["bible", "verse_version"] = "long"
         self.assertIn("(\\longbiblename{ELB})", writer.write(root, conf).text)
 
+    def test_long_version_setting(self):
+        """[bible] version gilt für jedes <version/>, long="yes"/"no" weicht davon ab."""
+        xml = '<version key="ELB"/>|<version key="ELB" long="yes"/>|<version key="ELB" long="no"/>'
+        root = self.root(doc(xml))
+        conf = self.config()
+        self.assertIn(r"\biblename{ELB}|\longbiblename{ELB}|\biblename{ELB}", writer.write(root, conf).text)
+        conf._values["bible", "version"] = "long"
+        self.assertIn(r"\longbiblename{ELB}|\longbiblename{ELB}|\biblename{ELB}", writer.write(root, conf).text)
+        if bible.version_names().get("ELB"):
+            html = "\n".join(htmlwriter.write(root, conf, "de", "html", "x.xml").chapters)
+            self.assertIn("<em>Elberfelder</em>|<em>Elberfelder</em>|ELB", html)
+
 
 class Schema(Base):
     LISP = """(progn

@@ -520,8 +520,9 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       <verse ref="Dt 28:12" bible="ELB" index="no"><vn>12</vn> <yhwh cap="yes"/> wird dir
         seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       Anführungszeichen, Übersetzung und Stelle kommen von selbst; <code>quotes="no"</code> lässt die
-      Anführungszeichen weg. <code>&lt;version key="ELB"/></code> nennt eine Übersetzung, mit
-      <code>long="yes"</code> ausgeschrieben: <version key="ELB" long="yes"/>.
+      Anführungszeichen weg. <code>&lt;version key="ELB"/></code> nennt eine Übersetzung, abgekürzt oder ausgeschrieben, wie es
+      die Einstellung <code>version</code> vorgibt. <code>long="yes"</code> schreibt sie im Einzelfall aus
+      (<version key="ELB" long="yes"/>), <code>long="no"</code> kürzt sie ab (<version key="ELB" long="no"/>).
 
       <code>&lt;yhwh/></code> druckt den Gottesnamen so, wie es die Einstellung <code>yhwh</code> vorgibt.
       <code>case</code> ist der Fall (<code>nom</code>, <code>gen</code>, <code>dat</code>, <code>acc</code>),
@@ -640,6 +641,7 @@ file = literatur.bib</verbatim>
       <tr><td/><td><code>style</code></td><td><code>authortitle</code>: Stil von <code>biblatex</code></td></tr>
       <tr><td><code>[bible]</code></td><td><code>yhwh</code></td><td><code>Jahwe</code>, <code>JHWH</code>, <code>HERR</code>, <code>hebrew</code></td></tr>
       <tr><td/><td><code>names</code></td><td><code>short</code> (Gen), <code>long</code> (Genesis)</td></tr>
+      <tr><td/><td><code>version</code></td><td><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung <code>&lt;version/></code></td></tr>
       <tr><td/><td><code>verse_version</code></td><td><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung unter <code>&lt;verse></code></td></tr>
       <tr><td/><td><code>style_de</code></td><td><code>LThK</code>: Stil von <code>bibleref-german</code></td></tr>
       <tr><td/><td><code>style_en</code></td><td><code>jerusalem</code>: Stil von <code>bibleref</code></td></tr>

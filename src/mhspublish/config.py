@@ -34,6 +34,7 @@ OPTIONS = {
     "bible": {
         "yhwh": ("Jahwe", ("Jahwe", "JHWH", "HERR", "hebrew")),
         "names": ("short", ("short", "long")),
+        "version": ("short", ("short", "long")),
         "verse_version": ("short", ("short", "long")),
         "style_de": ("LThK", re.compile(r"\w+\Z")),
         "style_en": ("jerusalem", re.compile(r"\w+\Z")),

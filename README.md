@@ -240,6 +240,7 @@ emphasis = italic    # <hl> in italics
 | | `style` | `authortitle` | `biblatex` style | PDF |
 | `[bible]` | `yhwh` | `Jahwe` | the divine name `<yhwh/>`: `Jahwe`, `JHWH`, `HERR`, `hebrew` (Hebrew script) | all |
 | | `names` | `short` | names of biblical books: `short` (Gen), `long` (Genesis); German only | all |
+| | `version` | `short` | translation `<version/>`: `short` (ELB), `long` (Elberfelder); `long="yes"` or `long="no"` on the element overrides it | all |
 | | `verse_version` | `short` | translation named below `<verse>`: `short` (ELB), `long` (Elberfelder) | all |
 | | `style_de` | `LThK` | `bibleref-german` style | all |
 | | `style_en` | `jerusalem` | `bibleref` style | all |

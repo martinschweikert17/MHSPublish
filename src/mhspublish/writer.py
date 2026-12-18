@@ -721,8 +721,12 @@ class _Writer:
             text += " ---\n" + self._places(el.get("ref"), el.get("index") != "no")
         return f"\\begin{{\\bibleverseformat}}\n{text}\n\\end{{\\bibleverseformat}}"
 
+    def _long_version(self, el) -> bool:
+        """long="yes"/"no" am Element, sonst die Einstellung [bible] version."""
+        return el.get("long") == "yes" if el.get("long") else self.config("bible", "version") == "long"
+
     def _el_version(self, el, ctx):
-        return f"\\{'longbiblename' if el.get('long') == 'yes' else 'biblename'}{{{el.get('key')}}}"
+        return f"\\{'longbiblename' if self._long_version(el) else 'biblename'}{{{el.get('key')}}}"
 
     def _el_hebrew(self, el, ctx):
         original = " ".join(el.text.split())

@@ -290,6 +290,7 @@ emphasis = italic    # <hl> kursiv
 | | `style` | `authortitle` | Stil von `biblatex` | PDF |
 | `[bible]` | `yhwh` | `Jahwe` | Gottesname `<yhwh/>`: `Jahwe`, `JHWH`, `HERR`, `hebrew` (hebräische Schrift) | alle |
 | | `names` | `short` | Bibelbücher: `short` (Gen), `long` (Genesis); nur im Deutschen | alle |
+| | `version` | `short` | Übersetzung `<version/>`: `short` (ELB), `long` (Elberfelder); `long="yes"` bzw. `long="no"` am Element weicht davon ab | alle |
 | | `verse_version` | `short` | Übersetzung unter `<verse>`: `short` (ELB), `long` (Elberfelder) | alle |
 | | `style_de` | `LThK` | Stil von `bibleref-german` | alle |
 | | `style_en` | `jerusalem` | Stil von `bibleref` | alle |
