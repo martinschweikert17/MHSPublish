@@ -212,6 +212,15 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-l TAB s p` | Bibeltext `<verse>`, nachgeschlagen mit `lookupbv`: ein Vers oder mehrere Verse eines Kapitels |
 | `C-l TAB h s`, `h u`, `h d` | Überschrift auf derselben Ebene, eine höher, eine tiefer |
 
+Beim Tippen ergänzt der Mode häufige Tags: Aus `<p` und Leerzeichen (oder `<p>`) wird `<p lang="de">`,
+eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elements (meist der von
+`<document>`). Wer doch Attribute schreiben will, tippt `C-q SPC` oder macht es gleich rückgängig. Ebenso bei
+`<block>` und `<heading>`; `<q>`, `<em>`, `<strong>`, `<fn>`, `<person>`, `<index>`, `<sc>` und `<code>`
+werden gleich geschlossen. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
+`<heading>` mit Titel, `<bl` zu `<block>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
+nichts: Der Rest des Namens und ein `>` oder Leerzeichen danach verschwinden wieder. Welche Tags das
+sind, legt `mhspublish-electric-tags` fest (`nil` schaltet es ab).
+
 Bibelstellen versteht der Mode in den üblichen Schreibweisen: Aus `1. Sam 3,16.18; 4,1` wird
 `1S 3:16.18; 4:1`.
 
