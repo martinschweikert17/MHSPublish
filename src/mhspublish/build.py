@@ -84,8 +84,12 @@ def write_scripts(directory: Path, name: str, lang: str) -> list[str]:
     for filename in ("go", "latexmkrc"):
         path = directory / filename
         if path.exists():
-            if not re.search(rf"\b{re.escape(name)}\b", path.read_text(encoding="utf-8", errors="replace")):
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if not re.search(rf"\b{re.escape(name)}\b", text):
                 print(f"Hinweis: {filename} gehört zu einem anderen Dokument und setzt {name}.tex nicht.")
+            elif filename == "go" and "latexmk ${NAME}.tex" in text:
+                print(f"Hinweis: go ist älter und schreibt noch {name}.pdf ohne Sprache im Namen. "
+                      "Wird es gelöscht, entsteht es neu.")
             continue
         text = resources.files("mhspublish").joinpath("templates", filename).read_text(encoding="utf-8")
         text = text.replace("Generisch", name)
@@ -99,27 +103,33 @@ def write_scripts(directory: Path, name: str, lang: str) -> list[str]:
     return created
 
 
+def pdf_name(name: str, lang: str) -> str:
+    """Rumpf des PDFs und seiner Hilfsdateien, wie bei HTML und EPUB mit der Sprache."""
+    return f"{name}_{lang.upper()}"
+
+
 def make_pdf(directory: Path, name: str, lang: str, registers: list[str] = (), parts: list[str] = ()) -> bool:
     """Wie ein Komplettlauf von go, aber ohne Backup und PDF-Anzeige."""
     if not shutil.which("latexmk"):
         raise BuildError("latexmk ist nicht installiert; das LaTeX wurde trotzdem erzeugt.")
     lang_file, partial = directory / f"{name}.lang", directory / f"{name}.partial"
-    pdf = directory / f"{name}.pdf"
+    out = pdf_name(name, lang)
+    pdf = directory / f"{out}.pdf"
     command = "\\def\\SETLANG" + lang.upper() + "{}"
     rc = directory / "latexmkrc"
     own_rc = rc.exists() and re.search(rf"\b{re.escape(name)}\b", rc.read_text(encoding="utf-8", errors="replace"))
     # Dieselben Einstellungen wie go; nur wenn latexmkrc zu einem anderen Dokument gehört, eigene
-    latexmk = ["latexmk", "-silent", f"{name}.tex"] if own_rc else [
+    latexmk = ["latexmk", "-silent", f"-jobname={out}", f"{name}.tex"] if own_rc else [
                "latexmk", "-norc", "-pdf", "-silent",
                "-e", "$max_repeat=6; $bibtex_use=2; $makeindex='makeindex -s mhs.ist %O -o %D %S';",
                "-e", f"$pre_tex_code='{command}';",
-               "-e", "$pdflatex='pdflatex -interaction=nonstopmode -file-line-error %O %P';",
+               "-e", "$pdflatex='pdflatex -interaction=nonstopmode -file-line-error %O %P';", f"-jobname={out}",
                f"{name}.tex"]
     previous = lang_file.read_text().strip() if lang_file.exists() else None
     if previous != lang:
         # Verweise und Verzeichnisse hängen von der Sprache ab
         for ending in "aux bbl bcf blg fdb_latexmk fls log out pdf run.xml toc".split():
-            (directory / f"{name}.{ending}").unlink(missing_ok=True)
+            (directory / f"{out}.{ending}").unlink(missing_ok=True)
         for part in parts:
             (directory / f"{part}.aux").unlink(missing_ok=True)
         for register in registers:

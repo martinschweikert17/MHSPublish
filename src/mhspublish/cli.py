@@ -126,8 +126,8 @@ def _from_xml(args) -> int:
         return 0
     if not build.make_pdf(directory, name, lang, writer.registers(root, conf), parts):
         print("LaTeX meldet Fehler:", file=sys.stderr)
-        for line in build.latex_errors(directory / f"{name}.log", output.files, offsets):
+        for line in build.latex_errors(directory / f"{build.pdf_name(name, lang)}.log", output.files, offsets):
             print("  " + line, file=sys.stderr)
         return 1
-    print(f"{name}.pdf gesetzt ({lang}).")
+    print(f"{build.pdf_name(name, lang)}.pdf gesetzt ({lang}).")
     return 0

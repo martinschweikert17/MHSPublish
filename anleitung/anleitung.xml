@@ -37,7 +37,7 @@
 
       <verbatim>mhspublish brief.xml</verbatim>
 
-      Das Ergebnis ist <code>brief.pdf</code>. Außerdem entstehen <code>brief.tex</code> (das
+      Das Ergebnis ist <code>brief_DE.pdf</code>. Außerdem entstehen <code>brief.tex</code> (das
       vollständige LaTeX-Dokument), <code>go</code> und <code>latexmkrc</code> (zum Setzen ohne XML,
       siehe <ref to="feinschliff"/>).
     </heading>

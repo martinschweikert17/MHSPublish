@@ -12,7 +12,7 @@ MHSPublish turns simple XML into a complete LaTeX document and a PDF (pdfLaTeX),
 - The generated `.tex` file is complete and readable, so you can fine-tune it by hand
 
 > **Language:** the program's messages, the comments in the generated LaTeX and the
-> [manual](anleitung/anleitung.pdf) ([source](anleitung/anleitung.xml)) are in German. Documents can
+> [manual](anleitung/anleitung_DE.pdf) ([source](anleitung/anleitung.xml)) are in German. Documents can
 > be written in German or English. The ideas behind the design are in [ENTWURF.md](ENTWURF.md)
 > (German).
 
@@ -56,7 +56,7 @@ If LaTeX reports “mhsdefault.tex ist veraltet” (is outdated), replace the in
 If the virtual environment is not active, call `.venv/bin/mhspublish`.
 
 ```
-mhspublish text.xml              create LaTeX and PDF
+mhspublish text.xml              create LaTeX and the PDF text_DE.pdf
 mhspublish text.xml --lang en    PDF of the English version
 mhspublish text.xml --tex        LaTeX only
 mhspublish text.xml --check      check only

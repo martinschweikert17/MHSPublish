@@ -17,7 +17,7 @@ beispiele/**/*.run.xml
 beispiele/**/Backup/
 anleitung/*
 !anleitung/anleitung.xml
-!anleitung/anleitung.pdf
+!anleitung/anleitung_DE.pdf
 !anleitung/mhspublish.ini
 
 # nur lokal: eigene Texte und Notizen

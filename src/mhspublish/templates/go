@@ -14,11 +14,14 @@
 #   go teile                   vorhandene Teile auflisten
 #   go clean                   erzeugte Dateien löschen
 #
+# Das PDF heißt Generisch_DE.pdf bzw. Generisch_EN.pdf.
+#
 # Die Teile sind in Generisch.tex mit "%%%TEIL <Datei>" markiert.
 # Die Einstellungen für latexmk stehen in ./latexmkrc.
 #
 # Sprache: Beim Wechsel (de <-> en) wird automatisch von Grund auf neu
 # gesetzt, da Register, Literatur und Verweise von der Sprache abhängen.
+# Das PDF der anderen Sprache bleibt dabei erhalten.
 #
 # Teillauf: Setzt einen vorherigen Komplettlauf in derselben Sprache
 # voraus (.aux der übrigen Teile, .ind, .bbl werden weiterverwendet).
@@ -43,24 +46,32 @@ list_parts() {
     sed -n 's/^%%%TEIL[[:space:]]\+\([^[:space:]]\+\).*/\1/p' ${NAME}.tex
 }
 
+# Hilfsdateien löschen, die PDFs bleiben
+clean_aux() {
+    rm -f *.aux *.bbl *.blg *.bcf *.run.xml *.fls *.fdb_latexmk \
+       *.idx *.ilg *.ind "$LANGFILE" "$PARTIAL" *.keep
+    for F in ${NAME} ${NAME}_DE ${NAME}_EN
+    do
+	rm -f $F.dvi $F.log $F.out $F.toc $F.url
+    done
+}
+
 # Alle erzeugten Dateien löschen
 clean_all() {
-    latexmk -C -silent ${NAME}.tex >/dev/null 2>&1
-    rm -f *.aux *.bbl *.blg *.bcf *.run.xml *.fls *.fdb_latexmk ${NAME}.dvi \
-       *.idx *.ilg *.ind ${NAME}.log ${NAME}.out ${NAME}.pdf ${NAME}.toc \
-       ${NAME}.url "$LANGFILE" "$PARTIAL" *.keep
+    clean_aux
+    rm -f ${NAME}.pdf ${NAME}_DE.pdf ${NAME}_EN.pdf
 }
 
 # PDF anzeigen
 show_pdf() {
-    ${PDFREADER} ${NAME}.pdf
+    ${PDFREADER} ${OUT}.pdf
 }
 
 # Fehlermeldungen aus der .log-Datei zeigen
 show_errors() {
     echo
-    echo "Fehler beim Setzen - Details in ${NAME}.log"
-    grep -a -n -A3 -E '^!|^[^ ]+\.tex:[0-9]+: ' ${NAME}.log | head -20
+    echo "Fehler beim Setzen - Details in ${OUT}.log"
+    grep -a -n -A3 -E '^!|^[^ ]+\.tex:[0-9]+: ' ${OUT}.log | head -20
 }
 
 
@@ -113,6 +124,7 @@ then
 else
     LANG_PARAM='\def\SETLANGDE{}'
 fi
+OUT="${NAME}_${DOCLANG^^}"	# Rumpf des PDFs und der Hilfsdateien
 
 
 # ------------------------------------------------------------------- Backup
@@ -138,7 +150,7 @@ then
 	echo "Fehler: 'neu' und Teillauf schließen sich aus."
 	exit 1
     fi
-    if [ ! -f ${NAME}.aux ] || { grep -q '^\\addbibresource' ${NAME}.tex && [ ! -f ${NAME}.bbl ]; } || [ "$(cat "$LANGFILE" 2>/dev/null)" != "$DOCLANG" ]
+    if [ ! -f ${OUT}.aux ] || { grep -q '^\\addbibresource' ${NAME}.tex && [ ! -f ${OUT}.bbl ]; } || [ "$(cat "$LANGFILE" 2>/dev/null)" != "$DOCLANG" ]
     then
 	echo "Für einen Teillauf ist zuerst ein Komplettlauf in derselben Sprache"
 	echo "nötig: go $DOCLANG"
@@ -149,13 +161,13 @@ then
     # Register-, biber- und Haupt-aux-Dateien sichern: der Teillauf würde
     # sie mit den Einträgen nur dieser Teile überschreiben. Danach müsste
     # latexmk biber und makeindex unnötig neu aufrufen, und biblatex
-    # merkt sich in ${NAME}.aux eine biber-Anforderung, die bei unveränderter
+    # merkt sich in ${OUT}.aux eine biber-Anforderung, die bei unveränderter
     # .bbl nie mehr verschwindet. Die .aux-Dateien der Teile bleiben neu.
-    KEEP="$(ls *.idx 2>/dev/null) ${NAME}.bcf ${NAME}.aux"
+    KEEP="$(ls *.idx 2>/dev/null) ${OUT}.bcf ${OUT}.aux"
     for F in $KEEP; do [ -f "$F" ] && cp -p "$F" "$F.keep"; done
     # \includeonly wird auf der Kommandozeile vor \input gesetzt,
     # ${NAME}.tex selbst bleibt unverändert
-    ${LATEX} -interaction=nonstopmode -file-line-error -jobname="${NAME}" \
+    ${LATEX} -interaction=nonstopmode -file-line-error -jobname="${OUT}" \
 	"${LANG_PARAM}"'\includeonly{'"${PARTS}"'}\input{'"${NAME}"'}' >/dev/null
     RC=$?
     for F in $KEEP; do [ -f "$F.keep" ] && mv -f "$F.keep" "$F"; done
@@ -174,15 +186,16 @@ fi
 # Neu aufsetzen, wenn verlangt oder wenn sich die Sprache geändert hat
 if [ -n "$NEU" ] || [ "$(cat "$LANGFILE" 2>/dev/null)" != "$DOCLANG" ]
 then
-    clean_all
+    clean_aux
+    rm -f ${OUT}.pdf
 fi
 
 # Nach einem Teillauf ist das PDF unvollständig: PDF löschen, damit
 # latexmk wieder das ganze Dokument setzt (biber und makeindex nur,
 # wenn nötig)
-[ -f "$PARTIAL" ] && rm -f ${NAME}.pdf
+[ -f "$PARTIAL" ] && rm -f ${OUT}.pdf
 
-if GO_LANG="$DOCLANG" latexmk ${NAME}.tex
+if GO_LANG="$DOCLANG" latexmk -jobname="${OUT}" ${NAME}.tex
 then
     rm -f "$PARTIAL"
     echo "$DOCLANG" > "$LANGFILE"

@@ -4,7 +4,7 @@
 
 Erzeugt aus einfachem XML ein vollständiges LaTeX-Dokument und ein PDF (pdfLaTeX), ein E-Book
 (EPUB) oder eine Webseite. Alte LaTeX-Dokumente wandelt es wie LaTeX2Ebook in EPUB und HTML um.
-Wie man damit schreibt, zeigt die [Anleitung](anleitung/anleitung.pdf) mit Beispielen
+Wie man damit schreibt, zeigt die [Anleitung](anleitung/anleitung_DE.pdf) mit Beispielen
 ([Quelle](anleitung/anleitung.xml)). Überlegungen dahinter: [Entwurf](ENTWURF.md).
 
 ## Installation
@@ -42,8 +42,8 @@ Meldet LaTeX „mhsdefault.tex ist veraltet“, die installierte Datei durch die
 ## Benutzung
 
 ```
-mhspublish text.xml              LaTeX und PDF erzeugen
-mhspublish text.xml --lang en    PDF der englischen Fassung
+mhspublish text.xml              LaTeX und PDF text_DE.pdf erzeugen
+mhspublish text.xml --lang en    PDF der englischen Fassung text_EN.pdf
 mhspublish text.xml --tex        nur LaTeX
 mhspublish text.xml --check      nur prüfen
 mhspublish text.xml --epub       E-Book text_DE.epub

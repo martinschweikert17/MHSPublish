@@ -181,8 +181,8 @@ der deutschen und der englischen Fassung je einmal vorkommen.
 ## 8. Bedienung
 
 ```
-mhspublish text.xml              LaTeX und PDF erzeugen
-mhspublish text.xml --lang en    PDF der englischen Fassung
+mhspublish text.xml              LaTeX und PDF text_DE.pdf erzeugen
+mhspublish text.xml --lang en    PDF der englischen Fassung text_EN.pdf
 mhspublish text.xml --tex        nur LaTeX, kein PDF
 mhspublish text.xml --epub       E-Book (--html: Webseite), ohne LaTeX
 mhspublish altes.tex --epub      E-Book aus einem alten LaTeX-Dokument

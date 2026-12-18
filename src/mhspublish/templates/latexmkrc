@@ -8,6 +8,7 @@
 # Direkt:  latexmk                 (setzt Generisch.tex auf Deutsch)
 #          GO_LANG=en latexmk      (auf Englisch)
 #          latexmk -pvc            (setzt bei jedem Speichern automatisch neu)
+# Das PDF heißt Generisch_DE.pdf bzw. Generisch_EN.pdf.
 # Beim Wechsel der Sprache vorher "latexmk -C" bzw. "go neu en" verwenden.
 
 @default_files = ('Generisch.tex');
@@ -17,6 +18,7 @@
 my $lang = $ENV{'GO_LANG'} // 'de';
 die "GO_LANG muss 'de' oder 'en' sein, nicht '$lang'\n" unless $lang =~ /^(de|en)$/;
 $pre_tex_code = ($lang eq 'en') ? '\def\SETLANGEN{}' : '\def\SETLANGDE{}';
+$jobname = 'Generisch_' . uc($lang);
 
 $pdf_mode = 1;                  # pdflatex
 $pdflatex = 'pdflatex -interaction=nonstopmode -file-line-error %O %P';
@@ -30,7 +32,7 @@ $makeindex = 'makeindex -s mhs.ist %O -o %D %S';
 
 # Zusätzlich aufzuräumende Dateien (latexmk -c / -C); die Register-Dateien
 # scripture.* und general.* löscht "go clean", da $clean_ext nur
-# Endungen zu Generisch.* kennt
+# Endungen zum Namen des PDFs kennt
 $clean_ext = 'bbl run.xml url out toc';
 
 # Kein PDF-Viewer aus latexmk heraus (macht go)

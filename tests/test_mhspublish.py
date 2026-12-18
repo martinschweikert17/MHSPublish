@@ -922,8 +922,8 @@ class Pdf(Base):
             code = cli.main([str(a) for a in args])
         return code, out.getvalue()
 
-    def pdf_text(self, name):
-        return subprocess.run(["pdftotext", "-layout", self.dir / f"{name}.pdf", "-"],
+    def pdf_text(self, name, lang="de"):
+        return subprocess.run(["pdftotext", "-layout", self.dir / f"{name}_{lang.upper()}.pdf", "-"],
                               capture_output=True, text=True, check=True).stdout
 
     def test_sample_with_go(self):
@@ -939,9 +939,16 @@ class Pdf(Base):
         for lang, expected, missing in (("en", "English only", "Nur deutsch"), ("de", "Nur deutsch", "English only")):
             run = subprocess.run(["bash", "go", lang], cwd=self.dir, env=env, capture_output=True)
             self.assertEqual(run.returncode, 0)
-            text = self.pdf_text("beispiel_buch")
+            text = self.pdf_text("beispiel_buch", lang)
             self.assertIn(expected, text)
             self.assertNotIn(missing, text)
+        self.assertIn("English only", self.pdf_text("beispiel_buch", "en"))     # bleibt beim Wechsel erhalten
+        self.assertFalse((self.dir / "beispiel_buch.pdf").exists())
+
+        go = self.dir / "go"
+        self.assertNotIn("Hinweis", self.run_cli("--tex", xml)[1])
+        go.write_text(go.read_text().replace('latexmk -jobname="${OUT}" ', "latexmk "))
+        self.assertIn("go ist älter", self.run_cli("--tex", xml)[1])
 
         tex = self.dir / "beispiel_buch.tex"
         edited = tex.read_text().replace("Nur deutsch", "Feinschliff")
@@ -966,11 +973,13 @@ class Pdf(Base):
         self.assertEqual(order, sorted(order))
         code, out = self.run_cli(xml, "--lang", "en")
         self.assertEqual(code, 0, out)
-        self.assertIn("Subject Index", self.pdf_text("beispiel_artikel"))
+        self.assertIn("beispiel_artikel_EN.pdf gesetzt", out)
+        self.assertIn("Subject Index", self.pdf_text("beispiel_artikel", "en"))
+        self.assertIn("Siehe Tabelle 1", self.pdf_text("beispiel_artikel"))
 
     def test_parts_with_go(self):
         shutil.copytree(SAMPLE.parent / "teile", self.dir, dirs_exist_ok=True,
-                        ignore=lambda d, names: [n for n in names if "." in n and not n.endswith(".xml")])
+                        ignore=lambda d, names: [n for n in names if not n.endswith(".xml") and n != "kapitel"])
         xml = self.dir / "beispiel_teile.xml"
         code, out = self.run_cli(xml)
         self.assertEqual(code, 0, out)
@@ -1004,7 +1013,7 @@ class Pdf(Base):
                             ("de", ("Altes Testament", "Neues Testament", "Dtn 28,12", "Psalm 23", "gehört dem Jahwe"))):
             code, out = self.run_cli(xml, "--lang", lang)
             self.assertEqual(code, 0, out)
-            text = " ".join(self.pdf_text("beispiel_bibel").split())
+            text = " ".join(self.pdf_text("beispiel_bibel", lang).split())
             for part in parts:
                 self.assertIn(part, text)
 
@@ -1021,7 +1030,7 @@ class Pdf(Base):
         text = self.pdf_text("buch")
         self.assertIn("Lang (Fortsetzung)", text)
         self.assertIn("Bern", text)
-        self.assertIn("{section}{Orte}", (self.dir / "buch.toc").read_text())
+        self.assertIn("{section}{Orte}", (self.dir / "buch_DE.toc").read_text())
 
     def test_english_only_and_error_line(self):
         xml = self.dir / "Über uns.xml"
