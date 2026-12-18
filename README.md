@@ -25,6 +25,13 @@ python3 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
+To build the program as a single file that runs without this environment (rebuild after changes):
+
+```
+.venv/bin/pip install pyinstaller
+.venv/bin/python -m PyInstaller --noconfirm --clean --distpath ~/bin mhspublish.spec
+```
+
 Requires Python ≥ 3.10, `lxml` (installed by `pip`) and TeX Live with `latexmk` and `biber`.
 Developed and used on Linux.
 
@@ -58,6 +65,7 @@ mhspublish text.xml --html       web page text_DE.html
 mhspublish old.tex --epub        e-book from an existing LaTeX document (also --html)
 mhspublish old.ini               the same with a LaTeX2Ebook configuration
 mhspublish --emacs               show the setup for Emacs
+mhspublish --cjhebrew='mElEk:'   print cjhebrew input as Hebrew characters
 mhspublish text.xml --force      replace a .tex file edited by hand (keeps a backup)
 ```
 

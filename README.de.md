@@ -14,6 +14,13 @@ python3 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
+Das Programm als einzelne Datei, die ohne diese Umgebung läuft (nach Änderungen neu bauen):
+
+```
+.venv/bin/pip install pyinstaller
+.venv/bin/python -m PyInstaller --noconfirm --clean --distpath ~/bin mhspublish.spec
+```
+
 Benötigt Python ≥ 3.10, `lxml`, TeX Live mit `latexmk` und `biber`.
 
 Jedes Dokument lädt `mhsdefault.tex` mit den gemeinsamen Befehlen aus dem eigenen TeX-Verzeichnis
@@ -44,6 +51,7 @@ mhspublish text.xml --html       Webseite text_DE.html
 mhspublish altes.tex --epub      E-Book aus einem vorhandenen LaTeX-Dokument (auch --html)
 mhspublish altes.ini             dasselbe mit einer Konfiguration von LaTeX2Ebook
 mhspublish --emacs               Einrichtung für Emacs anzeigen
+mhspublish --cjhebrew='mElEk:'   cjhebrew-Eingabe als hebräische Zeichen ausgeben
 mhspublish text.xml --force      von Hand geänderte .tex ersetzen (mit Sicherung)
 ```
 

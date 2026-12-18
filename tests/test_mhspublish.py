@@ -356,6 +356,14 @@ class Bible(Base):
         with self.assertRaises(ValueError):
             bible.to_cjhebrew("abc")
 
+    def test_cjhebrew_option(self):
+        for code, status, text in (("b*:tUlAh", 0, "בְּתוּלָה"), ("--.tOb;", 0, "־טוֹב׃"), ("@", 1, "nicht vorgesehen")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), self.assertRaises(SystemExit) as cm:
+                cli.main([f"--cjhebrew={code}"])
+            self.assertEqual(cm.exception.code or 0, status)
+            self.assertIn(unicodedata.normalize("NFC", text), out.getvalue())
+
     def test_from_cjhebrew(self):
         for cj, text in [("mlk", "מלך"), ("hAlok: 'a:roN", "הָלֹךְ אֲרֹן"), ("k*Al--b*A,sAr", "כָּל־בָּשָׂר"), ("+sAlwoM", "שָׁלוֹם"),
                          ("m|", "מ"), ("m!l", "םל"), ("'ErE.s", "אֶרֶץ"), ("qaUoh", "קַוֹּה"), ("`am*iym;", "עַמִּים׃"),

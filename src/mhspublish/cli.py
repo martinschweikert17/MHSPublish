@@ -5,7 +5,7 @@ import configparser
 import sys
 from pathlib import Path
 
-from mhspublish import __version__, build, checker, config, htmlwriter, reader, schema, spec, writer
+from mhspublish import __version__, bible, build, checker, config, htmlwriter, reader, schema, spec, writer
 from mhspublish.latex2ebook import app
 
 
@@ -18,6 +18,17 @@ _DESCRIPTION = """Erzeugt aus XML ein LaTeX-Dokument und ein PDF, eine Webseite 
   mhspublish altes.ini              dasselbe mit einer Konfiguration von LaTeX2Ebook"""
 
 
+class _Print(argparse.Action):
+    """Das Ergebnis von const ausgeben und enden; datei ist dann nicht nötig."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        try:
+            print(self.const(*([values] if self.nargs is None else [])))
+        except (ValueError, OSError) as err:
+            parser.exit(1, f"{err}\n")
+        parser.exit()
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="mhspublish", description=_DESCRIPTION, add_help=False,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -28,8 +39,10 @@ def main(argv=None) -> int:
     p.add_argument("--tex", action="store_true", help="nur LaTeX erzeugen, kein PDF")
     p.add_argument("--check", action="store_true", help="nur prüfen, nichts schreiben")
     p.add_argument("--force", action="store_true", help="von Hand geänderte .tex-Datei ersetzen (mit Sicherung)")
-    p.add_argument("--emacs", action="version", version=schema.emacs(),
+    p.add_argument("--emacs", action=_Print, nargs=0, const=schema.emacs,
                    help="Zeilen für ~/.emacs anzeigen (Vervollständigung beim Schreiben)")
+    p.add_argument("--cjhebrew", action=_Print, const=bible.from_cjhebrew, metavar="EINGABE",
+                   help="cjhebrew-Eingabe als hebräische Zeichen ausgeben (--cjhebrew=…)")
     p.add_argument("--version", action="version", version=__version__, help="Version anzeigen")
     p.add_argument("-h", "--help", action="help", help="diese Hilfe anzeigen")
     args = p.parse_args(argv)

@@ -7,6 +7,9 @@ ausdrücken als das Schema.
 Nach Änderungen an spec.py neu schreiben:  python -m mhspublish.schema
 """
 
+import os
+import shutil
+import sys
 from pathlib import Path
 
 from mhspublish import spec
@@ -150,8 +153,13 @@ def dtd() -> str:
 
 def emacs() -> str:
     """Zeile für ~/.emacs."""
+    locate = LOCATE
+    if getattr(sys, "frozen", False):       # das Binary entpackt sich nur vorübergehend
+        target = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "mhspublish" / "schema"
+        shutil.copytree(DIRECTORY, target, dirs_exist_ok=True)
+        locate = target / LOCATE.name
     return ("(with-eval-after-load 'rng-loc\n"
-            f"  (add-to-list 'rng-schema-locating-files \"{LOCATE}\"))")
+            f"  (add-to-list 'rng-schema-locating-files \"{locate}\"))")
 
 
 if __name__ == "__main__":
