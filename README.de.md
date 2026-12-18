@@ -191,7 +191,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 |---|---|
 | `C-l b`, `C-l i` | `<strong>`, `<em>` |
 | `C-l q`, `C-l p` | `<q>` (vorhandene Anführungszeichen entfallen), `<person>` |
-| `C-l g`, `C-l h` | `<greek>`, `<hebrew>`, die Umschrift kommt von selbst |
+| `C-l g`, `C-l h` | `<greek>`, `<hebrew>`, die Umschrift kommt von selbst; `C-l h` nimmt statt hebräischer Zeichen auch cjhebrew (`b*:tUlAh`) |
 | `C-l v e` | `<hl>`, Hervorhebung im Bibelvers |
 | `C-l x` | gleichlautenden Registereintrag `<index>` anhängen |
 | `C-l m v` | jede Zahl in der Region wird zur Versnummer `<vn>` |
