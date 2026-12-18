@@ -202,7 +202,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | Taste | Wirkung |
 |---|---|
 | `C-l TAB f` | Fußnote `<fn>`, auch aus der Region |
-| `C-l TAB t` | Tabelle; fragt Spalten, Überschriften, Beschriftung usw. ab, `?` zeigt Hilfe |
+| `C-l TAB t` | Tabelle; fragt nur Spalten, Kopfzeile, Zeilenzahl und Seitenumbruch ab, `?` zeigt Hilfe |
 | `C-l TAB e`, `C-c C-e` | Liste; fragt Art und Anzahl der Punkte ab |
 | `C-c C-j` | `<item>` |
 | `C-l TAB q` | `<q>` mit abgefragtem Text |
