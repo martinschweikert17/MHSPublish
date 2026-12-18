@@ -117,6 +117,51 @@ LaTeX-Pakets `cjhebrew`; die Zeichen für EPUB und HTML entstehen daraus.
 `only="epub"` auf eine Ausgabeart. Bei `<document>` ist `lang` die Hauptsprache. `<block>`
 fasst mehrere Absätze oder Überschriften zusammen, `<span>` Textstücke.
 
+### Bibelstellen
+
+Doppelpunkt zwischen Kapitel und Vers, Punkt zwischen Versen, Bindestrich für Spannen, Strichpunkt
+zwischen Stellen. Gedruckt wird in der Schreibweise der Sprache:
+
+| XML | Art | Deutsch | Englisch |
+|---|---|---|---|
+| `<bible ref="Gn 3:16"/>` |  | Gen 3,16 | Gn 3:16 |
+| `<bible ref="Gn 3:16.18"/>` |  | Gen 3,16.18 | Gn 3:16.18 |
+| `<bible ref="Gn 3:16-18"/>` | Versspanne | Gen 3,16–18 | Gn 3:16–18 |
+| `<bible ref="Gn 2:15-3:19"/>` | über ein Kapitel hinaus | Gen 2,15–3,19 | Gn 2:15–3:19 |
+| `<bible ref="Gn 3"/>` | ganzes Kapitel | Gen 3 | Gn 3 |
+| `<bible ref="Gn 3-4"/>` | Kapitelspanne | Gen 3–4 | Gn 3–4 |
+| `<bible ref="Dt 28:18; 30:1; Ex 7:26"/>` |  | Dtn 28,18; 30,1; Ex 7,26 | Dt 28:18; 30:1; Ex 7:26 |
+
+`show` bestimmt, wie viel davon erscheint:
+
+| XML | Art | Ausgabe | LaTeX |
+|---|---|---|---|
+| `<bible ref="Gn 3:16"/>` | Buch, Kapitel, Vers (Standard) | `Gen 3,16` | `\ibibleverse` |
+| `<bible ref="Gn 3:16-18"/>` |  | `Gen 3,16–18` | `\ibibleverse` |
+| `<bible ref="Gn 3:16" show="chvs"/>` | Kapitel, Vers | `3,16` | `\ibiblechvs` |
+| `<bible ref="Gn 3:16-18" show="chvs"/>` |  | `3,16–18` | `\ibiblechvs` |
+| `<bible ref="Gn 3:16" show="ch"/>` | Kapitel | `3` | `\biblechvs` und `\iibibleverse` |
+| `<bible ref="Gn 3-4" show="ch"/>` |  | `3–4` | `\ibiblechvs` |
+| `<bible ref="Gn 3:16" show="vs"/>` | Vers | `16` | `\ibiblevs` |
+| `<bible ref="Gn 3:16-18" show="vs"/>` |  | `16–18` | `\ibiblevs` |
+| `<bible ref="Gn 3:16" show="none"/>` | nur Eintrag ins Register | – | `\iibibleverse` |
+
+Bei einer Kapitelspanne wie `Gn 3-4` ist es gleich, ob `show="ch"` oder `show="chvs"` dasteht.
+`show="ch"` druckt nur das Kapitel, ins Register kommt aber die ganze Stelle. `show="vs"` passt
+nur zu Versen innerhalb eines Kapitels; sonst meldet die Prüfung einen Fehler.
+
+Lange Versreihen wie `Gn 3:1.3.5.7` dürfen nach jedem Punkt umbrechen, im PDF wie im E-Book.
+
+Jede Stelle kommt ins Register der Bibelstellen (`<printindex name="scripture"/>`).
+`<bible ref="Gn 3:16" index="no"/>` lässt den Eintrag weg; aus `\ibibleverse` wird dann
+`\bibleverse`, entsprechend bei `show="chvs"` und `show="vs"`. `show="none"` braucht man, wenn
+die Stelle im Text schon anders steht, etwa in einem Zitat mit anderer Abkürzung des Buches, und
+trotzdem im Register erscheinen soll:
+
+```xml
+<q>wie in Gen. 3, 16 geschrieben steht</q><bible ref="Gn 3:16" show="none"/>
+```
+
 ## Emacs
 
 `mhspublish --emacs >> ~/.emacs` richtet Vervollständigung und Prüfung beim Schreiben ein

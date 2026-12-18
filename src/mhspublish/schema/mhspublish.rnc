@@ -324,7 +324,7 @@ e.bible =
   element bible {
     attribute ref { text },
     attribute index { "yes" | "no" }?,
-    attribute show { "full" | "chapter" | "verse" | "none" }?,
+    attribute show { "full" | "chvs" | "ch" | "vs" | "none" }?,
     limits,
     empty
   }

@@ -77,6 +77,20 @@ def parse_ref(ref: str) -> list[Place]:
     return places
 
 
+def chapters(where: str) -> str:
+    """Nur die Kapitel einer Stelle, für show="ch": "(3:16)" -> "(3:)", "(2:15)-(3:19)" -> "(2-3:)"."""
+    found = re.findall(r"\((\d+)", where)
+    if len(found) == 2 and found[0] != found[1]:
+        return f"({found[0]}-{found[1]}:)"
+    if "-" in where and where.endswith(":)"):
+        return where
+    return f"({found[0]}:)" if found else where
+
+
+def has_verses(where: str) -> bool:
+    return bool(where) and not where.endswith(":)")
+
+
 def _book_code(name: str) -> str:
     """1S -> IS, 2 Kön -> IIKön"""
     m = re.match(r"([1-4])\s*(.*)", name)

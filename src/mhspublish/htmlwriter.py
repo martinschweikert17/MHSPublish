@@ -699,15 +699,26 @@ class _Writer:
         return "" if show == "none" else self._places(el.get("ref"), show)
 
     def _places(self, ref, show="full") -> str:
-        out = []
+        out, shown = [], None
         for p in bible.parse_ref(ref):
-            form = {"": show, "book": "full", "chapter": "chapter", "verse": "verse"}[p.joined]
-            where = p.where.replace(")-(", "-").strip("()").replace("-", "–")
+            form = {"": show, "book": "full", "chapter": "chvs", "verse": "vs"}[p.joined]
+            where = p.where
+            if show == "ch":
+                where = bible.chapters(where)
+                if (p.book, where) == shown:
+                    continue
+                form = "full" if p.joined == "book" else "chvs"
+                joined = "" if shown is None else "chapter"
+            else:
+                joined = p.joined
+            shown = p.book, bible.chapters(p.where) if show != "ch" else where
+            where = where.replace(")-(", "-").strip("()").replace("-", "–")
             where = re.sub(r":(?=–|\Z)", "", where).replace(":", "," if self.lang == "de" else ":")
-            if form == "verse":
+            if form == "vs":
                 where = re.split("[,:]", where, maxsplit=1)[-1]
             name = self._book(p.book) if form == "full" else ""
-            out.append({"": "", "verse": "."}.get(p.joined, "; ") + "\u00a0".join(x for x in (name, where) if x))
+            # nach dem Punkt einer Versreihe darf die Zeile umbrechen
+            out.append({"": "", "verse": ".<wbr/>"}.get(joined, "; ") + "\u00a0".join(x for x in (name, where) if x))
         return "".join(out)
 
     def _book(self, code) -> str:

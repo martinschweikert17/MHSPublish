@@ -689,12 +689,25 @@ class _Writer:
         return self._places(el.get("ref"), index, show)
 
     def _places(self, ref, index, show="full") -> str:
-        out = []
+        out, shown = [], None
         for p in bible.parse_ref(ref):
-            form = {"": show, "book": "full", "chapter": "chapter", "verse": "verse"}[p.joined]
-            command = {"full": "bibleverse", "chapter": "biblechvs", "verse": "biblevs"}[form]
+            form = {"": show, "book": "full", "chapter": "chvs", "verse": "vs"}[p.joined]
+            if show == "ch" and bible.has_verses(p.where):
+                # nur das Kapitel drucken, die ganze Stelle ins Register
+                chapters = bible.chapters(p.where)
+                text = f"\\iibibleverse{{{p.book}}}{p.where}" if index else ""
+                if (p.book, chapters) != shown:
+                    command = "bibleverse" if p.joined == "book" else "biblechvs"
+                    text = ("; " if shown else "") + f"\\{command}{{{p.book}}}{chapters}" + text
+                    shown = p.book, chapters
+                out.append(text)
+                continue
+            if form == "ch":
+                form = "chvs"
+            command = {"full": "bibleverse", "chvs": "biblechvs", "vs": "biblevs"}[form]
             text = f"\\{'i' if index else ''}{command}{{{p.book}}}{p.where}"
             out.append({"": "", "verse": "{\\elemsep}"}.get(p.joined, "; ") + text)
+            shown = p.book, bible.chapters(p.where)
         return "".join(out)
 
     def _el_verse(self, el, ctx):

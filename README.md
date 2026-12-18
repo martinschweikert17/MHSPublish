@@ -130,6 +130,51 @@ package `cjhebrew` instead; the characters for EPUB and HTML are derived from it
 kind of output. On `<document>`, `lang` is the main language. `<block>` groups paragraphs or
 headings, `<span>` groups pieces of text.
 
+### Bible references
+
+A colon between chapter and verse, a period between verses, a hyphen for ranges, a semicolon between
+references. They are printed in the style of the language:
+
+| XML | Kind | English | German |
+|---|---|---|---|
+| `<bible ref="Gn 3:16"/>` |  | Gn 3:16 | Gen 3,16 |
+| `<bible ref="Gn 3:16.18"/>` |  | Gn 3:16.18 | Gen 3,16.18 |
+| `<bible ref="Gn 3:16-18"/>` | verse range | Gn 3:16–18 | Gen 3,16–18 |
+| `<bible ref="Gn 2:15-3:19"/>` | across chapters | Gn 2:15–3:19 | Gen 2,15–3,19 |
+| `<bible ref="Gn 3"/>` | whole chapter | Gn 3 | Gen 3 |
+| `<bible ref="Gn 3-4"/>` | chapter range | Gn 3–4 | Gen 3–4 |
+| `<bible ref="Dt 28:18; 30:1; Ex 7:26"/>` |  | Dt 28:18; 30:1; Ex 7:26 | Dtn 28,18; 30,1; Ex 7,26 |
+
+`show` sets how much of it appears:
+
+| XML | Kind | Output | LaTeX |
+|---|---|---|---|
+| `<bible ref="Gn 3:16"/>` | book, chapter, verse (default) | `Gn 3:16` | `\ibibleverse` |
+| `<bible ref="Gn 3:16-18"/>` |  | `Gn 3:16–18` | `\ibibleverse` |
+| `<bible ref="Gn 3:16" show="chvs"/>` | chapter, verse | `3:16` | `\ibiblechvs` |
+| `<bible ref="Gn 3:16-18" show="chvs"/>` |  | `3:16–18` | `\ibiblechvs` |
+| `<bible ref="Gn 3:16" show="ch"/>` | chapter | `3` | `\biblechvs` and `\iibibleverse` |
+| `<bible ref="Gn 3-4" show="ch"/>` |  | `3–4` | `\ibiblechvs` |
+| `<bible ref="Gn 3:16" show="vs"/>` | verse | `16` | `\ibiblevs` |
+| `<bible ref="Gn 3:16-18" show="vs"/>` |  | `16–18` | `\ibiblevs` |
+| `<bible ref="Gn 3:16" show="none"/>` | only the entry in the index | – | `\iibibleverse` |
+
+For a chapter range like `Gn 3-4`, `show="ch"` and `show="chvs"` give the same result.
+`show="ch"` prints only the chapter, but the whole reference goes into the index. `show="vs"` only
+suits verses within one chapter; otherwise the check reports an error.
+
+Long lists of verses like `Gn 3:1.3.5.7` may break after every period, in the PDF and the e-book.
+
+Every reference goes into the index of Bible references (`<printindex name="scripture"/>`).
+`<bible ref="Gn 3:16" index="no"/>` leaves the entry out; `\ibibleverse` then becomes `\bibleverse`,
+likewise for `show="chvs"` and `show="vs"`. `show="none"` is for a reference that already
+appears in the text in another form, for example in a quotation that abbreviates the book
+differently, and should still be in the index:
+
+```xml
+<q>as it is written in Gen. 3, 16</q><bible ref="Gn 3:16" show="none"/>
+```
+
 ## Emacs
 
 `mhspublish --emacs >> ~/.emacs` sets up completion and validation while you write (nxml-mode,

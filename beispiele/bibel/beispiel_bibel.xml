@@ -14,8 +14,8 @@
     Eine Stelle: <bible ref="Gn 3:17-19"/>. Ohne Registereintrag: <bible ref="Jn 1:1" index="no"/>.
     Mehrere auf einmal: <bible ref="Dt 28:18.21.25-26; 30:1; Ex 7:26-8:11; 1S 16:1"/>.
     Ganze Kapitel: <bible ref="Ps 23"/>, <bible ref="Gn 13-14"/>; ein Buch: <bible ref="Rm"/>.
-    Nur der Vers: V. <bible ref="Is 7:15" show="verse"/>, nur Kapitel und Vers:
-    <bible ref="Is 7:16" show="chapter" index="no"/>.<bible ref="Mi 5:1" show="none"/>
+    Nur der Vers: V. <bible ref="Is 7:15" show="vs"/>, nur Kapitel und Vers:
+    <bible ref="Is 7:16" show="chvs" index="no"/>.<bible ref="Mi 5:1" show="none"/>
 
     <verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <yhwh cap="yes"/> wird dir seinen guten Schatz
       auftun; <hl>und du wirst vielen Nationen leihen</hl>, auf daß du <q>reich</q> werdest.</verse>

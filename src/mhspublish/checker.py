@@ -55,7 +55,10 @@ class _Checker:
                 hint = _similar(name, [*rule.attrs, "only", "lang"])
                 self.error(el, f"<{el.tag}> kennt kein Attribut „{name}“.{hint}")
             elif rule.attrs[name] and value not in rule.attrs[name]:
-                self.error(el, f"<{el.tag} {name}=\"{value}\">: erlaubt ist {', '.join(rule.attrs[name])}.")
+                hint = ""
+                if el.tag == "bible" and name == "show" and value in ("chapter", "verse"):
+                    hint = f" Statt show=\"{value}\" heißt es jetzt show=\"{'chvs' if value == 'chapter' else 'vs'}\"."
+                self.error(el, f"<{el.tag} {name}=\"{value}\">: erlaubt ist {', '.join(rule.attrs[name])}.{hint}")
         for name in rule.required:
             if not el.get(name):
                 self.error(el, f"<{el.tag}> braucht das Attribut „{name}“.")
@@ -166,6 +169,10 @@ class _Checker:
             except bible.RefError as err:
                 self.error(el, f"ref=\"{el.get('ref')}\": {err}.")
             else:
+                first = bible.parse_ref(el.get("ref"))[0].where
+                if el.get("show") == "vs" and (not bible.has_verses(first) or ")-(" in first):
+                    self.error(el, 'show="vs" passt nur zu Versen innerhalb eines Kapitels; '
+                                   'für Kapitel und Vers show="chvs".')
                 known = bible.known_books()
                 for book in sorted(books - known) if known else ():
                     self.error(el, f"Unbekanntes Bibelbuch „{book}“.{_similar(book, known)}")

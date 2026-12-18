@@ -123,7 +123,8 @@ von Hand gedacht.
 |---|---|
 | `<bible ref="Gn 3:17-19"/>` | `\ibibleverse{Gn}(3:17-19)` |
 | … `index="no"` | `\bibleverse` |
-| … `show="chapter"` / `show="verse"` | `\ibiblechvs` / `\ibiblevs` |
+| … `show="chvs"` / `show="vs"` | `\ibiblechvs` / `\ibiblevs` |
+| … `show="ch"` | `\biblechvs` (nur Kapitel), `\iibibleverse` (Register) |
 | … `show="none"` | `\iibibleverse` (nur Register) |
 | `<verse ref="…" bible="ELB">` | abgesetzter Bibeltext, Anführungszeichen und Stellenangabe automatisch |
 | `<vn>3</vn>`, `<hl>` | `\versenumber`, `\verseemphasis` |

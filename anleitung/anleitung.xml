@@ -468,8 +468,9 @@ Ein ganzes Kapitel: <bible ref="Ps 23"/>.
       ist entbehrlich. Im Druck richtet sich die Schreibweise nach der Sprache.
       <table cols="l X">
         <tr><th>Zusatz</th><th>Wirkung</th></tr>
-        <tr><td><code>show="chapter"</code></td><td>Kapitel und Vers ohne Buch</td></tr>
-        <tr><td><code>show="verse"</code></td><td>nur der Vers</td></tr>
+        <tr><td><code>show="chvs"</code></td><td>Kapitel und Vers ohne Buch</td></tr>
+        <tr><td><code>show="ch"</code></td><td>nur das Kapitel; ins Register kommt die ganze Stelle</td></tr>
+        <tr><td><code>show="vs"</code></td><td>nur der Vers (innerhalb eines Kapitels)</td></tr>
         <tr><td><code>show="none"</code></td><td>nur Eintrag ins Register der Bibelstellen</td></tr>
         <tr><td><code>index="no"</code></td><td>kein Eintrag ins Register</td></tr>
       </table>

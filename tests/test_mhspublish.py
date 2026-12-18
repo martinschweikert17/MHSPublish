@@ -371,7 +371,11 @@ class Bible(Base):
         self.assertIn(unicodedata.normalize("NFC", text), self.body(only))
         self.assertEqual(self.body(f"<index>{only}</index>"), self.body(f"<index>{both}</index>").replace(
             text, unicodedata.normalize("NFC", text)))
-        for xml, message in ((only, None), ("<hebrew/>", "ist leer"), ('<hebrew cj="Xb"/>', "nicht vorgesehen")):
+        for xml, message in ((only, None), ("<hebrew/>", "ist leer"), ('<hebrew cj="Xb"/>', "nicht vorgesehen"),
+                             ('<bible ref="Gn 3" show="vs"/>', "innerhalb eines Kapitels"),
+                             ('<bible ref="Gn 2:15-3:19" show="vs"/>', "innerhalb eines Kapitels"),
+                             ('<bible ref="Gn 3:16-18" show="vs"/>', None),
+                             ('<bible ref="Gn 3:16" show="verse"/>', 'heißt es jetzt show="vs"')):
             found = self.errors(xml)
             self.assertTrue(message in found[0] if message else not found, (xml, found))
 
@@ -379,8 +383,14 @@ class Bible(Base):
         for xml, tex in [
                 ('<bible ref="Gn 3:17"/>', r"\ibibleverse{Gn}(3:17)"),
                 ('<bible ref="Gn 3:17" index="no"/>', r"\bibleverse{Gn}(3:17)"),
-                ('<bible ref="Gn 3:17.19; 4:1" show="verse"/>',
+                ('<bible ref="Gn 3:17.19; 4:1" show="vs"/>',
                  r"\ibiblevs{Gn}(3:17){\elemsep}\ibiblevs{Gn}(3:19); \ibiblechvs{Gn}(4:1)"),
+                ('<bible ref="Gn 3:16-18" show="chvs"/>', r"\ibiblechvs{Gn}(3:16-18)"),
+                ('<bible ref="Gn 3-4" show="ch"/>', r"\ibiblechvs{Gn}(3-4:)"),
+                ('<bible ref="Gn 3:16.18; 4:1; Ex 2:15-3:19" show="ch"/>',
+                 r"\biblechvs{Gn}(3:)\iibibleverse{Gn}(3:16)\iibibleverse{Gn}(3:18); \biblechvs{Gn}(4:)"
+                 r"\iibibleverse{Gn}(4:1); \bibleverse{Ex}(2-3:)\iibibleverse{Ex}(2:15)-(3:19)"),
+                ('<bible ref="Gn 3:16" show="ch" index="no"/>', r"\biblechvs{Gn}(3:)"),
                 ('<bible ref="Gn 3:17" show="none"/>', r"\iibibleverse{Gn}(3:17)"),
                 ('<yhwh case="dat" article="yes"/><yhwh cap="yes"/>', r"{\jhwhDLA}{\jhwhNU}"),
                 ('<version key="ELB" long="yes"/>', r"\longbiblename{ELB}"),
@@ -700,8 +710,11 @@ class Web(Base):
     def test_bible(self):
         for xml, html in [
                 ('<bible ref="1S 3:17.19; 4:1; Ex 7:26-8:11; Gn 3"/>',
-                 "1 Sam 3,17.19; 4,1; Ex 7,26–8,11; Gen 3"),
-                ('<bible ref="Gn 3:17" show="verse"/>', "17"), ('<bible ref="Gn 3:17" show="none"/>', ""),
+                 "1 Sam 3,17.<wbr/>19; 4,1; Ex 7,26–8,11; Gen 3"),
+                ('<bible ref="Gn 3:17" show="vs"/>', "17"),
+                ('<bible ref="Gn 3:16-18" show="chvs"/>', "3,16–18"), ('<bible ref="Gn 3-4" show="ch"/>', "3–4"),
+                ('<bible ref="Gn 3:16.18; 4:1; Ex 2:15-3:19" show="ch"/>', "3; 4; Ex 2–3"),
+                ('<bible ref="Gn 3:16.18"/>', "Gen 3,16.<wbr/>18"), ('<bible ref="Gn 3:17" show="none"/>', ""),
                 ('<yhwh case="gen"/>', "Jahwes"),
                 ('<hebrew translit="x">דבר</hebrew>',
                  '<span class="hebrew" lang="he" dir="rtl">דבר</span> <span class="transliteration">x</span>')]:
