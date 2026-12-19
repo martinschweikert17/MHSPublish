@@ -25,6 +25,13 @@ NOTE = FLOW - {"fn", "table", "figure", "toc", "pagebreak", "minihead"}
 # Sprachen für <foreign>: Kürzel -> babel-Name
 FOREIGN = {"de": "ngerman", "en": "english", "fr": "french", "la": "latin", "it": "italian",
            "es": "spanish", "nl": "dutch"}
+# Textbausteine, die es ohne <define> gibt; im LaTeX stehen sie in mhsdefault.tex
+PHRASES = {
+    "de": {"strongno": "Strong-Nr.", "adloc": "zur Stelle", "heiden": "Heiden",
+           "frohbotschaftnominativ": "gute Nachricht", "frohbotschaftdativ": "guten Nachricht"},
+    "en": {"strongno": "Strong's no.", "adloc": "ad loc.", "heiden": "gentiles",
+           "epistle": "epistle", "Epistle": "Epistle"},
+}
 META = (
     "title subtitle author year publisher legal contact dedication description keywords"
 ).split()

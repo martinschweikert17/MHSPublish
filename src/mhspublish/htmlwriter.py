@@ -616,8 +616,9 @@ class _Writer:
         return f'<span lang="{el.get("language")}">{self._raw(el, ctx)}</span>'
 
     def _el_use(self, el, ctx):
-        define = next(d for d in self.root.findall("meta/define") if d.get("name") == el.get("name"))
-        return self._inline(define, ctx)
+        name = el.get("name")
+        define = next((d for d in self.root.findall("meta/define") if d.get("name") == name), None)
+        return self._text(spec.PHRASES[self.lang][name], ctx) if define is None else self._inline(define, ctx)
 
     def _el_tex(self, el, ctx):
         text = re.sub(r"\\((?:La)?TeX)(?![A-Za-z])(?:\{\}|\\ )?", r"\1", el.text or "")

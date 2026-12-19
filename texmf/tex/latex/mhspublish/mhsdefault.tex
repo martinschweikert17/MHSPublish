@@ -261,6 +261,37 @@
 \DeclareRobustCommand{\ayin}{\textquoteleft}
 
 
+%%% Wiederkehrende Ausdrücke, je nach Sprache des Dokuments
+%%%
+%%% Sie entstehen erst bei \begin{document} und nur, wenn das Dokument
+%%% sie nicht selbst definiert. In der Präambel genügt also ein
+%%% \newcommand{\heiden}{Nationen}, um etwas anderes zu wählen.
+%%% Gebrauch: {\strongno} H1330, in MHSPublish <use name="strongno"/>
+%%%
+%%% Für HTML und EPUB stehen sie auch in spec.py von MHSPublish (PHRASES).
+
+\AtBeginDocument{%
+  \providebool{LANG_EN}%
+  \ifbool{LANG_EN}{%
+    \providecommand{\strongno}{Strong's no.}%
+    \providecommand{\adloc}{ad loc.}%
+    %% nur sinnvoll beim Plural; auch möglich: Gentiles
+    \providecommand{\heiden}{gentiles}%
+    %% auch möglich: letter, Letter; im Deutschen braucht es das nicht
+    \providecommand{\epistle}{epistle}%
+    \providecommand{\Epistle}{Epistle}%
+  }{%
+    \providecommand{\strongno}{Strong-Nr.}%
+    \providecommand{\adloc}{zur Stelle}%
+    %% nur sinnvoll beim Plural; auch möglich: Nationen
+    \providecommand{\heiden}{Heiden}%
+    %% auch möglich: frohe Botschaft, frohen Botschaft
+    \providecommand{\frohbotschaftnominativ}{gute Nachricht}%
+    \providecommand{\frohbotschaftdativ}{guten Nachricht}%
+  }%
+}
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%% Ab hier nur für Dokumente, die MHSPublish erzeugt
 %%

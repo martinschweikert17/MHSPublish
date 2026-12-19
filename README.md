@@ -130,7 +130,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Tables, figures | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (`heading="yes"`: heading row), `cell` (`span`), `figure` (`src`, `width`, `height`), `caption` |
 | Bibliography | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
 | Index | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
-| Reusable text | `define` inside `meta`, `use` (`name`) |
+| Reusable text | `define` inside `meta`, `use` (`name`); without `define`: `strongno`, `adloc`, `heiden`, in English `epistle`, `Epistle`, in German `frohbotschaftnominativ`, `frohbotschaftdativ` |
 | Other languages | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
 | Bible | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
 | Verbatim | `verbatim` (is printed), `tex` (goes to LaTeX), `math` (`display="yes"`) |

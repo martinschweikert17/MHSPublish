@@ -116,7 +116,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption` |
 | Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
 | Register | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
-| Textbausteine | `define` in `meta`, `use` (`name`) |
+| Textbausteine | `define` in `meta`, `use` (`name`); ohne `define`: `strongno`, `adloc`, `heiden`, `frohbotschaftnominativ`, `frohbotschaftdativ`, englisch `epistle`, `Epistle` |
 | Fremdsprache | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
 | Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
 | 1:1 | `verbatim` (wird gedruckt), `tex` (geht an LaTeX), `math` (`display="yes"`) |

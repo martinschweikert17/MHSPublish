@@ -326,6 +326,17 @@ class Stage2(Base):
         self.assertIn("\\newcommand{\\heiden}{Heiden}", tex)
         self.assertIn("{\\heiden}", tex)
 
+    def test_phrases_without_define(self):
+        """Die zentralen Textbausteine sind in spec.py und mhsdefault.tex dieselben."""
+        path = Path(__file__).parent.parent / "texmf" / "tex" / "latex" / "mhspublish" / "mhsdefault.tex"
+        english, german = path.read_text().split("\\ifbool{LANG_EN}{%\n    \\provide")[1].split("\n  }{%\n")
+        german = german.split("\n}\n")[0]
+        for lang, tex in (("en", "\\provide" + english), ("de", german)):
+            self.assertEqual(dict(re.findall(r"\\providecommand\{\\(\w+)\}\{([^}]*)\}", tex)), spec.PHRASES[lang])
+        self.assertIn("{\\strongno}", self.full('<use name="strongno"/>'))
+        errors = checker.check(self.root(doc('<use name="epistle"/>')), "x.xml")
+        self.assertIn("nicht definiert (Fassung de)", errors[0])
+
     def test_config_global_and_local(self):
         """Das Beispiel aus der README: Die lokale Datei ergänzt die globale Wert für Wert."""
         (self.dir / ".config").mkdir()
@@ -699,6 +710,12 @@ class Web(Base):
                 ('<list type="terms"><item term="a">b</item></list>', "<dl>\n<dt>a</dt>\n<dd>b</dd>\n</dl>")]:
             self.assertEqual(self.html(xml), html)
         self.assertEqual(self.html("<quote>a</quote>", lang="en", attrs='type="article" lang="en"'), "<p>“a”</p>")
+
+    def test_phrases(self):
+        self.assertEqual(self.html('<use name="strongno"/>'), "<p>Strong-Nr.</p>")
+        self.assertEqual(self.html('<use name="strongno"/>', lang="en", attrs='type="article" lang="en"'), "<p>Strong’s no.</p>")
+        self.assertEqual(self.html('<use name="heiden"/>', meta='<title>T</title><define name="heiden">Nationen</define>'),
+                         "<p>Nationen</p>")
 
     def test_sz(self):
         for mode, html in (("normal", "Maß „Maß“"), ("aggressive", "Mass „Maß“"), ("radical", "Mass „Mass“")):

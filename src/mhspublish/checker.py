@@ -341,7 +341,7 @@ class _Checker:
                 refs.append(el)
             if el.tag == "list" and not any(spec.visible(i, lang, target) for i in el):
                 self.error(el, f"Die Liste ist leer ({lang}, {target}).")
-            if el.tag == "use" and not any(
+            if el.tag == "use" and el.get("name") not in spec.PHRASES[lang] and not any(
                     self._is_visible(d) for d in self.root.findall("meta/define") if d.get("name") == el.get("name")):
                 self.error(el, f"Textbaustein „{el.get('name')}“ ist nicht definiert (Fassung {lang}); "
                                "es fehlt <define> in <meta>.")

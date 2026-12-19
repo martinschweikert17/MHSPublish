@@ -259,8 +259,10 @@ class _Writer:
             else:
                 out.append(line(found[0] if found else None))
         for define in meta.findall("define") if meta is not None else []:
-            langs = spec.only_tokens(define)[0]
-            line = f"\\newcommand{{\\{define.get('name')}}}{{{self._inline(define, Context())}}}"
+            langs, name = spec.only_tokens(define)[0], define.get("name")
+            line = f"\\newcommand{{\\{name}}}{{{self._inline(define, Context())}}}"
+            if any(name in phrases for phrases in spec.PHRASES.values()):
+                line = f"\\let\\{name}\\relax" + line      # ersetzt den aus mhsdefault.tex
             if langs and used != [None]:
                 for lang in langs:
                     per_lang[lang].append("  " + line)
