@@ -93,6 +93,17 @@ class Text(Base):
     def test_sz(self):
         self.assertEqual(self.body("Maß <quote>Maß</quote>"), r"Ma{\sz} \enquote{Ma{\szquoted}}")
 
+    def test_dashes(self):
+        for xml, tex in [
+                ("a - b", "a -- b"), ("a\n- b", "a\n-- b"), ("a -\nb", "a --\nb"), ("a\u00a0- b", "a~-- b"),
+                ("E-Mail, Vor- und Nachteile, -weise", "E-Mail, Vor- und Nachteile, -weise"),
+                ("14:00-15:00, 14 - 15 Uhr", "14:00-15:00, 14 - 15 Uhr"), ("im Jahr 5 - danach", "im Jahr 5 -- danach"),
+                ("a -- b --- c", "a -- b --- c"), ("a <hyphen/> b", "a {-} b"), ("1 -- 2", "1 -- 2"),
+                ("<em>a</em> - <em>b</em>", r"\textit{a} -- \textit{b}"), ("<em>a</em>- und b", r"\textit{a}- und b"),
+                ("<code>a - b</code>", r"\texttt{a - b}"), ("<tex>a - b</tex>", "a - b"), ("a -<br/>", "a --\\\\")]:
+            self.assertEqual(self.body(xml).strip(), tex)
+        self.assertIn(r"\section{a – b}", self.tex("<heading><title>a - b</title>c</heading>"))
+
     def test_paragraphs(self):
         self.assertEqual(self.body("\n  a\n  b\n \n  c\n"), "a\nb\n\nc")
 
@@ -662,6 +673,8 @@ class Web(Base):
     def test_text(self):
         for xml, html in [
                 ("a\n  b\n\n c", "<p>a b</p>\n<p>c</p>"),
+                ("a - b -- c --- d 14:00-15:00 E-Mail", "<p>a – b – c — d 14:00-15:00 E-Mail</p>"),
+                ("a <hyphen/> b", "<p>a - b</p>"),
                 ("a--b '&lt;&amp;'", "<p>a–b ’&lt;&amp;’</p>"),
                 ("<code>--x '</code>", "<p><code>--x '</code></p>"),
                 ("<quote>a <quote>b</quote></quote>", "<p>„a ‚b‘“</p>"),

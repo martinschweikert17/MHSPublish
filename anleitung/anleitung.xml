@@ -182,6 +182,22 @@ Eine Leerzeile beginnt einen neuen Absatz.
       Absatz auf eine Sprache zu beschränken.
     </heading>
 
+    <heading id="striche">
+      <title>Striche</title>
+      Ein <code>-</code> zwischen Leerzeichen wird zum Gedankenstrich. In Wörtern wie
+      <code>E-Mail</code> und zwischen Zahlen bleibt es ein einfacher Strich. Welcher Strich
+      erscheint, kann man auch festlegen:
+
+      <table cols="l l X">
+        <row heading="yes"><cell>Eingabe</cell><cell>Ergebnis</cell><cell>Bedeutung</cell></row>
+        <row><cell><code>a - b</code></cell><cell>a - b</cell><cell>Gedankenstrich von selbst</cell></row>
+        <row><cell><code>14:00-15:00</code></cell><cell>14:00-15:00</cell><cell>Spanne, bleibt</cell></row>
+        <row><cell><code>a &lt;hyphen/> b</code></cell><cell>a <hyphen/> b</cell><cell>immer ein einfacher Strich</cell></row>
+        <row><cell><code>14:00--15:00</code></cell><cell>14:00--15:00</cell><cell>immer ein Gedankenstrich (oder direkt –)</cell></row>
+        <row><cell><code>a---b</code></cell><cell>a---b</cell><cell>langer Strich (oder direkt —)</cell></row>
+      </table>
+    </heading>
+
     <heading>
       <title>Zitate</title>
       <verbatim><![CDATA[

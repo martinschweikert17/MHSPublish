@@ -303,6 +303,8 @@ class _Writer:
         parts = re.split(r"\n{2,}", s)
         if ctx.tt:
             return _PAR.join(escape.typewriter(p) for p in parts)
+        if ctx.title:           # in den Lesezeichen des PDFs gibt es keine Ligaturen
+            parts = [p.replace("---", "—").replace("--", "–") for p in parts]
         return _PAR.join(self._esc(p, ctx) for p in parts)
 
     def _esc(self, s, ctx=Context()) -> str:
@@ -614,6 +616,9 @@ class _Writer:
     def _el_br(self, el, ctx):
         return "\\newline\n" if ctx.cell else "\\\\\n"
 
+    def _el_hyphen(self, el, ctx):
+        return "{-}"
+
     def _el_tex(self, el, ctx):
         text = el.text or ""
         # Ein Kommentar in der letzten Zeile würde den folgenden Text verschlucken
@@ -800,6 +805,8 @@ def _plain_text(el) -> str:
         return bible.romanize(el.text) if el.tag == "greek" else el.get("cj") or bible.to_cjhebrew(el.text)
     if el.tag == "yhwh":
         return "Jahwe"
+    if el.tag == "hyphen":
+        return "-"
     return (el.text or "") + "".join(_plain_text(child) + (child.tail or "") for child in el)
 
 

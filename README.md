@@ -125,7 +125,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Structure | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
 | Blocks | `p`, `block`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Lists | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `span` |
+| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `hyphen`, `span` |
 | References | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
 | Tables, figures | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (`heading="yes"`: heading row), `cell` (`span`), `figure` (`src`, `width`, `height`), `caption` |
 | Bibliography | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |

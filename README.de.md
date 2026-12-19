@@ -111,7 +111,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
 | Blöcke | `p`, `block`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `span` |
+| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `hyphen`, `span` |
 | Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
 | Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption` |
 | Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |

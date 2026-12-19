@@ -11,7 +11,7 @@ TARGETS = ("pdf", "epub")
 YESNO = ("yes", "no")
 
 INLINE = frozenset(
-    "em strong sc sup sub code quote fn ref anchor link math num person br span tex "
+    "em strong sc sup sub code quote fn ref anchor link math num person br hyphen span tex "
     "cite index use foreign "
     "bible vn hl version hebrew greek translit yhwh".split()
 )
@@ -96,6 +96,7 @@ ELEMENTS: dict[str, Element] = {
     "math": _e(raw=True, attrs={"display": YESNO}),
     "tex": _e(raw=True),
     "br": _e(**_EMPTY),
+    "hyphen": _e(**_EMPTY),             # - auch dort, wo sonst ein Gedankenstrich entstünde
     "cite": _e(text=False, required=("key",),
                attrs={"key": None, "at": None, "note": YESNO, "show": ("short", "title", "full")}),
     "index": _e(INLINE - {"fn", "index", "anchor", "ref", "cite", "br", "tex", "bible", "vn"},
@@ -247,7 +248,53 @@ def version(root, target: str, lang: str | None = None):
                 etree.SubElement(row, "cell").text = heading
                 row[-1].sourceline = row.sourceline = column.sourceline
             rows(table)[0].addprevious(row)
+    _dashes(root)
     return root
+
+
+_NO_DASHES = {"code", "hebrew", "greek", "translit", "num"}
+_LONE_HYPHEN = re.compile(r"(?<!\S)-(?!\S)")
+
+
+def dashes(s: str, before: str = " ", after: str = " ") -> str:
+    """Ein - zwischen Leerzeichen ist ein Gedankenstrich und wird zu --, außer zwischen Zahlen (14 - 15 Uhr).
+
+    before und after: was vor und hinter s steht, ein Leerzeichen oder ein anderes Zeichen.
+    """
+    s = before + s + after
+
+    def dash(m):
+        left, right = s[:m.start()].rstrip()[-1:], s[m.end():].lstrip()[:1]
+        return "-" if left.isdigit() and right.isdigit() else "--"
+    return _LONE_HYPHEN.sub(dash, s)[1:-1]
+
+
+def _dashes(root) -> None:
+    def is_edge(el):
+        return el.tag == "br" or el.tag not in INLINE
+
+    def walk(el):
+        if ELEMENTS[el.tag].raw or el.tag in _NO_DASHES:
+            return
+        for name in ("short", "title", "term"):
+            if el.get(name):
+                el.set(name, dashes(el.get(name)))
+        # Am Rand eines Absatzes zählt der Strich als frei stehend, neben <em> usw. nicht
+        edge = " " if is_edge(el) or el.tag == "fn" else "x"
+        children = list(el)
+        for i, owner in enumerate([None, *children]):
+            text = el.text if owner is None else owner.tail
+            if text and "-" in text:
+                before = edge if owner is None else " " if is_edge(owner) else "x"
+                after = edge if i == len(children) else " " if is_edge(children[i]) else "x"
+                text = dashes(text, before, after)
+                if owner is None:
+                    el.text = text
+                else:
+                    owner.tail = text
+        for child in children:
+            walk(child)
+    walk(root)
 
 
 def doc_langs(root) -> list[str]:

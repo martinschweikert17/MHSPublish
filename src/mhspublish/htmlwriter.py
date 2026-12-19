@@ -609,6 +609,9 @@ class _Writer:
     def _el_br(self, el, ctx):
         return " " if ctx.plain else "<br/>"
 
+    def _el_hyphen(self, el, ctx):
+        return "-"
+
     def _el_foreign(self, el, ctx):
         return f'<span lang="{el.get("language")}">{self._raw(el, ctx)}</span>'
 

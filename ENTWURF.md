@@ -113,6 +113,7 @@ von Hand gedacht.
 | `<index>Bündnis!bedingtes</index>` | Registereintrag, `!` trennt Unterbegriffe |
 | `<person>`, `<foreign language="…">`, `<num>` | Personenname, Fremdsprache, Zahl |
 | `<br/>` | Zeilenumbruch |
+| ` - `, `--`, `---`, `<hyphen/>` | – (außer zwischen Zahlen), –, —, immer - |
 
 ### Verzeichnisse
 `<bibliography/>` (optional `title`, `also`, `keys`), `<printindex/>` (optional `name`, `title`).
