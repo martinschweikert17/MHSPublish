@@ -157,7 +157,7 @@ Beides lässt sich kombinieren: `lang="en" only="epub"`. Für reinen Text gibt e
 
 Es entsteht **eine** `.tex` mit beiden Sprachen in der gewohnten Form `\ifbool{LANG_DE}{…}%LANG_DE`.
 Was nur für das E-Book bestimmt ist, steht nicht darin.
-`<block lang="…">` fasst mehrere Absätze oder Überschriften zusammen. Dieselbe `id` darf in
+`<block>` gibt es nur als äußerstes Element einer Datei für `<include>` mit mehreren Überschriften. Dieselbe `id` darf in
 der deutschen und der englischen Fassung je einmal vorkommen.
 
 ## 7. Was der Konverter abnimmt

@@ -8,7 +8,7 @@
 <!ENTITY % limits "lang NMTOKENS #IMPLIED
   only NMTOKENS #IMPLIED">
 
-<!ELEMENT document (#PCDATA | anchor | back | bible | bibliography | block | blockquote | br | center | cite | code | em | figure | fn | foreign | front | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | meta | minihead | num | p | pagebreak | person | preamble | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT document (#PCDATA | anchor | back | bible | bibliography | blockquote | br | center | cite | code | em | figure | fn | foreign | front | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | meta | minihead | num | p | pagebreak | person | preamble | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST document
   type (book | scrbook | report | scrreprt | article | scrartcl | scrarticle) #REQUIRED
   lang (de | en) #IMPLIED
@@ -20,15 +20,15 @@
 
 <!ELEMENT preamble (#PCDATA)>
 
-<!ELEMENT front (#PCDATA | anchor | bible | bibliography | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT front (#PCDATA | anchor | bible | bibliography | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST front
   %limits;>
 
-<!ELEMENT back (#PCDATA | anchor | bible | bibliography | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT back (#PCDATA | anchor | bible | bibliography | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST back
   %limits;>
 
-<!ELEMENT heading (#PCDATA | anchor | bible | bibliography | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | title | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT heading (#PCDATA | anchor | bible | bibliography | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | title | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST heading
   id NMTOKEN #IMPLIED
   numbered (yes | no) #IMPLIED
@@ -44,7 +44,7 @@
 <!ATTLIST p
   %limits;>
 
-<!ELEMENT block (#PCDATA | anchor | bible | bibliography | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT block (#PCDATA | anchor | bible | bibliography | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | heading | hebrew | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | person | printindex | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST block
   %limits;>
 
@@ -61,20 +61,20 @@
   start NMTOKEN #IMPLIED
   %limits;>
 
-<!ELEMENT item (#PCDATA | anchor | bible | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT item (#PCDATA | anchor | bible | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST item
   term CDATA #IMPLIED
   %limits;>
 
-<!ELEMENT blockquote (#PCDATA | anchor | bible | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT blockquote (#PCDATA | anchor | bible | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST blockquote
   %limits;>
 
-<!ELEMENT center (#PCDATA | anchor | bible | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT center (#PCDATA | anchor | bible | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST center
   %limits;>
 
-<!ELEMENT right (#PCDATA | anchor | bible | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT right (#PCDATA | anchor | bible | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | sub | sup | table | tex | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST right
   %limits;>
 
@@ -128,7 +128,7 @@
   heading (yes | no) #IMPLIED
   %limits;>
 
-<!ELEMENT cell (#PCDATA | anchor | bible | block | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | num | p | person | quote | ref | right | sc | span | strong | sub | sup | tex | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT cell (#PCDATA | anchor | bible | blockquote | br | center | cite | code | em | figure | fn | foreign | greek | hebrew | hl | hyphen | index | link | list | math | num | p | person | quote | ref | right | sc | span | strong | sub | sup | tex | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST cell
   span NMTOKEN #IMPLIED>
 
@@ -157,7 +157,7 @@
 <!ATTLIST quote
   %limits;>
 
-<!ELEMENT fn (#PCDATA | anchor | bible | block | blockquote | br | center | cite | code | em | foreign | greek | hebrew | hl | hyphen | index | link | list | math | num | p | person | quote | ref | right | rule | sc | span | strong | sub | sup | tex | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT fn (#PCDATA | anchor | bible | blockquote | br | center | cite | code | em | foreign | greek | hebrew | hl | hyphen | index | link | list | math | num | p | person | quote | ref | right | rule | sc | span | strong | sub | sup | tex | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST fn
   %limits;>
 

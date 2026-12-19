@@ -14,8 +14,8 @@
     <heading>
       <title lang="de">Vorwort</title>
       <title lang="en">Preface</title>
-      <block lang="de">Der Vorspann bekommt römische Seitenzahlen.</block>
-      <block lang="en">The front matter has roman page numbers.</block>
+      <p lang="de">Der Vorspann bekommt römische Seitenzahlen.</p>
+      <p lang="en">The front matter has roman page numbers.</p>
     </heading>
   </front>
 

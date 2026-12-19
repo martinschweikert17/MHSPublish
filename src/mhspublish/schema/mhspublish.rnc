@@ -12,7 +12,7 @@ e.document =
     attribute type { "book" | "scrbook" | "report" | "scrreprt" | "article" | "scrartcl" | "scrarticle" },
     attribute lang { "de" | "en" }?,
     attribute top { "part" | "chapter" | "section" | "subsection" | "subsubsection" | "paragraph" | "subparagraph" }?,
-    (e.meta & e.preamble? & e.front? & e.back? & (text | e.anchor | e.bible | e.bibliography | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
+    (e.meta & e.preamble? & e.front? & e.back? & (text | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
   }
 
 e.meta =
@@ -29,13 +29,13 @@ e.preamble =
 e.front =
   element front {
     limits,
-    (text | e.anchor | e.bible | e.bibliography | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.back =
   element back {
     limits,
-    (text | e.anchor | e.bible | e.bibliography | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.heading =
@@ -44,7 +44,7 @@ e.heading =
     attribute numbered { "yes" | "no" }?,
     attribute toc { "yes" | "no" }?,
     limits,
-    (e.title+ & (text | e.anchor | e.bible | e.bibliography | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
+    (e.title+ & (text | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
   }
 
 e.title =
@@ -63,7 +63,7 @@ e.p =
 e.block =
   element block {
     limits,
-    (text | e.anchor | e.bible | e.bibliography | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.heading | e.hebrew | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.include =
@@ -93,32 +93,32 @@ e.terms =
 e.item =
   element item {
     limits,
-    (text | e.anchor | e.bible | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.term =
   element item {
     attribute term { text },
     limits,
-    (text | e.anchor | e.bible | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.blockquote =
   element blockquote {
     limits,
-    (text | e.anchor | e.bible | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.center =
   element center {
     limits,
-    (text | e.anchor | e.bible | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.right =
   element right {
     limits,
-    (text | e.anchor | e.bible | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.table | e.tex | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.minihead =
@@ -192,7 +192,7 @@ e.row =
 e.cell =
   element cell {
     attribute span { xsd:string { pattern = "[0-9]+" } }?,
-    (text | e.anchor | e.bible | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.quote | e.ref | e.right | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.figure | e.fn | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.quote | e.ref | e.right | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.figure =
@@ -231,7 +231,7 @@ e.quote =
 e.fn =
   element fn {
     limits,
-    (text | e.anchor | e.bible | e.block | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.ref =

@@ -16,7 +16,7 @@ INLINE = frozenset(
     "bible vn hl version hebrew greek translit yhwh".split()
 )
 BLOCKS = frozenset(
-    "p list blockquote verbatim center right rule pagebreak block minihead toc table figure verse".split()
+    "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse".split()
 )
 FLOW = INLINE | BLOCKS          # in Listenpunkten, Zitaten, Fußnoten ...
 SECTION = FLOW | {"heading", "bibliography", "printindex", "include"}    # in Abschnitten
@@ -60,7 +60,7 @@ ELEMENTS: dict[str, Element] = {
     "title": _e(INLINE, attrs={"short": None}),
     # Blöcke
     "p": _e(INLINE | {"list"}),
-    "block": _e(SECTION),
+    "block": _e(SECTION),                  # nur als äußerstes Element einer Datei für <include>
     "include": _e({"heading", "block"}, text=False, attrs={"src": None}, required=("src",)),
     "list": _e({"item"}, text=False,
                attrs={"type": ("bullet", "plain", "number", "alpha", "roman", "terms"),

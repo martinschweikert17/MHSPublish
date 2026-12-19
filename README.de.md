@@ -107,9 +107,9 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 |---|---|
 | Dokument | `meta`, `preamble` (eigenes LaTeX), `front`, `back` |
 | Angaben in `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
-| Mehrere Dateien | `include` (`src`) |
+| Mehrere Dateien | `include` (`src`), `block` (äußerstes Element einer eingebundenen Datei mit mehreren Überschriften) |
 | Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
-| Blöcke | `p`, `block`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Blöcke | `p`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
 | Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `hyphen`, `span` |
 | Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
@@ -125,8 +125,8 @@ Hat man keine hebräischen Zeichen zur Hand, genügt `<hebrew cj="b*:tUlAh"/>` i
 LaTeX-Pakets `cjhebrew`; die Zeichen für EPUB und HTML entstehen daraus.
 
 `lang="de"` oder `lang="en"` beschränkt jedes Element auf eine Sprache, `only="pdf"` oder
-`only="epub"` auf eine Ausgabeart. Bei `<document>` ist `lang` die Hauptsprache. `<block>`
-fasst mehrere Absätze oder Überschriften zusammen, `<span>` Textstücke.
+`only="epub"` auf eine Ausgabeart. Bei `<document>` ist `lang` die Hauptsprache. `<span>`
+fasst Textstücke zusammen.
 
 ### Bibelstellen
 
@@ -218,10 +218,33 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-c C-j` | `<item>` |
 | `C-l TAB q` | `<quote>` mit abgefragtem Text |
 | `C-l TAB y` | `<yhwh/>`; fragt Fall und Schreibung ab |
-| `C-l TAB b` | deutsche und englische Fassung nebeneinander |
+| `C-l TAB b` | deutsche und englische Fassung, nummeriert (siehe unten) |
 | `C-l TAB s r` | Bibelstelle `<bible/>`, aus der Region oder aus einem Dialog |
 | `C-l TAB s p` | Bibeltext `<verse>`, nachgeschlagen mit `lookupbv`: ein Vers oder mehrere Verse eines Kapitels |
 | `C-l TAB h s`, `h u`, `h d` | Überschrift auf derselben Ebene, eine höher, eine tiefer |
+
+**Zweisprachig schreiben:** `C-l TAB b` fragt nach dem Element (Eingabetaste: `<heading>`) und legt es
+deutsch und englisch an. Über beiden steht dieselbe Nummer, damit man in geteilter Ansicht die
+zusammengehörenden Stellen findet:
+
+```xml
+<!-- BLOCK 4 -->
+<heading lang="de">
+  <title></title>
+
+</heading>
+
+<!-- BLOCK 4 -->
+<heading lang="en">
+  <title></title>
+
+  <!-- TO BE TRANSLATED (BLOCK 4) -->
+</heading>
+```
+
+Die letzte Nummer steht am Ende der Datei in `<!-- TEXTBLOCK=4 -->`. Eine Region wird zur deutschen
+Fassung; fertige Elemente darin bekommen `lang="de"`. Enthält sie schon beide Fassungen im Wechsel,
+kommen nur die Nummern dazu. Mitten in der Zeile entsteht `<span>`, ohne Nummer.
 
 **Springen:** `C-l j` springt vom öffnenden Tag zum schließenden und zurück, von jeder Stelle im Tag aus.
 Im Text geht es zum öffnenden Tag des umgebenden Elements.
@@ -229,7 +252,7 @@ Im Text geht es zum öffnenden Tag des umgebenden Elements.
 Beim Tippen ergänzt der Mode häufige Tags: Aus `<p` und Leerzeichen (oder `<p>`) wird `<p lang="de">`,
 eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elements (meist der von
 `<document>`). Wer doch Attribute schreiben will, tippt `C-q SPC` oder macht es gleich rückgängig. Ebenso bei
-`<block>` und `<heading>`; `<row>` bekommt gleich eine `<cell>`; `<quote>`, `<em>`, `<strong>`, `<fn>`,
+`<heading>`; `<row>` bekommt gleich eine `<cell>`; `<quote>`, `<em>`, `<strong>`, `<fn>`,
 `<person>`, `<index>`, `<sc>`, `<code>` und `<cell>` werden gleich geschlossen. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
 `<heading>` mit Titel, `<qu` zu `<quote>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
 nichts: Der Rest des Namens und ein `>` oder Leerzeichen danach verschwinden wieder. Welche Tags das

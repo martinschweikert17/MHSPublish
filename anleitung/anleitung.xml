@@ -601,8 +601,7 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
   <p only="epub">Das steht nur im E-Book und auf der Webseite.</p>
 </heading>
 ]]></verbatim>
-    <code>&lt;block></code> fasst mehrere Absätze oder Überschriften zusammen, <code>&lt;span></code>
-    Textstücke innerhalb eines Absatzes. <code>lang</code> bei <code>&lt;document></code> ist die
+    <code>&lt;span></code> fasst Textstücke innerhalb eines Absatzes zusammen. <code>lang</code> bei <code>&lt;document></code> ist die
     Hauptsprache. Das englische PDF entsteht mit <code>mhspublish --lang en text.xml</code>.
   </heading>
 
@@ -610,7 +609,7 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
     <title>Mehrere Dateien</title>
     Das Hauptdokument bindet die Teile ein:
     <verbatim>&lt;include src="kapitel/anfang.xml"/></verbatim>
-    Jeder Teil enthält ein <code>&lt;heading></code> oder, für mehrere, einen <code>&lt;block></code>:
+    Jeder Teil enthält ein <code>&lt;heading></code> oder, für mehrere, einen <code>&lt;block></code> darum herum:
     <verbatim><![CDATA[
 <?xml version="1.0" encoding="UTF-8"?>
 <heading id="anfang">

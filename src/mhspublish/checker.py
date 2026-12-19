@@ -93,7 +93,9 @@ class _Checker:
                     self.error(child, f"In <{el.tag}> sind keine Elemente möglich. "
                                       "Inhalt mit < oder & in <![CDATA[ ... ]]> einschließen.")
                 else:
-                    self.error(child, f"<{child.tag}> ist in <{el.tag}> nicht erlaubt.")
+                    hint = (" <block> gibt es nur noch als äußerstes Element einer Datei für <include>; „lang“ und "
+                            "„only“ bitte bei den einzelnen Elementen angeben.") if child.tag == "block" else ""
+                    self.error(child, f"<{child.tag}> ist in <{el.tag}> nicht erlaubt.{hint}")
             else:
                 self.structure(child)
 

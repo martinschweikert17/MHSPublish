@@ -121,9 +121,9 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 |---|---|
 | Document | `meta`, `preamble` (your own LaTeX), `front`, `back` |
 | Inside `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
-| Several files | `include` (`src`) |
+| Several files | `include` (`src`), `block` (outermost element of an included file with several headings) |
 | Structure | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
-| Blocks | `p`, `block`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Blocks | `p`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Lists | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
 | Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `hyphen`, `span` |
 | References | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
@@ -139,8 +139,7 @@ If you have no Hebrew characters at hand, `<hebrew cj="b*:tUlAh"/>` takes the in
 package `cjhebrew` instead; the characters for EPUB and HTML are derived from it.
 
 `lang="de"` or `lang="en"` limits any element to one language, `only="pdf"` or `only="epub"` to one
-kind of output. On `<document>`, `lang` is the main language. `<block>` groups paragraphs or
-headings, `<span>` groups pieces of text.
+kind of output. On `<document>`, `lang` is the main language. `<span>` groups pieces of text.
 
 ### Bible references
 

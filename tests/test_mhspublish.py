@@ -120,7 +120,19 @@ class Text(Base):
                          f"\\begin{{verbatim}}\n{raw}\n\\end{{verbatim}}")
 
     def test_verbatim_in_argument(self):
-        self.assertNotIn("begin{verbatim}", self.body('<block lang="de"><verbatim>x</verbatim></block>'))
+        self.assertNotIn("begin{verbatim}", self.body('<blockquote lang="de"><verbatim>x</verbatim></blockquote>'))
+
+    def test_block_only_in_included_files(self):
+        errors = checker.check(self.root(doc('<block lang="de">a</block>')), "x.xml")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("nur noch als äußerstes Element einer Datei für <include>", errors[0])
+
+    def test_numbered_blocks(self):
+        """Die Kommentare von mhspublish-bilingual hinterlassen nichts."""
+        xml = ('\n  <!-- BLOCK 1 -->\n  <p lang="de">\n    a\n  </p>\n\n  <!-- BLOCK 1 -->\n  <p lang="en">\n'
+               '    <!-- TO BE TRANSLATED (BLOCK 1) -->\n    b\n  </p>\n')
+        plain = "".join(line for line in xml.splitlines(True) if "<!--" not in line)
+        self.assertEqual(self.body(xml), self.body(plain))
 
     def test_tex_is_exact(self):
         self.assertEqual(self.body(r"<tex>\foo{ß &amp; %}</tex>"), "\\foo{ß & %}")
