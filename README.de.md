@@ -223,6 +223,9 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-l TAB s p` | Bibeltext `<verse>`, nachgeschlagen mit `lookupbv`: ein Vers oder mehrere Verse eines Kapitels |
 | `C-l TAB h s`, `h u`, `h d` | Überschrift auf derselben Ebene, eine höher, eine tiefer |
 
+**Springen:** `C-l j` springt vom öffnenden Tag zum schließenden und zurück, von jeder Stelle im Tag aus.
+Im Text geht es zum öffnenden Tag des umgebenden Elements.
+
 Beim Tippen ergänzt der Mode häufige Tags: Aus `<p` und Leerzeichen (oder `<p>`) wird `<p lang="de">`,
 eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elements (meist der von
 `<document>`). Wer doch Attribute schreiben will, tippt `C-q SPC` oder macht es gleich rückgängig. Ebenso bei
