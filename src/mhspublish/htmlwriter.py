@@ -29,7 +29,9 @@ _TAG = re.compile(r"<(/?)([a-z0-9]+)\b[^>]*?(/?)>")
 _SIMPLE = {"em": "em", "strong": "strong", "sup": "sup", "sub": "sub"}
 _SPANS = {"sc": "smallcaps", "person": "personname", "vn": "versenumber", "hl": "verseemphasis",
           "translit": "transliteration"}
-_QUOTES = {"de": ("„“", "‚‘"), "en": ("“”", "‘’")}
+# wie csquotes; Französisch mit festem Leerzeichen
+_QUOTES = {"de": ("„“", "‚‘"), "en": ("“”", "‘’"), "fr": (("«\u00a0", "\u00a0»"), "“”"), "it": ("«»", "“”"),
+           "es": ("«»", "“”"), "nl": ("„”", "‚’")}
 _WORDS = {
     "de": dict(contents="Inhaltsverzeichnis", figures="Abbildungsverzeichnis", tables="Tabellenverzeichnis",
                table="Tabelle", figure="Abbildung", notes="Fußnoten", bibliography="Literatur", by="Von",
@@ -50,6 +52,7 @@ class Context:
     region: str = "main"
     quoted: bool = False        # in einem Zitat (für ß)
     depth: int = 0              # Verschachtelung der Anführungszeichen
+    foreign: str = ""           # Sprache in <foreign>, wenn sie eigene Anführungszeichen hat
     tt: bool = False
     plain: bool = False         # ohne Fußnoten, Anker und Verweise (Verzeichnisse)
     tight: bool = False         # nicht unterbrechbar: Fußnoten kommen hinter den Block
@@ -599,12 +602,12 @@ class _Writer:
         whole = re.sub(r"(?<=\d)(?=(?:\d{3})+\Z)", "\u202f", m[2]) if len(m[2]) >= 4 else m[2]
         return m[1].replace("-", "−") + whole + (f".{m[3]}" if m[3] else "")
 
-    def _quoted(self, text, depth) -> str:
-        opening, closing = _QUOTES[self.lang][depth % 2]
+    def _quoted(self, text, ctx) -> str:
+        opening, closing = _QUOTES[ctx.foreign or self.lang][ctx.depth % 2]
         return f"{opening}{text}{closing}"
 
     def _el_quote(self, el, ctx):
-        return self._quoted(self._raw(el, replace(ctx, quoted=True, depth=ctx.depth + 1)), ctx.depth)
+        return self._quoted(self._raw(el, replace(ctx, quoted=True, depth=ctx.depth + 1)), ctx)
 
     def _el_br(self, el, ctx):
         return " " if ctx.plain else "<br/>"
@@ -613,7 +616,9 @@ class _Writer:
         return "-"
 
     def _el_foreign(self, el, ctx):
-        return f'<span lang="{el.get("language")}">{self._raw(el, ctx)}</span>'
+        lang = el.get("language")
+        # Anführungszeichen der Sprache; Latein behält die der Umgebung
+        return f'<span lang="{lang}">{self._raw(el, replace(ctx, foreign=lang if lang in _QUOTES else ctx.foreign))}</span>'
 
     def _el_use(self, el, ctx):
         name = el.get("name")
@@ -740,7 +745,7 @@ class _Writer:
         text = self._raw(el, replace(ctx, quoted=True, depth=ctx.depth + quotes))
         text = re.sub(f"\\A[{_WS}{_PAR}]+|[{_WS}{_PAR}]+\\Z", "", text)
         if quotes:
-            text = self._quoted(text, ctx.depth)
+            text = self._quoted(text, ctx)
         if el.get("bible"):
             text += f" ({self._version(el.get('bible'), self.config('bible', 'verse_version') == 'long')})"
         if el.get("ref"):

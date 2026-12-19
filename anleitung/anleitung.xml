@@ -251,7 +251,11 @@ Die Franzosen sagen <foreign language="fr">c’est la vie</foreign>.
 ]]></verbatim>
       <code>&lt;foreign></code> sorgt für die richtige Silbentrennung. Möglich sind
       <code>de</code>, <code>en</code>, <code>fr</code>, <code>la</code>, <code>it</code>,
-      <code>es</code> und <code>nl</code>.
+      <code>es</code> und <code>nl</code>. Auch <code>&lt;quote></code> richtet sich darin nach der
+      Sprache: <foreign language="en"><quote>English <quote>quotation</quote> marks</quote></foreign>,
+      <foreign language="fr"><quote>guillemets</quote></foreign>. Sollen es die Anführungszeichen des
+      Dokuments sein, steht <code>&lt;quote></code> außen:
+      <quote><foreign language="en">an English sentence</foreign></quote>.
 
       Was oft vorkommt oder sich noch ändern kann, definiert man einmal in <code>&lt;meta></code>
       und setzt es mit <code>&lt;use></code> ein:

@@ -93,6 +93,12 @@ class Text(Base):
     def test_sz(self):
         self.assertEqual(self.body("Maß <quote>Maß</quote>"), r"Ma{\sz} \enquote{Ma{\szquoted}}")
 
+    def test_quotes_in_foreign(self):
+        self.assertEqual(self.body('<foreign language="en">a <quote>b</quote></foreign> <quote>c</quote>'),
+                         r"\foreignlanguage{english}{\setquotestyle{english}a \enquote{b}} \enquote{c}")
+        self.assertEqual(self.body('<foreign language="la"><quote>b</quote></foreign>'),
+                         r"\foreignlanguage{latin}{\enquote{b}}")
+
     def test_dashes(self):
         for xml, tex in [
                 ("a - b", "a -- b"), ("a\n- b", "a\n-- b"), ("a -\nb", "a --\nb"), ("a\u00a0- b", "a~-- b"),
@@ -710,6 +716,14 @@ class Web(Base):
                 ('<list type="terms"><item term="a">b</item></list>', "<dl>\n<dt>a</dt>\n<dd>b</dd>\n</dl>")]:
             self.assertEqual(self.html(xml), html)
         self.assertEqual(self.html("<quote>a</quote>", lang="en", attrs='type="article" lang="en"'), "<p>“a”</p>")
+
+    def test_quotes_in_foreign(self):
+        xml = '<quote>a <foreign language="%s">b <quote>c</quote></foreign></quote> <foreign language="%s"><quote>d</quote></foreign>'
+        for lang, inner, outer in (("en", "‘c’", "“d”"), ("fr", "“c”", "«\u00a0d\u00a0»"), ("de", "‚c‘", "„d“"), ("la", "‚c‘", "„d“")):
+            html = re.sub("</?(span|p)[^>]*>", "", self.html(xml % (lang, lang)))
+            self.assertEqual(html, f"„a b {inner}“ {outer}")
+        english = self.html(xml % ("de", "de"), lang="en", attrs='type="article" lang="en"')
+        self.assertEqual(re.sub("</?(span|p)[^>]*>", "", english), "“a b ‚c‘” „d“")
 
     def test_phrases(self):
         self.assertEqual(self.html('<use name="strongno"/>'), "<p>Strong-Nr.</p>")

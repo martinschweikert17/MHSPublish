@@ -652,7 +652,10 @@ class _Writer:
         return f"{{\\{el.get('name')}}}"
 
     def _el_foreign(self, el, ctx):
-        return f"\\foreignlanguage{{{spec.FOREIGN[el.get('language')]}}}{{{self._inline(el, ctx)}}}"
+        name = spec.FOREIGN[el.get("language")]
+        # Anführungszeichen der Sprache; Latein behält die der Umgebung
+        quotes = f"\\setquotestyle{{{name}}}" if name != "latin" and el.find(".//quote") is not None else ""
+        return f"\\foreignlanguage{{{name}}}{{{quotes}{self._inline(el, ctx)}}}"
 
     def _el_index(self, el, ctx):
         if ctx.plain:
