@@ -224,7 +224,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-l TAB h s`, `h u`, `h d` | Überschrift auf derselben Ebene, eine höher, eine tiefer |
 
 **Zweisprachig schreiben:** `C-l TAB b` fragt nach dem Element (Eingabetaste: `<heading>`) und legt es
-deutsch und englisch an. Über beiden steht dieselbe Nummer, damit man in geteilter Ansicht die
+deutsch und englisch an. Über und unter beiden steht dieselbe Nummer, damit man in geteilter Ansicht die
 zusammengehörenden Stellen findet:
 
 ```xml
@@ -233,6 +233,7 @@ zusammengehörenden Stellen findet:
   <title></title>
 
 </heading>
+<!-- BLOCK 4 -->
 
 <!-- BLOCK 4 -->
 <heading lang="en">
@@ -240,11 +241,16 @@ zusammengehörenden Stellen findet:
 
   <!-- TO BE TRANSLATED (BLOCK 4) -->
 </heading>
+<!-- BLOCK 4 -->
 ```
 
 Die letzte Nummer steht am Ende der Datei in `<!-- TEXTBLOCK=4 -->`. Eine Region wird zur deutschen
 Fassung; fertige Elemente darin bekommen `lang="de"`. Enthält sie schon beide Fassungen im Wechsel,
 kommen nur die Nummern dazu. Mitten in der Zeile entsteht `<span>`, ohne Nummer.
+
+Mit `ESC 1` davor entstehen nur die Kommentare, um die Region oder auf einer leeren Zeile. So lassen
+sich lange Abschnitte unabhängig von Überschriften aufteilen. Die Kommentare für die andere Sprache
+liegen dann bereit und werden dort mit `C-y` eingefügt.
 
 **Springen:** `C-l j` springt vom öffnenden Tag zum schließenden und zurück, von jeder Stelle im Tag aus.
 Im Text geht es zum öffnenden Tag des umgebenden Elements.
