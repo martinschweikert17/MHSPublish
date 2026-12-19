@@ -222,6 +222,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-l TAB s r` | Bibelstelle `<bible/>`, aus der Region oder aus einem Dialog |
 | `C-l TAB s p` | Bibeltext `<verse>`, nachgeschlagen mit `lookupbv`: ein Vers oder mehrere Verse eines Kapitels |
 | `C-l TAB h s`, `h u`, `h d` | Überschrift auf derselben Ebene, eine höher, eine tiefer |
+| `C-l TAB C-b` | Banner aus großen Buchstaben als Kommentar über die Überschrift am Cursor (braucht `latexbanner`); mit `C-u` davor wird nach der Ebene gefragt |
 
 **Zweisprachig schreiben:** `C-l TAB b` fragt nach dem Element (Eingabetaste: `<heading>`) und legt es
 deutsch und englisch an. Über und unter beiden steht dieselbe Nummer, damit man in geteilter Ansicht die
