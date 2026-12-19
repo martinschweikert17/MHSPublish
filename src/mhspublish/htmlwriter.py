@@ -375,7 +375,7 @@ class _Writer:
 
     _el_block = _el_include = _el_p
 
-    def _el_quote(self, el, ctx):
+    def _el_blockquote(self, el, ctx):
         return f"<blockquote>{self._flow(el, replace(ctx, quoted=True))}</blockquote>"
 
     def _el_center(self, el, ctx):
@@ -603,7 +603,7 @@ class _Writer:
         opening, closing = _QUOTES[self.lang][depth % 2]
         return f"{opening}{text}{closing}"
 
-    def _el_q(self, el, ctx):
+    def _el_quote(self, el, ctx):
         return self._quoted(self._raw(el, replace(ctx, quoted=True, depth=ctx.depth + 1)), ctx.depth)
 
     def _el_br(self, el, ctx):

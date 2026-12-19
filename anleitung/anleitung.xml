@@ -170,12 +170,12 @@ Das war ein Zeilenumbruch.
 Eine Leerzeile beginnt einen neuen Absatz.
 ]]></verbatim>
       ergibt:
-      <quote>Ein Absatz mit <em>Betonung</em>, <strong>Fettdruck</strong>,
+      <blockquote>Ein Absatz mit <em>Betonung</em>, <strong>Fettdruck</strong>,
         <person>Martin Luther</person>, H<sub>2</sub>O, 10<sup>3</sup> und
         <code>Programmtext</code>.<br/>
         Das war ein Zeilenumbruch.
 
-        Eine Leerzeile beginnt einen neuen Absatz.</quote>
+        Eine Leerzeile beginnt einen neuen Absatz.</blockquote>
 
       <code>&lt;sc></code> setzt Kapitälchen, <code>&lt;num></code> Zahlen. Absätze kann man auch
       ausdrücklich mit <code>&lt;p></code> auszeichnen; nötig ist das nur, um einen einzelnen
@@ -185,13 +185,14 @@ Eine Leerzeile beginnt einen neuen Absatz.
     <heading>
       <title>Zitate</title>
       <verbatim><![CDATA[
-Er sagte: <q>Das steht <q>so</q> geschrieben.</q>
-<quote>Ein längeres Zitat wird eingerückt.</quote>
+Er sagte: <quote>Das steht <quote>so</quote> geschrieben.</quote>
+<blockquote>Ein längeres Zitat wird eingerückt.</blockquote>
 ]]></verbatim>
       ergibt:
-      <quote>Er sagte: <q>Das steht <q>so</q> geschrieben.</q>
-        <quote>Ein längeres Zitat wird eingerückt.</quote></quote>
-      <code>&lt;q></code> wählt die Anführungszeichen nach Sprache und Verschachtelung.
+      <blockquote>Er sagte: <quote>Das steht <quote>so</quote> geschrieben.</quote>
+        <blockquote>Ein längeres Zitat wird eingerückt.</blockquote></blockquote>
+      <code>&lt;quote></code> wählt die Anführungszeichen nach Sprache und Verschachtelung,
+      <code>&lt;blockquote></code> rückt ein längeres Zitat ein.
     </heading>
 
     <heading id="verweise">
@@ -207,10 +208,10 @@ Er sagte: <q>Das steht <q>so</q> geschrieben.</q>
 </heading>
 ]]></verbatim>
       Für diesen Abschnitt sieht das so aus:
-      <quote>Vögel legen Eier.<fn>Alle, ohne Ausnahme.</fn>
+      <blockquote>Vögel legen Eier.<fn>Alle, ohne Ausnahme.</fn>
         Siehe <ref to="verweise"/>, <ref to="verweise" show="page"/>,
         oder <ref to="verweise">diesen Abschnitt</ref> und
-        <link href="https://example.org/">diese Seite</link>.</quote>
+        <link href="https://example.org/">diese Seite</link>.</blockquote>
       <code>show="number"</code> druckt nur die Nummer, <code>show="title"</code> nur den Titel.
       Auf eine Stelle mitten im Text verweist man mit <code>&lt;anchor id="…" title="…"/></code>.
       Ein Verweis auf eine Stelle, die es nicht gibt, ist ein Fehler.
@@ -278,7 +279,7 @@ Text dazwischen.
 </list>
 ]]></verbatim>
     ergibt:
-    <quote>
+    <blockquote>
       <list>
         <item>ein Punkt</item>
         <item>noch einer:
@@ -302,7 +303,7 @@ Text dazwischen.
         <item term="Amsel">schwarz</item>
         <item term="Star">schillernd</item>
       </list>
-    </quote>
+    </blockquote>
     Außerdem gibt es <code>type="roman"</code>, <code>type="plain"</code> (ohne Zeichen) und
     <code>start="5"</code>.
   </heading>
@@ -414,7 +415,7 @@ Text dazwischen.
       Möglich sind PDF, PNG und JPG. <code>width</code> ist ein Maß (<code>5cm</code>) oder ein Anteil
       der Textbreite, <code>height</code> ein Maß. Bilder mit Beschriftung sucht sich LaTeX an einer
       passenden Stelle in der Nähe. Deshalb verweist man besser darauf
-      (<code>&lt;ref to="verlauf"/></code>: <ref to="verlauf"/>), als <q>im folgenden Bild</q> zu schreiben.
+      (<code>&lt;ref to="verlauf"/></code>: <ref to="verlauf"/>), als <quote>im folgenden Bild</quote> zu schreiben.
     </heading>
   </heading>
 
@@ -431,9 +432,9 @@ Als Fußnote.<cite key="GRAMMATIK" note="yes"/>
 Nur der Titel: <cite key="MUSTER" show="title"/>.
 ]]></verbatim>
       ergibt:
-      <quote>Im Text: <cite key="MUSTER" at="S. 188"/>.
+      <blockquote>Im Text: <cite key="MUSTER" at="S. 188"/>.
         Als Fußnote.<cite key="GRAMMATIK" note="yes"/>
-        Nur der Titel: <cite key="MUSTER" show="title"/>.</quote>
+        Nur der Titel: <cite key="MUSTER" show="title"/>.</blockquote>
       <code>show="full"</code> druckt die vollständige Angabe.
 
       Das Verzeichnis steht gewöhnlich im Anhang:
@@ -475,8 +476,8 @@ Siehe <bible ref="Dt 28:18.21; 30:1; Ex 7:26-8:11"/>.
 Ein ganzes Kapitel: <bible ref="Ps 23"/>.
 ]]></verbatim>
       ergibt:
-      <quote>Siehe <bible ref="Dt 28:18.21; 30:1; Ex 7:26-8:11"/>.
-        Ein ganzes Kapitel: <bible ref="Ps 23"/>.</quote>
+      <blockquote>Siehe <bible ref="Dt 28:18.21; 30:1; Ex 7:26-8:11"/>.
+        Ein ganzes Kapitel: <bible ref="Ps 23"/>.</blockquote>
       Zwischen Kapitel und Vers steht immer ein Doppelpunkt, der Punkt trennt Verse, der Strichpunkt
       Stellen. Möglich sind auch <code>3:16b</code> und <code>3:16ff</code>. Das Leerzeichen nach dem Buch
       ist entbehrlich. Im Druck richtet sich die Schreibweise nach der Sprache.
@@ -545,15 +546,15 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
 
     <heading>
       <title>Hebräisch und Griechisch</title>
-      <quote><code>&lt;hebrew translit="dabar"></code><hebrew>דָּבָר</hebrew><code>&lt;/hebrew></code><br/>
+      <blockquote><code>&lt;hebrew translit="dabar"></code><hebrew>דָּבָר</hebrew><code>&lt;/hebrew></code><br/>
         <code>&lt;hebrew></code><hebrew>דְּבָרִים</hebrew><code>&lt;/hebrew></code><br/>
         <code>&lt;greek translit="logos"></code><greek>λόγος</greek><code>&lt;/greek></code><br/>
-        <code>&lt;translit>logos&lt;/translit></code></quote>
+        <code>&lt;translit>logos&lt;/translit></code></blockquote>
       ergibt:
-      <quote><hebrew translit="dabar">דָּבָר</hebrew><br/>
+      <blockquote><hebrew translit="dabar">דָּבָר</hebrew><br/>
         <hebrew>דְּבָרִים</hebrew><br/>
         <greek translit="logos">λόγος</greek><br/>
-        <translit>logos</translit></quote>
+        <translit>logos</translit></blockquote>
       Mit <code>show="original"</code> oder <code>show="translit"</code> wird nur ein Teil gedruckt. Das
       Hebräische wird für das Paket <code>cjhebrew</code> umgesetzt; <code>cj="…"</code> gibt dessen
       Schreibweise selbst an, falls die Umsetzung einmal nicht passt oder die hebräischen Zeichen gerade nicht
@@ -562,7 +563,7 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       <verbatim><![CDATA[
 <hebrew cj="b*:tUlAh" translit="b:tulah"/>
 ]]></verbatim>
-      <quote><hebrew cj="b*:tUlAh" translit="b:tulah"/></quote>
+      <blockquote><hebrew cj="b*:tUlAh" translit="b:tulah"/></blockquote>
       Endbuchstaben entstehen am Wortende von selbst: <code>mlk</code> wird zu <hebrew cj="mlk"/>. Schin ist
       <code>+s</code>, Sin <code>,s</code>, Dagesch <code>*</code> und Maqqef <code>--</code>; alle Zeichen nennt
       die Beschreibung des Pakets (<code>texdoc cjhebrew</code>). In <code>&lt;verbatim></code> und

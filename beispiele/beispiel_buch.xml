@@ -26,14 +26,14 @@
     Alle Zeichen sind erlaubt: 100 % # $ _ { } ~ ^ \ "gerade" und &amp; sowie &lt;.
     Auch … – — „Anführungszeichen“ und A → B.
 
-    Eine Leerzeile beginnt einen Absatz. Die Straße heißt so, auch im <q>Zitat über
-    die <q>große</q> Straße</q>.<fn>Eine Fußnote.
+    Eine Leerzeile beginnt einen Absatz. Die Straße heißt so, auch im <quote>Zitat über
+    die <quote>große</quote> Straße</quote>.<fn>Eine Fußnote.
 
     Mit zweitem Absatz und <verbatim>\befehl{x}  % zwei  Leerzeichen</verbatim></fn>
     Siehe <ref to="listen"/>, <ref to="listen" show="page"/>, <ref to="ohne"/>
     und <ref to="ohne">hier</ref>.
 
-    <quote>Ein abgesetztes Zitat, das Maß aller Dinge.</quote>
+    <blockquote>Ein abgesetztes Zitat, das Maß aller Dinge.</blockquote>
 
     <heading id="listen">
       <title>Listen</title>

@@ -387,7 +387,7 @@ class _Writer:
     def _environment(self, name, el, ctx):
         return f"\\begin{{{name}}}\n{self.content(el, ctx)}\n\\end{{{name}}}"
 
-    def _el_quote(self, el, ctx):
+    def _el_blockquote(self, el, ctx):
         return self._environment("quote", el, replace(ctx, quoted=True))
 
     def _el_center(self, el, ctx):
@@ -608,7 +608,7 @@ class _Writer:
     def _el_code(self, el, ctx):
         return f"\\texttt{{{self._inline(el, replace(ctx, tt=True))}}}"
 
-    def _el_q(self, el, ctx):
+    def _el_quote(self, el, ctx):
         return f"\\enquote{{{self._inline(el, replace(ctx, quoted=True))}}}"
 
     def _el_br(self, el, ctx):

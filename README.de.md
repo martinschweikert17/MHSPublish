@@ -109,9 +109,9 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Angaben in `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
 | Mehrere Dateien | `include` (`src`) |
 | Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
-| Blöcke | `p`, `block`, `quote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Blöcke | `p`, `block`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `q`, `person`, `num`, `br`, `span` |
+| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `span` |
 | Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
 | Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption` |
 | Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
@@ -170,7 +170,7 @@ die Stelle im Text schon anders steht, etwa in einem Zitat mit anderer Abkürzun
 trotzdem im Register erscheinen soll:
 
 ```xml
-<q>wie in Gen. 3, 16 geschrieben steht</q><bible ref="Gn 3:16" show="none"/>
+<quote>wie in Gen. 3, 16 geschrieben steht</quote><bible ref="Gn 3:16" show="none"/>
 ```
 
 ## Emacs
@@ -201,7 +201,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | Taste | Wirkung |
 |---|---|
 | `C-l b`, `C-l i` | `<strong>`, `<em>` |
-| `C-l q`, `C-l p` | `<q>` (vorhandene Anführungszeichen entfallen), `<person>` |
+| `C-l q`, `C-l p` | `<quote>` (vorhandene Anführungszeichen entfallen), `<person>` |
 | `C-l g`, `C-l h` | `<greek>`, `<hebrew>`, die Umschrift kommt von selbst; `C-l h` nimmt statt hebräischer Zeichen auch cjhebrew (`b*:tUlAh`) |
 | `C-l v e` | `<hl>`, Hervorhebung im Bibelvers |
 | `C-l x` | gleichlautenden Registereintrag `<index>` anhängen |
@@ -216,7 +216,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-l TAB t` | Tabelle; fragt nur Spalten, Kopfzeile, Zeilenzahl und Seitenumbruch ab, `?` zeigt Hilfe |
 | `C-l TAB e`, `C-c C-e` | Liste; fragt Art und Anzahl der Punkte ab |
 | `C-c C-j` | `<item>` |
-| `C-l TAB q` | `<q>` mit abgefragtem Text |
+| `C-l TAB q` | `<quote>` mit abgefragtem Text |
 | `C-l TAB y` | `<yhwh/>`; fragt Fall und Schreibung ab |
 | `C-l TAB b` | deutsche und englische Fassung nebeneinander |
 | `C-l TAB s r` | Bibelstelle `<bible/>`, aus der Region oder aus einem Dialog |
@@ -226,9 +226,9 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 Beim Tippen ergänzt der Mode häufige Tags: Aus `<p` und Leerzeichen (oder `<p>`) wird `<p lang="de">`,
 eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elements (meist der von
 `<document>`). Wer doch Attribute schreiben will, tippt `C-q SPC` oder macht es gleich rückgängig. Ebenso bei
-`<block>` und `<heading>`; `<row>` bekommt gleich eine `<cell>`; `<q>`, `<em>`, `<strong>`, `<fn>`,
+`<block>` und `<heading>`; `<row>` bekommt gleich eine `<cell>`; `<quote>`, `<em>`, `<strong>`, `<fn>`,
 `<person>`, `<index>`, `<sc>`, `<code>` und `<cell>` werden gleich geschlossen. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
-`<heading>` mit Titel, `<bl` zu `<block>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
+`<heading>` mit Titel, `<qu` zu `<quote>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
 nichts: Der Rest des Namens und ein `>` oder Leerzeichen danach verschwinden wieder. Welche Tags das
 sind, legt `mhspublish-electric-tags` fest (`nil` schaltet es ab).
 

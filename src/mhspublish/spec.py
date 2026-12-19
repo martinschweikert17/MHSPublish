@@ -11,12 +11,12 @@ TARGETS = ("pdf", "epub")
 YESNO = ("yes", "no")
 
 INLINE = frozenset(
-    "em strong sc sup sub code q fn ref anchor link math num person br span tex "
+    "em strong sc sup sub code quote fn ref anchor link math num person br span tex "
     "cite index use foreign "
     "bible vn hl version hebrew greek translit yhwh".split()
 )
 BLOCKS = frozenset(
-    "p list quote verbatim center right rule pagebreak block minihead toc table figure verse".split()
+    "p list blockquote verbatim center right rule pagebreak block minihead toc table figure verse".split()
 )
 FLOW = INLINE | BLOCKS          # in Listenpunkten, Zitaten, Fußnoten ...
 SECTION = FLOW | {"heading", "bibliography", "printindex", "include"}    # in Abschnitten
@@ -66,7 +66,7 @@ ELEMENTS: dict[str, Element] = {
                attrs={"type": ("bullet", "plain", "number", "alpha", "roman", "terms"),
                       "continue": YESNO, "compact": YESNO, "start": None}),
     "item": _e(FLOW, attrs={"term": None}),
-    "quote": _e(FLOW),
+    "blockquote": _e(FLOW),
     "center": _e(FLOW),
     "right": _e(FLOW),
     "minihead": _e(INLINE),
@@ -87,7 +87,7 @@ ELEMENTS: dict[str, Element] = {
     "bibliography": _e(text=False, attrs={"title": None, "keys": None, "also": None}),
     "printindex": _e(text=False, attrs={"name": None, "title": None}),
     # Im Text
-    "q": _e(INLINE),
+    "quote": _e(INLINE),
     "fn": _e(NOTE),
     "ref": _e(INLINE - {"fn", "ref", "link"}, required=("to",),
               attrs={"to": None, "show": ("full", "number", "title", "page")}),

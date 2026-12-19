@@ -35,7 +35,7 @@ von Hand gedacht.
 
     Erster Absatz.<fn>Eine Fußnote.</fn> Siehe <ref to="kontext"/>.
 
-    Zweiter Absatz mit <q>Zitat</q> und 100 % Sonderzeichen: # $ _ { }
+    Zweiter Absatz mit <quote>Zitat</quote> und 100 % Sonderzeichen: # $ _ { }
 
     <verse ref="Is 7:14" bible="ELB">Darum wird der Herr selbst euch ein Zeichen geben …</verse>
 
@@ -92,7 +92,7 @@ von Hand gedacht.
 |---|---|
 | `<p>` | Absatz (optional) |
 | `<list type="bullet\|number\|alpha\|roman\|terms">` | mit `<item>`; bei `terms`: `<item term="…">`; `continue="yes"` zählt weiter |
-| `<quote>` | abgesetztes Zitat |
+| `<blockquote>` | abgesetztes Zitat |
 | `<table cols="l X X">` | mit `<caption>`, `<row heading="yes">`, `<row>`, `<cell span="2">`; bricht über Seiten um und wiederholt die Kopfzeile. Ohne `cols`: gleich breite Spalten |
 | `<figure src="…" width="80%">` | mit `<caption>` |
 | `<math>` | LaTeX-Formel; `display="yes"` abgesetzt |
@@ -104,7 +104,7 @@ von Hand gedacht.
 | Element | Bedeutung |
 |---|---|
 | `<em>`, `<strong>`, `<sc>`, `<sup>`, `<sub>`, `<code>` | Auszeichnung |
-| `<q>` | Anführungszeichen, beliebig geschachtelt (`\enquote`) |
+| `<quote>` | Anführungszeichen, beliebig geschachtelt (`\enquote`) |
 | `<fn>` | Fußnote; bei mehreren Absätzen automatisch `\pfootnote` |
 | `<ref to="id" show="full\|number\|title\|page"/>` | Querverweis |
 | `<anchor id="…"/>` | Verweisziel ohne Überschrift |
@@ -164,7 +164,7 @@ der deutschen und der englischen Fassung je einmal vorkommen.
 - **Sonderzeichen** `\ { } $ & # % _ ^ ~` werden maskiert. Auch `"`, das mit
   `ngerman` sonst Umlaute erzeugt. (`&` und `<` schreibt man in XML als `&amp;` und `&lt;`.)
 - **Typografie:** `…`, `–`, `—` und geschützte Leerzeichen direkt eingeben; `--` und `---` gehen weiter.
-- **ß:** normal schreiben. Innerhalb von `<q>`, `<quote>` und `<verse>` wird daraus
+- **ß:** normal schreiben. Innerhalb von `<quote>`, `<blockquote>` und `<verse>` wird daraus
   `{\szquoted}`, sonst `{\sz}`; der Modus steht in der Konfiguration.
 - **Überschriften** mit Hebräisch, Griechisch oder Fußnoten: Kurztitel und
   PDF-Lesezeichen werden passend bereinigt.

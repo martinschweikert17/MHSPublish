@@ -91,7 +91,7 @@ class Text(Base):
         self.assertEqual(escape.text("a\u00a0b\u200f"), "a~b")
 
     def test_sz(self):
-        self.assertEqual(self.body("Maß <q>Maß</q>"), r"Ma{\sz} \enquote{Ma{\szquoted}}")
+        self.assertEqual(self.body("Maß <quote>Maß</quote>"), r"Ma{\sz} \enquote{Ma{\szquoted}}")
 
     def test_paragraphs(self):
         self.assertEqual(self.body("\n  a\n  b\n \n  c\n"), "a\nb\n\nc")
@@ -266,6 +266,7 @@ class Stage2(Base):
             ('<table cols="l"><row><cell>a<br/>b</cell></row></table>', "nicht möglich"),
             ('<table><row><cell lang="de">a</cell></row></table>', "<span>"),
             ('<table><tr><td>a</td></tr></table>', "heißt jetzt <row>"),
+            ("<q>a</q>", "heißen jetzt <quote>"),
             ('<table><row heading="yes"><cell>a<fn>b</fn></cell></row><row><cell>c</cell></row></table>', "Kopfzeile"),
             ('<figure src="fehlt.png"/>', "Bild nicht gefunden"),
             ('<figure src="b.png" width="breit"/>', "erlaubt sind Maße"),
@@ -412,7 +413,7 @@ class Bible(Base):
             self.assertTrue(self.tex(xml).rstrip().endswith(tex + "\n\n\\end{document}"), (xml, self.tex(xml)[-300:]))
 
     def test_verse(self):
-        tex = self.tex('<verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <hl>daß</hl> <q>a</q></verse>')
+        tex = self.tex('<verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <hl>daß</hl> <quote>a</quote></verse>')
         self.assertIn("\\begin{\\bibleverseformat}\n\\enquote{\\versenumber{12} \\verseemphasis{da{\\szquoted}} "
                       "\\enquote{a}} (\\biblename{ELB}) ---\n\\ibibleverse{Dt}(28:12)\n\\end{\\bibleverseformat}", tex)
 
@@ -663,7 +664,7 @@ class Web(Base):
                 ("a\n  b\n\n c", "<p>a b</p>\n<p>c</p>"),
                 ("a--b '&lt;&amp;'", "<p>a–b ’&lt;&amp;’</p>"),
                 ("<code>--x '</code>", "<p><code>--x '</code></p>"),
-                ("<q>a <q>b</q></q>", "<p>„a ‚b‘“</p>"),
+                ("<quote>a <quote>b</quote></quote>", "<p>„a ‚b‘“</p>"),
                 ("<p>a<list><item>b</item></list>c</p>", "<p>a</p>\n<ul>\n<li>b</li>\n</ul>\n<p>c</p>"),
                 ("<num>1234567,5</num>", "<p>1\u202f234\u202f567.5</p>"),
                 ('<p only="pdf">a</p><p only="epub">b</p>', "<p>b</p>"),
@@ -672,11 +673,11 @@ class Web(Base):
                 (r"<tex>\vspace{1cm}</tex>a", "<p>a</p>"),
                 ('<list type="terms"><item term="a">b</item></list>', "<dl>\n<dt>a</dt>\n<dd>b</dd>\n</dl>")]:
             self.assertEqual(self.html(xml), html)
-        self.assertEqual(self.html("<q>a</q>", lang="en", attrs='type="article" lang="en"'), "<p>“a”</p>")
+        self.assertEqual(self.html("<quote>a</quote>", lang="en", attrs='type="article" lang="en"'), "<p>“a”</p>")
 
     def test_sz(self):
         for mode, html in (("normal", "Maß „Maß“"), ("aggressive", "Mass „Maß“"), ("radical", "Mass „Mass“")):
-            self.assertEqual(self.html("Maß <q>Maß</q>", conf=self.config(text_sz=mode)), f"<p>{html}</p>")
+            self.assertEqual(self.html("Maß <quote>Maß</quote>", conf=self.config(text_sz=mode)), f"<p>{html}</p>")
 
     def test_numbers_as_in_the_pdf(self):
         h = "<heading{}><title>{}</title>{}</heading>".format
@@ -744,7 +745,7 @@ class Web(Base):
         if bible.known_books():
             self.assertEqual(self.html('<bible ref="Gn 3:1"/>', conf=self.config(bible_names="long")),
                              "<p>Genesis\u00a03,1</p>")
-        html = self.html('<verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <q>a</q></verse>')
+        html = self.html('<verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <quote>a</quote></verse>')
         self.assertEqual(html.replace("\u00a0", " "), '<blockquote class="verse"><p>„<span class="versenumber">12</span> ‚a‘“'
                          " (ELB) — Dtn 28,12</p></blockquote>")
 

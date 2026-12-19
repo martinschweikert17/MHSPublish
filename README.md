@@ -123,9 +123,9 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Inside `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
 | Several files | `include` (`src`) |
 | Structure | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
-| Blocks | `p`, `block`, `quote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Blocks | `p`, `block`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Lists | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `q`, `person`, `num`, `br`, `span` |
+| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `span` |
 | References | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
 | Tables, figures | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (`heading="yes"`: heading row), `cell` (`span`), `figure` (`src`, `width`, `height`), `caption` |
 | Bibliography | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
@@ -184,7 +184,7 @@ appears in the text in another form, for example in a quotation that abbreviates
 differently, and should still be in the index:
 
 ```xml
-<q>as it is written in Gen. 3, 16</q><bible ref="Gn 3:16" show="none"/>
+<quote>as it is written in Gen. 3, 16</quote><bible ref="Gn 3:16" show="none"/>
 ```
 
 ## Emacs

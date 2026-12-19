@@ -12,9 +12,10 @@ _BLANK_LINE = re.compile(r"\n[ \t\r]*\n")
 _HEBREW = re.compile(r"[֐-׿יִ-ﭏ]")
 _GREEK = re.compile(r"[Ͱ-Ͽἀ-῿]")
 _ID = re.compile(r"[A-Za-z0-9_.:-]+\Z")
-_OLD_TABLE = {"tr": " Eine Tabellenzeile heißt jetzt <row>, eine Kopfzeile <row heading=\"yes\">.",
-              "td": " Eine Tabellenzelle heißt jetzt <cell>.",
-              "th": " Überschriften stehen jetzt als <cell> in einer Kopfzeile <row heading=\"yes\">."}
+_RENAMED = {"q": " Anführungszeichen heißen jetzt <quote>, ein eingerücktes Zitat <blockquote>.",
+            "tr": " Eine Tabellenzeile heißt jetzt <row>, eine Kopfzeile <row heading=\"yes\">.",
+            "td": " Eine Tabellenzelle heißt jetzt <cell>.",
+            "th": " Überschriften stehen jetzt als <cell> in einer Kopfzeile <row heading=\"yes\">."}
 _MAX_QUOTES = 4     # wie \usepackage[maxlevel=4]{csquotes}
 
 
@@ -85,7 +86,7 @@ class _Checker:
             if not isinstance(child.tag, str):
                 self.error(el, "Unbekannte Entität.")
             elif child.tag not in spec.ELEMENTS:
-                hint = _OLD_TABLE.get(child.tag) or _similar(child.tag, spec.ELEMENTS)
+                hint = _RENAMED.get(child.tag) or _similar(child.tag, spec.ELEMENTS)
                 self.error(child, f"Unbekanntes Element <{child.tag}>.{hint}")
             elif child.tag not in rule.children:
                 if rule.raw:
@@ -134,8 +135,8 @@ class _Checker:
                 self.error(el, "In einer Liste vom Typ terms braucht <item> das Attribut „term“.")
             if not terms and el.get("term"):
                 self.error(el, "„term“ ist nur in <list type=\"terms\"> möglich.")
-        if el.tag == "q" and sum(1 for a in el.iterancestors("q", "verse")) >= _MAX_QUOTES:
-            self.error(el, f"<q> ist tiefer als {_MAX_QUOTES}-fach verschachtelt.")
+        if el.tag == "quote" and sum(1 for a in el.iterancestors("quote", "verse")) >= _MAX_QUOTES:
+            self.error(el, f"<quote> ist tiefer als {_MAX_QUOTES}-fach verschachtelt.")
 
         if el.tag in ("cell", "column"):
             if el.get("lang") or el.get("only"):
