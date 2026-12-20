@@ -119,7 +119,8 @@ def _from_xml(args) -> int:
     offsets = build.write_files(directory, output.files, args.force)
     parts = [f.name for f in output.files[1:]]
     created = build.write_scripts(directory, name, langs[0])
-    print(f"{name}.tex geschrieben" + (f", {' und '.join(created)} angelegt." if created else "."))
+    both = f" ({' und '.join(langs)})" if len(langs) > 1 else ""  # die .tex enthält immer alle Sprachen
+    print(f"{name}.tex geschrieben{both}" + (f", {' und '.join(created)} angelegt." if created else "."))
     if parts:
         print(f"Teile: {', '.join(parts)} (einzeln setzen: ./go {parts[0].removeprefix(name + '_')})")
     if args.tex:

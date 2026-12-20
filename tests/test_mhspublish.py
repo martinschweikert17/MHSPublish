@@ -1108,6 +1108,7 @@ class Pdf(Base):
                             ("de", ("Altes Testament", "Neues Testament", "Dtn 28,12", "Psalm 23", "gehört dem Jahwe"))):
             code, out = self.run_cli(xml, "--lang", lang)
             self.assertEqual(code, 0, out)
+            self.assertIn("beispiel_bibel.tex geschrieben (de und en)", out)
             text = " ".join(self.pdf_text("beispiel_bibel", lang).split())
             for part in parts:
                 self.assertIn(part, text)
@@ -1133,6 +1134,7 @@ class Pdf(Base):
         code, out = self.run_cli(xml)
         self.assertEqual(code, 1)
         self.assertIn("bei Zeile 4: Undefined control sequence. \\gibtsnicht", out)
+        self.assertIn("Ueber_uns.tex geschrieben, ", out)
         self.assertIn('DOCLANG="en"', (self.dir / "go").read_text())
 
 
