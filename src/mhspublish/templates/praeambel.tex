@@ -75,11 +75,7 @@ numbers=noenddot       % Nummerierungen ohne abschliessenden Punkt
 \pdfstringdefDisableCommands{\def\setquotestyle#1{}} % Anführungszeichen in <foreign>
 \pdfstringdefDisableCommands{\def\,{\space}}         % <thin/> in den Lesezeichen
 
-%% Tilde (~/Ordner) auf der Höhe von + und - statt oben wie ein Akzent;
-%% \fontdimen3 ist in Schreibmaschinenschrift 0, dort sitzt sie schon tiefer
-\DeclareRobustCommand{\lowtilde}{%
-  \raisebox{\ifdim\fontdimen3\font=0pt -.58ex\else -.86ex\fi}[\height][0pt]{\textasciitilde}}
-\pdfstringdefDisableCommands{\let\lowtilde\textasciitilde}
+%% Tilde auf halber Höhe (\lowtilde, siehe mhsdefault.tex) auch in \url und verbatim
 \makeatletter
 \def\UrlTildeSpecial{\do\~{\hbox{\lowtilde}}}     % in \url
 \let\Url@force@Tilde\UrlTildeSpecial
@@ -94,7 +90,7 @@ numbers=noenddot       % Nummerierungen ohne abschliessenden Punkt
 @@INDEX@@@@BIBLE@@%% Gemeinsame Definitionen; \MHSPUBLISH schaltet darin den Teil für MHSPublish ein
 \newcommand{\MHSPUBLISH}{}
 \input{mhsdefault}
-\ifdefined\mhsdefaultready\else
+\ifdefined\lowtilde\else
   \errmessage{mhsdefault.tex ist veraltet (siehe README)}
 \fi
 

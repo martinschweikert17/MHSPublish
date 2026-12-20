@@ -6,7 +6,7 @@ _TEXT = {
     "\\": r"\textbackslash{}",
     "{": r"\textbraceleft{}", "}": r"\textbraceright{}", "$": r"\$", "&": r"\&", "#": r"\#", "%": r"\%", "_": r"\_",
     "^": r"\textasciicircum{}",
-    "~": r"\lowtilde{}",        # auf halber Höhe, siehe praeambel.tex
+    "~": r"\lowtilde{}",        # auf halber Höhe, siehe mhsdefault.tex
     '"': r"\textquotedbl{}",        # mit ngerman sonst Kurzbefehl ("a -> ä)
     "`": r"\textasciigrave{}",
     " ": "~",                  # geschütztes Leerzeichen

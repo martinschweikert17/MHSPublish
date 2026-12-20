@@ -261,6 +261,17 @@
 \DeclareRobustCommand{\ayin}{\textquoteleft}
 
 
+%%% Tilde (~/Ordner) auf der Höhe von + und - statt oben wie ein Akzent
+%% Gebrauch: \lowtilde{}/Ordner
+%% \fontdimen3 ist in Schreibmaschinenschrift 0, dort sitzt sie schon tiefer
+\DeclareRobustCommand{\lowtilde}{%
+  \raisebox{\ifdim\fontdimen3\font=0pt -.58ex\else -.86ex\fi}[\height][0pt]{\textasciitilde}}
+\AtBeginDocument{%             % in den Lesezeichen (nur mit hyperref)
+  \ifdefined\pdfstringdefDisableCommands
+    \pdfstringdefDisableCommands{\let\lowtilde\textasciitilde}%
+  \fi}
+
+
 %%% Wiederkehrende Ausdrücke, je nach Sprache des Dokuments
 %%%
 %%% Sie entstehen erst bei \begin{document} und nur, wenn das Dokument
