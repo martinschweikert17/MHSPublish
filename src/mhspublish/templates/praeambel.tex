@@ -74,6 +74,20 @@ numbers=noenddot       % Nummerierungen ohne abschliessenden Punkt
 }
 \pdfstringdefDisableCommands{\def\setquotestyle#1{}} % Anführungszeichen in <foreign>
 
+%% Tilde (~/Ordner) auf der Höhe von + und - statt oben wie ein Akzent;
+%% \fontdimen3 ist in Schreibmaschinenschrift 0, dort sitzt sie schon tiefer
+\DeclareRobustCommand{\lowtilde}{%
+  \raisebox{\ifdim\fontdimen3\font=0pt -.58ex\else -.86ex\fi}[\height][0pt]{\textasciitilde}}
+\pdfstringdefDisableCommands{\let\lowtilde\textasciitilde}
+\makeatletter
+\def\UrlTildeSpecial{\do\~{\hbox{\lowtilde}}}     % in \url
+\let\Url@force@Tilde\UrlTildeSpecial
+\begingroup \catcode`\~=\active                % in verbatim
+\gdef\mhs@verbatimtilde{\catcode`\~=\active \def~{\lowtilde}}
+\endgroup
+\appto\@noligs{\mhs@verbatimtilde}
+\makeatother
+
 \setcounter{tocdepth}{@@TOCDEPTH@@}          % Hierarchiestufen im Inhaltsverzeichnis
 
 @@INDEX@@@@BIBLE@@%% Gemeinsame Definitionen; \MHSPUBLISH schaltet darin den Teil für MHSPublish ein

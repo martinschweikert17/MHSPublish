@@ -120,6 +120,9 @@ class Text(Base):
         self.assertEqual(self.body("a<fn>b</fn>"), r"a\footnote{b}")
         self.assertIn(r"\pfootnote{b" + "\n\nc}", self.body("a<fn>b\n\nc</fn>"))
 
+    def test_tilde(self):
+        self.assertEqual(self.body("~/a <code>~/b</code>"), r"\lowtilde{}/a \texttt{\lowtilde{}/b}")
+
     def test_verbatim_is_exact(self):
         raw = "  a\\b {x}\n\n    %  ~ß\"'"
         self.assertEqual(self.body(f"<verbatim>\n{raw}\n  </verbatim>"),
@@ -982,6 +985,15 @@ class Pdf(Base):
     def pdf_text(self, name, lang="de"):
         return subprocess.run(["pdftotext", "-layout", self.dir / f"{name}_{lang.upper()}.pdf", "-"],
                               capture_output=True, text=True, check=True).stdout
+
+    def test_tilde_stays_a_tilde(self):
+        (self.dir / "t.xml").write_text(doc(
+            "<heading><title>K ~/k</title>A ~/a <code>~/b</code> <link href=\"http://x.de/~c\"/><index>~/i</index>\n\n"
+            "<verbatim>~/d ~ --</verbatim>\n\n<blockquote><verbatim>~/e</verbatim></blockquote></heading><printindex/>"))
+        self.assertEqual(self.run_cli(self.dir / "t.xml")[0], 0)
+        text = self.pdf_text("t")
+        for expected in ("K ~/k", "A ~/a ~/b http://x.de/~c", "~/d ~ --", "~/e", "~/i"):
+            self.assertIn(expected, text)
 
     def test_sample_with_go(self):
         shutil.copy(SAMPLE, self.dir)
