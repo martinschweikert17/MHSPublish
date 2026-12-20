@@ -656,6 +656,7 @@ if x < 3:
 Im Text: <math>a^2+b^2=c^2</math>, abgesetzt:
 <math display="yes">\frac{a}{b}</math>
 <tex>\vspace{1cm}</tex>
+Das gilt <tex>z.\,B.</tex> auch hier.
 ]]></verbatim>
     Zwischen <code>&lt;![CDATA[</code> und <code>]]&gt;</code> darf alles stehen, auch &lt; und &amp;. Das
     Ergebnis der Formeln: <math>a^2+b^2=c^2</math>, abgesetzt: <math display="yes">\frac{a}{b}</math>
@@ -726,7 +727,8 @@ mhspublish --epub --lang en text.xml    text_EN.epub</verbatim>
     sind wie im PDF. Feinschliff im LaTeX wirkt sich nicht auf das E-Book aus.
 
     Im E-Book gibt es keine Seiten, deshalb entfallen die Register, und statt einer Seitenzahl nennt ein
-    Verweis Nummer und Titel. Auch <code>&lt;tex></code> und schwierige Formeln lassen sich nicht übernehmen;
+    Verweis Nummer und Titel. Aus <code>&lt;tex></code> wird nur Einfaches übernommen, etwa
+    <code>z.\,B.</code>, <code>\textbf{…}</code> oder <code>\ldots</code>. Anderes und schwierige Formeln entfallen;
     <code>mhspublish</code> weist darauf hin. Mit <code>only="pdf"</code> und <code>only="epub"</code> schreibt man
     dann für beide Ausgaben etwas Eigenes.
 

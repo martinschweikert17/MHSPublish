@@ -97,7 +97,7 @@ von Hand gedacht.
 | `<figure src="…" width="80%">` | mit `<caption>` |
 | `<math>` | LaTeX-Formel; `display="yes"` abgesetzt |
 | `<verbatim>` | 1:1 gedruckt, auch mehrzeilig; Inhalt mit `<` oder `&` in `<![CDATA[ … ]]>` |
-| `<tex>` | 1:1 an LaTeX durchgereicht |
+| `<tex>` | 1:1 an LaTeX durchgereicht; Einfaches wie `z.\,B.` auch ins E-Book |
 | `<center>`, `<right>`, `<rule/>`, `<pagebreak/>` | Ausrichtung, Linie, Seitenumbruch |
 
 ### Im Text
@@ -207,8 +207,8 @@ Zuerst las `LaTeX2Ebook` dieselbe `.tex`, die dafür doppelte Fassungen (`\hidef
 `\onlyforltoe`) enthielt. Nach Stufe 5 wurde LaTeX2Ebook übernommen. Seither gibt es zwei Wege:
 
 - **Aus XML:** `htmlwriter` erzeugt HTML, `epub` verpackt es. Die Nummern sind dieselben wie im PDF,
-  die `.tex` enthält keine Zusätze für das E-Book mehr. Register entfallen. Für `<tex>` und schwierige
-  Formeln gibt es einen Hinweis.
+  die `.tex` enthält keine Zusätze für das E-Book mehr. Register entfallen. Für schwierige
+  Formeln und `<tex>` mit mehr als einfachem Text gibt es einen Hinweis.
 - **Aus alten `.tex`:** das Paket `latex2ebook`, gleich im Ergebnis wie das frühere Programm.
 
 ## 10. Technik

@@ -45,6 +45,19 @@ _LAYOUT = re.compile(r"\\(?:[,\-/]|(?:vspace|hspace|needspace|enlargethispage|lo
                      r"|(?:big|med|small)skip|new(?:page|line)|clear(?:double)?page|noindent|par|(?:line|page)break"
                      r"|nobreak|allowbreak|vfill|hfill|raggedbottom|sloppy|fussy)(?![A-Za-z])|%[^\n]*|\s+|\{\}")
 
+# Einfaches LaTeX in <tex>, das auch im E-Book geht
+_TEX_TOKEN = re.compile(
+    r"\\(?P<style>textbf|textit|textsc|texttt|textrm|textnormal|emph)\s*\{(?P<body>(?:[^{}\\]|\\.)*)\}"
+    r"|\\(?P<word>[A-Za-z]+)(?:\{\}|\s+|(?![A-Za-z]))|\\(?P<sign>[^A-Za-z])|\$(?P<math>(?:[^$\\]|\\.)+)\$"
+    r"|(?P<text>[^\\{}$&#^_%~]+)|(?P<tie>~)|(?P<empty>\{\})", re.S)
+_TEX_STYLES = {"textbf": ("<strong>", "</strong>"), "textit": ("<em>", "</em>"), "emph": ("<em>", "</em>"),
+               "textsc": ('<span class="smallcaps">', "</span>"), "texttt": ("<code>", "</code>"),
+               "textrm": ("", ""), "textnormal": ("", "")}
+_TEX_SIGNS = {",": "\u202f", " ": " ", "\n": " ", "%": "%", "&": "&", "#": "#", "_": "_", "$": "$", "{": "{", "}": "}",
+              "-": "", "/": ""}
+_TEX_WORDS = {"ldots": "…", "dots": "…", "textellipsis": "…", "LaTeX": "LaTeX", "TeX": "TeX", "S": "§", "ss": "ß",
+              "textendash": "–", "textemdash": "—", "textasciitilde": "~", "textbackslash": "\\"}
+
 
 @dataclass(frozen=True)
 class Context:
@@ -629,13 +642,41 @@ class _Writer:
         return self._text(spec.PHRASES[self.lang][name], ctx) if define is None else self._inline(define, ctx)
 
     def _el_tex(self, el, ctx):
-        text = re.sub(r"\\((?:La)?TeX)(?![A-Za-z])(?:\{\}|\\ )?", r"\1", el.text or "")
-        rest = _LAYOUT.sub("", text)
-        if rest in ("LaTeX", "TeX"):
-            return self._text(text, ctx)
-        if rest:
+        html = self._simple_tex(el.text or "", ctx)
+        if html is not None:
+            return html
+        if _LAYOUT.sub("", el.text or ""):
             self._note(el, "<tex> fehlt im E-Book; mit only=\"epub\" lässt sich dafür etwas anderes schreiben.")
         return ""
+
+    def _simple_tex(self, tex, ctx):
+        """Einfaches LaTeX wie z.\\,B. als HTML, None bei allem, was darüber hinausgeht."""
+        out, pos = [], 0
+        while pos < len(tex):
+            m = _TEX_TOKEN.match(tex, pos)
+            if not m:
+                return None
+            pos, kind = m.end(), m.lastgroup
+            if m["style"]:
+                style = m["style"]
+                body = self._simple_tex(m["body"], replace(ctx, tt=ctx.tt or style == "texttt"))
+                piece = None if body is None else body.join(_TEX_STYLES[style])
+            elif kind == "word":
+                word = _TEX_WORDS.get(m["word"], spec.PHRASES[self.lang].get(m["word"]))
+                piece = None if word is None else self._text(word, ctx)
+            elif kind == "sign":
+                piece = _TEX_SIGNS.get(m["sign"])
+                piece = None if piece is None else esc(piece, quote=False)
+            elif kind == "math":
+                piece = formula.html(m["math"])
+            elif kind == "text":
+                piece = None if re.search(r"\n\s*\n", m["text"]) else self._text(m["text"], ctx)
+            else:
+                piece = "\u00a0" if kind == "tie" else ""
+            if piece is None:
+                return None
+            out.append(piece)
+        return "".join(out)
 
     def _el_math(self, el, ctx):
         html = formula.html(el.text or "")

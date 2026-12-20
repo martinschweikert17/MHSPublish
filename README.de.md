@@ -200,6 +200,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 
 | Taste | Wirkung |
 |---|---|
+| `C-l t` | `<tex>`, Inhalt geht 1:1 an LaTeX; auch um den Ausdruck am Cursor, etwa `z.\,B.` |
 | `C-l b`, `C-l i` | `<strong>`, `<em>` |
 | `C-l q`, `C-l p` | `<quote>` (vorhandene Anführungszeichen entfallen), `<person>` |
 | `C-l g`, `C-l h` | `<greek>`, `<hebrew>`, die Umschrift kommt von selbst; `C-l h` nimmt statt hebräischer Zeichen auch cjhebrew (`b*:tUlAh`) |

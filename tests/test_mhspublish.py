@@ -837,6 +837,14 @@ class Web(Base):
         self.html(r"<tex>\fbox{a}</tex>")
         self.assertIn("<tex> fehlt", self.out.notes[0])
 
+    def test_simple_tex(self):
+        for tex, html in [
+                (r"z.\,B.", "z.\u202fB."), (r"\textbf{a\,b} \emph{c}", "<strong>a\u202fb</strong> <em>c</em>"),
+                (r"5~\% -- \ldots{} \&amp; &lt;", "5\u00a0% – … &amp; &lt;"), ("$a^2$", "<i>a</i><sup>2</sup>"),
+                (r"{\LaTeX}", None), (r"\LaTeX{} x", "LaTeX x"), (r"\strongno{} 5", "Strong-Nr. 5"), (r"\foo{a}", None),
+                (r"a\\b", None), (r"\vspace{1cm}", None), ("a &amp; b", None)]:
+            self.assertEqual(self.html(f"x<tex>{tex}</tex>y"), f"<p>x{html or ''}y</p>", tex)
+
     def test_index_heading_disappears(self):
         self.assertNotIn("Register", self.html('a<index>b</index><back><heading><title>Register</title><printindex/></heading></back>'))
 
