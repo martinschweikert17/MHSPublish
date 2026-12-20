@@ -133,13 +133,45 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Reusable text | `define` inside `meta`, `use` (`name`); without `define`: `strongno`, `adloc`, `heiden`, in English `epistle`, `Epistle`, in German `frohbotschaftnominativ`, `frohbotschaftdativ` |
 | Other languages | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
 | Bible | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
-| Verbatim | `verbatim` (is printed), `tex` (goes to LaTeX), `math` (`display="yes"`) |
+| Verbatim | `verbatim` (is printed), `tex` (passed through to LaTeX), `math` (`display="yes"`) |
 
 If you have no Hebrew characters at hand, `<hebrew cj="b*:tUlAh"/>` takes the input format of the LaTeX
 package `cjhebrew` instead; the characters for EPUB and HTML are derived from it.
 
 `lang="de"` or `lang="en"` limits any element to one language, `only="pdf"` or `only="epub"` to one
 kind of output. On `<document>`, `lang` is the main language. `<span>` groups pieces of text.
+
+### Reusable text
+
+Reusable text is written once and inserted anywhere with `<use name="…"/>`, in the language of the
+version being made. Some names are built in; add your own with `<define>` inside `<meta>`:
+
+| Name | English | German |
+|---|---|---|
+| `strongno` | Strong's no. | Strong-Nr. |
+| `adloc` | ad loc. | zur Stelle |
+| `heiden` | gentiles | Heiden |
+| `frohbotschaftnominativ` | – | gute Nachricht |
+| `frohbotschaftdativ` | – | guten Nachricht |
+| `epistle`, `Epistle` | epistle, Epistle | – |
+
+```xml
+<document type="article" lang="de">
+  <meta>
+    <title lang="de">Jungfrau</title>
+    <title lang="en">Virgin</title>
+    <define name="heiden" lang="de">Nationen</define>
+    <define name="nt" lang="de">Neues Testament</define>
+    <define name="nt" lang="en">New Testament</define>
+  </meta>
+
+  <use name="strongno"/> H1330, <use name="heiden"/>, <use name="nt"/>
+</document>
+```
+
+The English version reads “Strong’s no. H1330, gentiles, New Testament”, the German one “Strong-Nr.
+H1330, Nationen, Neues Testament”. `strongno` is built in, `heiden` is replaced for the German
+version only, and `nt` is new.
 
 ### Bible references
 

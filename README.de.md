@@ -119,7 +119,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Textbausteine | `define` in `meta`, `use` (`name`); ohne `define`: `strongno`, `adloc`, `heiden`, `frohbotschaftnominativ`, `frohbotschaftdativ`, englisch `epistle`, `Epistle` |
 | Fremdsprache | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
 | Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
-| 1:1 | `verbatim` (wird gedruckt), `tex` (geht an LaTeX), `math` (`display="yes"`) |
+| 1:1 | `verbatim` (wird gedruckt), `tex` (wird an LaTeX durchgereicht), `math` (`display="yes"`) |
 
 Hat man keine hebräischen Zeichen zur Hand, genügt `<hebrew cj="b*:tUlAh"/>` in der Schreibweise des
 LaTeX-Pakets `cjhebrew`; die Zeichen für EPUB und HTML entstehen daraus.
@@ -127,6 +127,38 @@ LaTeX-Pakets `cjhebrew`; die Zeichen für EPUB und HTML entstehen daraus.
 `lang="de"` oder `lang="en"` beschränkt jedes Element auf eine Sprache, `only="pdf"` oder
 `only="epub"` auf eine Ausgabeart. Bei `<document>` ist `lang` die Hauptsprache. `<span>`
 fasst Textstücke zusammen.
+
+### Textbausteine
+
+Ein Textbaustein steht an einer Stelle und wird mit `<use name="…"/>` überall eingesetzt, in der Sprache
+der jeweiligen Fassung. Einige gibt es schon, eigene legt man mit `<define>` in `<meta>` an:
+
+| Name | Deutsch | Englisch |
+|---|---|---|
+| `strongno` | Strong-Nr. | Strong's no. |
+| `adloc` | zur Stelle | ad loc. |
+| `heiden` | Heiden | gentiles |
+| `frohbotschaftnominativ` | gute Nachricht | – |
+| `frohbotschaftdativ` | guten Nachricht | – |
+| `epistle`, `Epistle` | – | epistle, Epistle |
+
+```xml
+<document type="article" lang="de">
+  <meta>
+    <title lang="de">Jungfrau</title>
+    <title lang="en">Virgin</title>
+    <define name="heiden" lang="de">Nationen</define>
+    <define name="nt" lang="de">Neues Testament</define>
+    <define name="nt" lang="en">New Testament</define>
+  </meta>
+
+  <use name="strongno"/> H1330, <use name="heiden"/>, <use name="nt"/>
+</document>
+```
+
+Das ergibt deutsch „Strong-Nr. H1330, Nationen, Neues Testament“ und englisch „Strong’s no. H1330,
+gentiles, New Testament“. `strongno` ist schon da, `heiden` wird hier nur für die deutsche Fassung
+ersetzt, `nt` ist neu.
 
 ### Bibelstellen
 
