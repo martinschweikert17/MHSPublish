@@ -177,7 +177,10 @@ Eine Leerzeile beginnt einen neuen Absatz.
 
         Eine Leerzeile beginnt einen neuen Absatz.</blockquote>
 
-      <code>&lt;sc></code> setzt Kapitälchen, <code>&lt;num></code> Zahlen. Absätze kann man auch
+      <code>&lt;sc></code> setzt Kapitälchen, <code>&lt;num></code> Zahlen. Farbigen Text macht
+      <code>&lt;color name="blue"></code>; möglich sind <code>red</code>, <code>green</code>, <code>blue</code>,
+      <code>cyan</code>, <code>magenta</code>, <code>orange</code>, <code>brown</code>, <code>violet</code>,
+      <code>teal</code> und <code>gray</code>. Absätze kann man auch
       ausdrücklich mit <code>&lt;p></code> auszeichnen; nötig ist das nur, um einen einzelnen
       Absatz auf eine Sprache zu beschränken.
     </heading>
@@ -215,6 +218,20 @@ Er sagte: <quote>Das steht <quote>so</quote> geschrieben.</quote>
         <blockquote>Ein längeres Zitat wird eingerückt.</blockquote></blockquote>
       <code>&lt;quote></code> wählt die Anführungszeichen nach Sprache und Verschachtelung,
       <code>&lt;blockquote></code> rückt ein längeres Zitat ein.
+    </heading>
+
+    <heading>
+      <title>Absätze mit Einzug</title>
+      Ob Absätze durch Abstand oder durch Einzug getrennt sind, legt <code>paragraphs</code> in den
+      Einstellungen fest (<ref to="einstellungen"/>). <code>&lt;paragraphs></code> schaltet für einen Teil des Textes um:
+      <verbatim><![CDATA[
+<paragraphs style="indented">
+Der erste Absatz beginnt ohne Einzug.
+
+Ab dem zweiten ist die erste Zeile eingerückt, der Abstand entfällt.
+</paragraphs>
+]]></verbatim>
+      Auch Überschriften dürfen darin stehen. <code>style="spaced"</code> schaltet umgekehrt auf Abstand.
     </heading>
 
     <heading id="verweise">
@@ -454,6 +471,11 @@ Text dazwischen.
       der Textbreite, <code>height</code> ein Maß. Bilder mit Beschriftung sucht sich LaTeX an einer
       passenden Stelle in der Nähe. Deshalb verweist man besser darauf
       (<code>&lt;ref to="verlauf"/></code>: <ref to="verlauf"/>), als <quote>im folgenden Bild</quote> zu schreiben.
+
+      Ganze Seiten aus einem anderen PDF, zum Beispiel einem Scan, nimmt <code>&lt;pdfpages></code> auf:
+      <verbatim>&lt;pdfpages src="scan.pdf" pages="1-3,5"/></verbatim>
+      Ohne <code>pages</code> erscheinen alle Seiten; <code>rotate="90"</code> dreht sie gegen den Uhrzeigersinn
+      (auch <code>180</code> und <code>270</code>). Im E-Book werden daraus Bilder.
     </heading>
   </heading>
 
@@ -474,6 +496,8 @@ Nur der Titel: <cite key="MUSTER" show="title"/>.
         Als Fußnote.<cite key="GRAMMATIK" note="yes"/>
         Nur der Titel: <cite key="MUSTER" show="title"/>.</blockquote>
       <code>show="full"</code> druckt die vollständige Angabe.
+      <code>ad loc.</code> in <code>at</code> steht von selbst kursiv, weitere solche Angaben nennt
+      <code>italic</code> in den Einstellungen.
 
       Das Verzeichnis steht gewöhnlich im Anhang:
       <verbatim><![CDATA[
@@ -643,6 +667,8 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
     einer Datei auf der Ebene von Teil oder Kapitel eine eigene <code>.tex</code>. Nach einem
     vollständigen Lauf geht es dann schneller, nur diesen Teil zu setzen:
     <verbatim>mhspublish --tex buch.xml &amp;&amp; ./go anfang</verbatim>
+    Mit <code>part="yes"</code> bei <code>&lt;include></code> geht das auch bei Dateien unterhalb der Kapitelebene.
+    Ein solcher Teil beginnt immer eine neue Seite. <code>part="no"</code> verhindert die eigene Datei.
     Pfade in <code>&lt;include></code> gelten ab der einbindenden Datei, Bilder und <code>.bib</code> ab
     dem Hauptdokument.
   </heading>
@@ -692,6 +718,7 @@ file = literatur.bib</verbatim>
       <row><cell/><cell><code>spacing</code></cell><cell><code>1</code>: Zeilenabstand als Faktor</cell></row>
       <row><cell><code>[literature]</code></cell><cell><code>file</code></cell><cell><code>literatur.bib</code>; mehrere durch Komma</cell></row>
       <row><cell/><cell><code>style</code></cell><cell><code>authortitle</code>: Stil von <code>biblatex</code></cell></row>
+      <row><cell/><cell><code>italic</code></cell><cell><code>ad loc.</code>: Angaben in <code>at</code>, die kursiv stehen; mehrere durch Komma</cell></row>
       <row><cell><code>[bible]</code></cell><cell><code>yhwh</code></cell><cell><code>Jahwe</code>, <code>JHWH</code>, <code>HERR</code>, <code>hebrew</code></cell></row>
       <row><cell/><cell><code>names</code></cell><cell><code>short</code> (Gen), <code>long</code> (Genesis)</cell></row>
       <row><cell/><cell><code>version</code></cell><cell><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung <code>&lt;version/></code></cell></row>

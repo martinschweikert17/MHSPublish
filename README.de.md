@@ -107,13 +107,13 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 |---|---|
 | Dokument | `meta`, `preamble` (eigenes LaTeX), `front`, `back` |
 | Angaben in `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
-| Mehrere Dateien | `include` (`src`), `block` (äußerstes Element einer eingebundenen Datei mit mehreren Überschriften) |
+| Mehrere Dateien | `include` (`src`, `part="yes"`: auch unterhalb von Kapiteln mit `./go` einzeln setzbar, beginnt eine neue Seite), `block` (äußerstes Element einer eingebundenen Datei mit mehreren Überschriften) |
 | Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
-| Blöcke | `p`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Blöcke | `p`, `paragraphs` (`style="indented\|spaced"`: Absätze darin mit Einzug bzw. Abstand), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `hyphen`, `thin` (schmales Leerzeichen: `z.<thin/>B.`), `span` |
+| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (schmales Leerzeichen: `z.<thin/>B.`), `span` |
 | Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
-| Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption` |
+| Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption`, `pdfpages` (Seiten aus einem anderen PDF: `src`, `pages="1-3,5"`, `rotate`) |
 | Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
 | Register | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
 | Textbausteine | `define` in `meta`, `use` (`name`); eingebaut: `strongno`, `adloc`, `heiden`, `frohbotschaftnominativ`, `frohbotschaftdativ`, englisch `epistle`, `Epistle` |
@@ -377,6 +377,7 @@ emphasis = italic    # <hl> kursiv
 | | `spacing` | `1` | Zeilenabstand in Tabellen als Faktor, z. B. `1.5` | alle |
 | `[literature]` | `file` | `literatur.bib` | `.bib`-Dateien, mehrere durch Komma; gesucht neben dem Dokument und in `~/texmf` | alle |
 | | `style` | `authortitle` | Stil von `biblatex` | PDF |
+| | `italic` | `ad loc.` | Angaben in `at`, die kursiv stehen, mehrere durch Komma: `ad loc., passim` | alle |
 | `[bible]` | `yhwh` | `Jahwe` | Gottesname `<yhwh/>`: `Jahwe`, `JHWH`, `HERR`, `hebrew` (hebräische Schrift) | alle |
 | | `names` | `short` | Bibelbücher: `short` (Gen), `long` (Genesis); nur im Deutschen | alle |
 | | `version` | `short` | Übersetzung `<version/>`: `short` (ELB), `long` (Elberfelder); `long="yes"` bzw. `long="no"` am Element weicht davon ab | alle |

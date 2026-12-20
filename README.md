@@ -121,13 +121,13 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 |---|---|
 | Document | `meta`, `preamble` (your own LaTeX), `front`, `back` |
 | Inside `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
-| Several files | `include` (`src`), `block` (outermost element of an included file with several headings) |
+| Several files | `include` (`src`, `part="yes"`: `./go` can typeset it alone, also below chapter level; starts a new page), `block` (outermost element of an included file with several headings) |
 | Structure | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
-| Blocks | `p`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Blocks | `p`, `paragraphs` (`style="indented\|spaced"`: paragraphs inside are indented or spaced), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Lists | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `hyphen`, `thin` (narrow no-break space: `z.<thin/>B.`), `span` |
+| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (narrow no-break space: `z.<thin/>B.`), `span` |
 | References | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
-| Tables, figures | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (`heading="yes"`: heading row), `cell` (`span`), `figure` (`src`, `width`, `height`), `caption` |
+| Tables, figures | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (`heading="yes"`: heading row), `cell` (`span`), `figure` (`src`, `width`, `height`), `caption`, `pdfpages` (pages of another PDF: `src`, `pages="1-3,5"`, `rotate`) |
 | Bibliography | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
 | Index | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
 | Reusable text | `define` inside `meta`, `use` (`name`); built in: `strongno`, `adloc`, `heiden`, in English `epistle`, `Epistle`, in German `frohbotschaftnominativ`, `frohbotschaftdativ` |
@@ -282,6 +282,7 @@ emphasis = italic    # <hl> in italics
 | | `spacing` | `1` | line spacing in tables as a factor, e.g. `1.5` | all |
 | `[literature]` | `file` | `literatur.bib` | `.bib` files, separated by commas; searched next to the document and in `~/texmf` | all |
 | | `style` | `authortitle` | `biblatex` style | PDF |
+| | `italic` | `ad loc.` | words in `at` set in italics, separated by commas: `ad loc., passim` | all |
 | `[bible]` | `yhwh` | `Jahwe` | the divine name `<yhwh/>`: `Jahwe`, `JHWH`, `HERR`, `hebrew` (Hebrew script) | all |
 | | `names` | `short` | names of biblical books: `short` (Gen), `long` (Genesis); German only | all |
 | | `version` | `short` | translation `<version/>`: `short` (ELB), `long` (Elberfelder); `long="yes"` or `long="no"` on the element overrides it | all |

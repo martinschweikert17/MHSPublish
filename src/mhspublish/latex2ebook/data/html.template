@@ -305,6 +305,15 @@
       text-align: left;
     }
 
+    /* <paragraphs style="indented"> */
+    p.indented {
+      text-indent: 1.5em;
+    }
+
+    p.tight {
+      margin-bottom: 0;
+    }
+
     /* Last paragraph of any inline footnote: restore standard bottom gap */
     p.fn-inline-end {
       margin-bottom: 0.8em;

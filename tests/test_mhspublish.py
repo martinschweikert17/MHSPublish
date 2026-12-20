@@ -318,6 +318,34 @@ class Stage2(Base):
         self.assertIn("\\includegraphics[width=0.5\\linewidth]{b.png}\n\\caption{C}\\label{f}", tex)
         self.assertIn("\\figurename~\\ref{f}", tex)
 
+    def test_version_in_index(self):
+        self.assertIn("\\idx{ELB@\\biblename{ELB}}", self.full('a<index><version key="ELB"/></index>'))
+
+    def test_paragraphs(self):
+        tex = self.full('A\n\n<paragraphs style="indented">B\n\nC</paragraphs>\n\nD')
+        self.assertIn("A\n\n\\begingroup\n\\noindent\\setparagraphsindented\nB\n\nC\n\\par\\endgroup\n\nD", tex)
+        tex = self.full('<paragraphs style="indented"><list><item>B</item></list></paragraphs>')
+        self.assertIn("\\begingroup\n\\setparagraphsindented\n\\begin{itemize}", tex)
+        self.assertIn("\\setparagraphsseparated", self.full('<paragraphs style="spaced">B</paragraphs>'))
+
+    def test_italic_in_cite(self):
+        (self.dir / "literatur.bib").write_text("@book{KEY, title={T}}")
+        self.assertIn("\\cite[\\textit{ad loc.} 3]{KEY}", self.full('<cite key="KEY" at="ad loc. 3"/>'))
+
+    def test_color(self):
+        self.assertIn("a \\textcolor{blue}{b \\textit{c}}", self.full('a <color name="blue">b <em>c</em></color>'))
+        self.assertIn("erlaubt ist red", self.check('<color name="pink">b</color>')[0])
+
+    def test_pdfpages(self):
+        (self.dir / "s.pdf").write_bytes(b"")
+        tex = self.full('<pdfpages src="s.pdf" pages="1-3, 5" rotate="270"/><pdfpages src="s.pdf"/>')
+        self.assertIn("\\includepdf[pages={1-3,5},angle=270]{s.pdf}\n\n\\includepdf[pages={-}]{s.pdf}", tex)
+        self.assertIn("\\usepackage{pdfpages}", tex)
+        self.assertNotIn("pdfpages", self.full("a"))
+        for attrs, message in [('src="s.pdf" pages="1-"', "Bereiche wie"), ('src="t.pdf"', "nicht gefunden"),
+                               ('src="b.png"', "nur PDF")]:
+            self.assertIn(message, self.check(f"<pdfpages {attrs}/>")[0])
+
     def test_citations(self):
         tex = self.full('<cite key="KEY" at="S. 1"/><cite key="KEY" note="yes"/><cite key="KEY" show="title"/>'
                         '<back><bibliography/><bibliography keys="K2" title="S"/></back>')
@@ -685,6 +713,7 @@ class Manual(Base):
     def write_files(self):
         sample = SAMPLE.parent / "artikel"
         shutil.copy(sample / "bild.png", self.dir)
+        (self.dir / "scan.pdf").write_bytes(b"")
         shutil.copy(sample / "beispiel.bib", self.dir / "literatur.bib")
         (self.dir / "kapitel").mkdir()
         (self.dir / "kapitel" / "anfang.xml").write_text("<heading><title>A</title>b</heading>")
@@ -826,6 +855,18 @@ class Web(Base):
         self.assertEqual(html.replace("\u00a0", " "), '<blockquote class="verse"><p>„<span class="versenumber">12</span> ‚a‘“'
                          " (ELB) — Dtn 28,12</p></blockquote>")
 
+    def test_paragraphs(self):
+        html = self.html('A\n\n<paragraphs style="indented">B\n\nC\n\n<heading><title>T</title>E\n\nF</heading>'
+                         '</paragraphs><heading><title>U</title>G\n\nH</heading>')
+        for part in ("<p>A</p>\n<p class=\"tight\">B</p>\n<p class=\"indented\">C</p>",
+                     "<p class=\"tight\">E</p>\n<p class=\"indented\">F</p>", "<p>G</p>\n<p>H</p>"):
+            self.assertIn(part, html)
+        self.assertNotIn("\ue005", html)
+
+    def test_italic_in_cite(self):
+        (self.dir / "literatur.bib").write_text("@book{KEY, title={T}}")
+        self.assertIn(", <em>ad loc.</em> 3", self.html('<cite key="KEY" at="ad loc. 3"/>'))
+
     def test_literature(self):
         (self.dir / "a.bib").write_text("@book{K-1,\n author={Alt, A. and Neu, B.}, title={T \\& U}, shorttitle={S},\n"
                                         " location={Bern}, year={1999}}\n@misc{K2, title={W}}\n@book{K3, editor={Zeh, Z.}, title={X}}\n")
@@ -959,6 +1000,17 @@ class Include(Base):
         self.assertIn("\\chapter{E}\n\n\\section{I}\n\nx", out.files[1].text)
         self.assertIn(("k/innen.xml", 1), out.files[1].mapping.values())
 
+    def test_part_below_chapter(self):
+        self.write("a.xml", "<block><heading><title>E</title>x</heading></block>")
+        body = '<heading><title>K</title><include src="a.xml" {}/></heading>'
+        book = 'type="book" top="chapter"'
+        out = writer.write(self.root(doc(body.format('part="yes"'), book)), self.config(), "buch")
+        self.assertIn("\\include{buch_a}", out.text)
+        self.assertIn("\\section{E}", out.files[1].text)
+        self.assertEqual(self.errors(body.format('part="yes"'), book), [])
+        self.assertEqual(len(writer.write(self.root(doc('<include src="a.xml" part="no"/>', book)), self.config()).files), 1)
+        self.assertIn('part="yes" ist hier nicht', self.errors(body.format('part="yes" lang="de"'), book)[0])
+
     def test_inline(self):
         self.write("a.xml", "<heading><title>E</title>x</heading>")
         for body, attrs in [('<include src="a.xml"/>', 'type="article"'),
@@ -1020,6 +1072,27 @@ class Pdf(Base):
         text = self.pdf_text("t")
         for expected in ("K ~/k", "A ~/a ~/b http://x.de/~c", "~/d ~ --", "~/e", "~/i"):
             self.assertIn(expected, text)
+
+    def test_pdfpages_and_color(self):
+        (self.dir / "s.tex").write_text("\\documentclass{article}\\begin{document}Eins\\newpage Zwei\\newpage Drei\\end{document}")
+        subprocess.run(["pdflatex", "-interaction=batchmode", "s"], cwd=self.dir, capture_output=True, check=True)
+        xml = self.dir / "farbe.xml"
+        xml.write_text(doc('<heading><title>Titel <color name="red">rot</color></title>a <pdfpages src="s.pdf" '
+                           'pages="2-3" rotate="90"/></heading>'))
+        code, out = self.run_cli(xml)
+        self.assertEqual(code, 0, out)
+        text = self.pdf_text("farbe")
+        self.assertIn("Titel rot", text)
+        self.assertNotIn("Token not allowed", (self.dir / "farbe_DE.log").read_text(errors="replace"))
+        self.assertNotIn("Eins", text)
+        self.assertIn("Drei", text)
+        self.assertEqual(self.run_cli(xml, "--html", "--epub")[0], 0)
+        html = (self.dir / "farbe_DE.html").read_text()
+        self.assertIn('<span style="color: #ff0000">rot</span>', html)
+        self.assertEqual(html.count("data:image/png"), 2)
+        xml.write_text(xml.read_text().replace(' pages="2-3"', ""))
+        self.run_cli(xml, "--html")
+        self.assertEqual((self.dir / "farbe_DE.html").read_text().count("data:image/png"), 3)
 
     def test_sample_with_go(self):
         shutil.copy(SAMPLE, self.dir)

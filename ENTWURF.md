@@ -84,7 +84,7 @@ von Hand gedacht.
 | `<meta>` | `title`, `subtitle`, `author`, `year`, `legal`, `contact`, `dedication`, `publisher`, `description`, `keywords` (werden zu `\fmtitle` usw.) |
 | `<front>`, `<back>` | Vorspann, Anhang (optional); dazwischen steht der Hauptteil ohne eigenes Element |
 | `<toc/>` | Inhaltsverzeichnis; bei Büchern automatisch, falls nicht angegeben |
-| `<include href="teil1.xml"/>` | Teil aus eigener Datei |
+| `<include src="teil1.xml"/>` | Teil aus eigener Datei; `part="yes"`: auch unterhalb von Kapiteln einzeln setzbar |
 | `<define name="…">`, `<use name="…"/>` | eigener Textbaustein, ersetzt Makros wie `\heiden` |
 
 ### Blöcke
@@ -95,6 +95,8 @@ von Hand gedacht.
 | `<blockquote>` | abgesetztes Zitat |
 | `<table cols="l X X">` | mit `<caption>`, `<row heading="yes">`, `<row>`, `<cell span="2">`; bricht über Seiten um und wiederholt die Kopfzeile. Ohne `cols`: gleich breite Spalten |
 | `<figure src="…" width="80%">` | mit `<caption>` |
+| `<paragraphs style="indented">…</paragraphs>` | Absätze darin mit Einzug statt Abstand, `spaced` umgekehrt; ohne Angabe gilt `paragraphs` aus der ini |
+| `<pdfpages src="…" pages="1-3,5">` | ganze Seiten aus einem anderen PDF (`\includepdf`); `rotate="90\|180\|270"` |
 | `<math>` | LaTeX-Formel; `display="yes"` abgesetzt |
 | `<verbatim>` | 1:1 gedruckt, auch mehrzeilig; Inhalt mit `<` oder `&` in `<![CDATA[ … ]]>` |
 | `<tex>` | 1:1 an LaTeX durchgereicht; Einfaches wie `z.\,B.` auch ins E-Book |
@@ -104,6 +106,7 @@ von Hand gedacht.
 | Element | Bedeutung |
 |---|---|
 | `<em>`, `<strong>`, `<sc>`, `<sup>`, `<sub>`, `<code>` | Auszeichnung |
+| `<color name="red">` | farbiger Text (`\textcolor`) |
 | `<quote>` | Anführungszeichen, beliebig geschachtelt (`\enquote`) |
 | `<fn>` | Fußnote; bei mehreren Absätzen automatisch `\pfootnote` |
 | `<ref to="id" show="full\|number\|title\|page"/>` | Querverweis |

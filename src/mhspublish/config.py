@@ -30,7 +30,8 @@ OPTIONS = {
         "justify": ("left", ("left", "full")),
         "spacing": ("1", re.compile(r"[1-9](\.\d+)?\Z")),
     },
-    "literature": {"file": ("literatur.bib", None), "style": ("authortitle", None)},
+    "literature": {"file": ("literatur.bib", None), "style": ("authortitle", None),
+                   "italic": ("ad loc.", None)},
     "bible": {
         "yhwh": ("Jahwe", ("Jahwe", "JHWH", "HERR", "hebrew")),
         "names": ("short", ("short", "long")),
@@ -104,6 +105,12 @@ class Config:
         if not path.is_file():
             raise ConfigError(f"Datei nicht gefunden: {path} (Einstellung {key} in [{section}])")
         return path
+
+    def split_italic(self, at: str) -> list[str]:
+        """Stellenangabe eines Zitats zerlegen; jedes zweite Stück steht kursiv."""
+        words = [re.escape(" ".join(w.split())) for w in self("literature", "italic").split(",") if w.strip()]
+        words.sort(key=len, reverse=True)
+        return re.split(rf"(?<!\w)({'|'.join(words)})(?!\w)", at) if words else [at]
 
     def bib_files(self) -> list[str]:
         return [f.strip() for f in self("literature", "file").split(",") if f.strip()]

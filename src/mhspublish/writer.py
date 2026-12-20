@@ -154,6 +154,7 @@ class _Writer:
             PAPER=conf("document", "paper"), FONTSIZE=conf("document", "fontsize"),
             TWOSIDE="twoside,               % zweiseitig" if conf("document", "twoside") == "yes"
             else "oneside,               % einseitig",
+            PDFPAGES="\\usepackage{pdfpages}             % \\includepdf\n" if root.find(".//pdfpages") is not None else "",
             SZ=self._sz_mode(), FOREIGN=self._foreign_languages(), BIBLATEX=self._biblatex(),
             INDEX=self._registers(), TOCDEPTH=conf("document", "tocdepth"),
             PARAGRAPHS="separated" if conf("document", "paragraphs") == "spaced" else "indented",
@@ -323,7 +324,7 @@ class _Writer:
         body = mark + getattr(self, "_el_" + el.tag)(el, inner)
         if langs:
             return _PAR + self._wrap_block(el, _finish(body)) + _PAR
-        if el.tag in ("heading", "p", "block", "minihead", "toc", "pagebreak", "rule", "table", "figure",
+        if el.tag in ("heading", "p", "block", "paragraphs", "minihead", "toc", "pagebreak", "rule", "table", "figure", "pdfpages",
                       "bibliography", "printindex", "include"):
             return _PAR + body + _PAR
         return _BRK + body + _BRK
@@ -387,6 +388,16 @@ class _Writer:
 
     def _el_block(self, el, ctx):
         return self._raw(el, ctx)
+
+    def _el_paragraphs(self, el, ctx):
+        indented = el.get("style") == "indented"
+        first = next((x for x in el if x.tag != "anchor"), None)
+        # Der erste Absatz steht ohne Einzug und mit dem bisherigen Abstand nach oben
+        text = (el.text or "").strip(_WS) or first is not None and (
+            first.tag in spec.INLINE or first.tag == "p" and not spec.only_tokens(first)[0])
+        start = "\\noindent" if indented and text else ""
+        return (f"\\begingroup\n{start}\\setparagraphs{'indented' if indented else 'separated'}\n"
+                f"{self.content(el, ctx)}\n\\par\\endgroup")
 
     def _environment(self, name, el, ctx):
         return f"\\begin{{{name}}}\n{self.content(el, ctx)}\n\\end{{{name}}}"
@@ -539,6 +550,11 @@ class _Writer:
         short = f"[{{{plain}}}]" if plain != caption else ""
         return f"\\begin{{figure}}[htbp]\n\\centering\n{image}\n\\caption{short}{{{caption}}}{label}\n\\end{{figure}}"
 
+    def _el_pdfpages(self, el, ctx):
+        pages = re.sub(r"\s", "", el.get("pages") or "-")       # - steht für alle Seiten
+        angle = f",angle={el.get('rotate')}" if el.get("rotate") else ""
+        return f"\\includepdf[pages={{{pages}}}{angle}]{{{el.get('src')}}}"
+
     # -------------------------------------------------- Literatur und Register
 
     def _el_bibliography(self, el, ctx):
@@ -612,6 +628,9 @@ class _Writer:
     def _el_code(self, el, ctx):
         return f"\\texttt{{{self._inline(el, replace(ctx, tt=True))}}}"
 
+    def _el_color(self, el, ctx):
+        return f"\\textcolor{{{el.get('name')}}}{{{self._inline(el, ctx)}}}"
+
     def _el_quote(self, el, ctx):
         return f"\\enquote{{{self._inline(el, replace(ctx, quoted=True))}}}"
 
@@ -643,7 +662,8 @@ class _Writer:
         if ctx.plain and el.get("note") == "yes":
             return ""
         keys = ",".join(el.get("key").split())
-        at = self._esc(el.get("at") or "", ctx)
+        at = "".join(f"\\textit{{{self._esc(s, ctx)}}}" if i % 2 else self._esc(s, ctx)
+                     for i, s in enumerate(self.config.split_italic(el.get("at") or "")))
         at = f"[{{{at}}}]" if "]" in at else f"[{at}]" if at else ""
         command = {"title": "citetitle", "full": "fullcite"}.get(el.get("show"), "cite")
         out = f"\\{command}{at}{{{keys}}}"
@@ -820,6 +840,8 @@ def _plain_text(el) -> str:
         return bible.romanize(el.text) if el.tag == "greek" else el.get("cj") or bible.to_cjhebrew(el.text)
     if el.tag == "yhwh":
         return "Jahwe"
+    if el.tag == "version":
+        return el.get("key")
     if el.tag in spec.PHRASE_TAGS:
         phrase = spec.PHRASES[el.getroottree().getroot().get("lang", "de")].get(el.tag, el.tag)
         return f"{phrase} {el.text or ''}".strip()

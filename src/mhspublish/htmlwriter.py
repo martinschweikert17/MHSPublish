@@ -21,7 +21,7 @@ from mhspublish.config import Config
 from mhspublish.latex2ebook import bib, literature
 from mhspublish.latex2ebook.personal_settings import _JHWH_COMMANDS as YHWH
 
-_PAR, _BLOCK, _SPLIT, _TOC = "\ue001", "\ue002", "\ue003", "\ue004"
+_PAR, _BLOCK, _SPLIT, _TOC, _MODE = "\ue001", "\ue002", "\ue003", "\ue004", "\ue005"
 _WS = " \t\r\n"
 _INVISIBLE = re.compile("[\u200e\u200f\ufeff\ue000-\ue0ff]")
 _TAG = re.compile(r"<(/?)([a-z0-9]+)\b[^>]*?(/?)>")
@@ -64,6 +64,7 @@ class Context:
     level: int = -1
     region: str = "main"
     quoted: bool = False        # in einem Zitat (für ß)
+    indented: bool = False      # Absätze mit Einzug statt Abstand
     depth: int = 0              # Verschachtelung der Anführungszeichen
     foreign: str = ""           # Sprache in <foreign>, wenn sie eigene Anführungszeichen hat
     tt: bool = False
@@ -261,7 +262,7 @@ class _Writer:
                 html = handler(child, ctx)
                 if child.tag in spec.INLINE:
                     out.append(html)
-                elif child.tag in ("p", "block", "include", "heading"):
+                elif child.tag in ("p", "block", "include", "heading", "paragraphs"):
                     out.append(_PAR + html + _PAR)      # noch nicht in Absätze geteilt
                 elif html:
                     out.append(self._block(html))
@@ -391,6 +392,11 @@ class _Writer:
 
     _el_block = _el_include = _el_p
 
+    def _el_paragraphs(self, el, ctx):
+        indented = el.get("style") == "indented"
+        return (self._block(_MODE + "01"[indented]) + self._raw(el, replace(ctx, indented=indented))
+                + self._block(_MODE + "01"[ctx.indented]))
+
     def _el_blockquote(self, el, ctx):
         return f"<blockquote>{self._flow(el, replace(ctx, quoted=True))}</blockquote>"
 
@@ -505,16 +511,30 @@ class _Writer:
             return f"<div>{image}</div>"
         return f"<figure{self._ident(el)}>{image}" + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>"
 
-    def _image(self, el) -> str:
+    def _el_pdfpages(self, el, ctx):
+        path = self.config.directory / el.get("src")
+        numbers = []
+        for first, _, last in (p.strip().partition("-") for p in (el.get("pages") or "").split(",") if p):
+            first, last = int(first), int(last or first)
+            numbers += range(first, last + 1) if first <= last else range(first, last - 1, -1)
+        images = [self._image(el, n) for n in numbers or range(1, _pdf_page_count(path) + 1)]
+        turn = {"90": "rotate(-90deg) scale(0.7)", "180": "rotate(180deg)", "270": "rotate(90deg) scale(0.7)"}.get(
+            el.get("rotate"))           # verkleinert, weil sich der Platz für das Bild nicht mitdreht
+        turn = f' style="transform: {turn};"' if turn else ""
+        return "\n".join(f'<figure><img src="{esc(src)}" alt=""{turn}/></figure>' for src in images if src)
+
+    def _image(self, el, page=1) -> str:
         src = el.get("src")
-        if src in self.image_names:
-            return self.image_names[src]
+        if (src, page) in self.image_names:
+            return self.image_names[src, page]
         path, suffix = self.config.directory / src, Path(src).suffix.lower()
         name = quote(src)
         if suffix == ".pdf":                # kann kein Lesegerät anzeigen
-            data = _pdf_to_png(path)
+            data = _pdf_to_png(path, page)
             if data is None:
-                self._note(el, "PDF-Bilder brauchen das Programm pdftocairo; im E-Book steht nur die Beschriftung.")
+                self._note(el, f"Seite {page} von {src} fehlt im E-Book: Sie lässt sich nicht umwandeln."
+                           if shutil.which("pdftocairo") else
+                           "PDF-Bilder brauchen das Programm pdftocairo; im E-Book steht nur die Beschriftung.")
                 return ""
             name, suffix = "data:image/png;base64," + base64.b64encode(data).decode("ascii"), ".png"
         elif self.target == "epub":
@@ -522,7 +542,7 @@ class _Writer:
         if self.target == "epub":
             name = f"bild{len(self.images) + 1}{suffix}"
             self.images[name] = data
-        self.image_names[src] = name
+        self.image_names[src, page] = name
         return name
 
     # -------------------------------------------------- Literatur und Register
@@ -581,7 +601,11 @@ class _Writer:
         elif re.fullmatch(r"\d+(?:\s*[-–,]+\s*\d+)+", at):
             at = f"{self.words['pages']}\u00a0{at}"
             at = re.sub(r"(?<=\d)\s*[-–]+\s*(?=\d)", "–", at)
-        return "; ".join(out) + (f", {self._text(at, ctx)}" if at else "")
+        return "; ".join(out) + (f", {self._italic(at, ctx)}" if at else "")
+
+    def _italic(self, at, ctx) -> str:
+        return "".join(f"<em>{self._text(s, ctx)}</em>" if i % 2 else self._text(s, ctx)
+                       for i, s in enumerate(self.config.split_italic(at)))
 
     def _authors(self, entry) -> str:
         """Wie biblatex: bis zu drei Namen, sonst der erste und „u. a.“"""
@@ -600,6 +624,9 @@ class _Writer:
         if el.tag in _SIMPLE:
             return f"<{_SIMPLE[el.tag]}>{text}</{_SIMPLE[el.tag]}>"
         return f'<span class="{_SPANS[el.tag]}">{text}</span>'
+
+    def _el_color(self, el, ctx):
+        return f'<span style="color: {spec.COLORS[el.get("name")]}">{self._raw(el, ctx)}</span>'
 
     def _el_span(self, el, ctx):
         return self._raw(el, ctx)
@@ -832,7 +859,22 @@ class _Writer:
 
 
 def _join(pieces) -> str:
-    return "\n".join(f"<p>{html}</p>" if kind == "p" else html for kind, html in pieces)
+    """Absätze mit Einzug (<paragraphs style="indented">) bekommen Klassen; _MODE schaltet um."""
+    out, indented, first = [], False, False
+    for kind, html in pieces:
+        if html.startswith(_MODE):
+            indented = first = html == _MODE + "1"
+        elif kind == "p":
+            out.append(("p", ["indented"] if indented and not first else [], html))
+            first = False
+        else:
+            out.append((kind, [], html))
+            first = indented and re.match(r"<h\d|<p class=\"minihead", html) is not None
+    for (_, before, _), (_, classes, _) in zip(out, out[1:]):
+        if "indented" in classes:
+            before.append("tight")          # kein Abstand zum eingerückten Absatz
+    return "\n".join((f'<p class="{" ".join(c)}">' if c else "<p>") + f"{html}</p>" if kind == "p" else html
+                     for kind, c, html in out)
 
 
 def _entities(s: str) -> str:
@@ -847,8 +889,17 @@ def _roman(n: int) -> str:
     return out
 
 
-def _pdf_to_png(path: Path) -> bytes | None:
+def _pdf_page_count(path: Path) -> int:
+    if not shutil.which("pdfinfo"):
+        return 1
+    run = subprocess.run(["pdfinfo", str(path)], capture_output=True, text=True, errors="replace")
+    m = re.search(r"^Pages:\s+(\d+)", run.stdout, re.M)
+    return int(m[1]) if m else 1
+
+
+def _pdf_to_png(path: Path, page: int = 1) -> bytes | None:
     if not shutil.which("pdftocairo"):
         return None
-    run = subprocess.run(["pdftocairo", "-png", "-r", "200", "-singlefile", str(path), "-"], capture_output=True)
-    return run.stdout if run.returncode == 0 else None
+    run = subprocess.run(["pdftocairo", "-png", "-r", "200", "-f", str(page), "-singlefile",
+                          str(path), "-"], capture_output=True)
+    return run.stdout if run.returncode == 0 and run.stdout else None

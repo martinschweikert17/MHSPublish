@@ -21,7 +21,7 @@ PHRASES = {
 PHRASE_TAGS = tuple(dict.fromkeys(name for phrases in PHRASES.values() for name in phrases))
 
 INLINE = frozenset(
-    "em strong sc sup sub code quote fn ref anchor link math num person br hyphen thin span tex "
+    "em strong sc sup sub code color quote fn ref anchor link math num person br hyphen thin span tex "
     "cite index use foreign "
     "bible vn hl version hebrew greek translit yhwh".split()
 ) | set(PHRASE_TAGS)
@@ -29,12 +29,15 @@ BLOCKS = frozenset(
     "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse".split()
 )
 FLOW = INLINE | BLOCKS          # in Listenpunkten, Zitaten, Fußnoten ...
-SECTION = FLOW | {"heading", "bibliography", "printindex", "include"}    # in Abschnitten
+SECTION = FLOW | {"heading", "bibliography", "printindex", "include", "pdfpages", "paragraphs"}    # in Abschnitten
 CELL = FLOW - {"table", "toc", "pagebreak", "rule", "minihead"}
 NOTE = FLOW - {"fn", "table", "figure", "toc", "pagebreak", "minihead"}
 # Sprachen für <foreign>: Kürzel -> babel-Name
 FOREIGN = {"de": "ngerman", "en": "english", "fr": "french", "la": "latin", "it": "italian",
            "es": "spanish", "nl": "dutch"}
+# Farben für <color> mit den Werten des LaTeX-Pakets xcolor
+COLORS = {"red": "#ff0000", "green": "#00ff00", "blue": "#0000ff", "cyan": "#00ffff", "magenta": "#ff00ff",
+          "orange": "#ff8000", "brown": "#bf8040", "violet": "#800080", "teal": "#008080", "gray": "#808080"}
 META = (
     "title subtitle author year publisher legal contact dedication description keywords"
 ).split()
@@ -71,7 +74,8 @@ ELEMENTS: dict[str, Element] = {
     # Blöcke
     "p": _e(INLINE | {"list"}),
     "block": _e(SECTION),                  # nur als äußerstes Element einer Datei für <include>
-    "include": _e({"heading", "block"}, text=False, attrs={"src": None}, required=("src",)),
+    "paragraphs": _e(SECTION, attrs={"style": ("spaced", "indented")}, required=("style",)),
+    "include": _e({"heading", "block"}, text=False, attrs={"src": None, "part": YESNO}, required=("src",)),
     "list": _e({"item"}, text=False,
                attrs={"type": ("bullet", "plain", "number", "alpha", "roman", "terms"),
                       "continue": YESNO, "compact": YESNO, "start": None}),
@@ -94,10 +98,12 @@ ELEMENTS: dict[str, Element] = {
     "cell": _e(CELL, attrs={"span": None}),
     "figure": _e({"caption"}, text=False, required=("src",),
                  attrs={"src": None, "width": None, "height": None, "id": None}),
+    "pdfpages": _e(text=False, attrs={"src": None, "pages": None, "rotate": ("90", "180", "270")}, required=("src",)),
     "bibliography": _e(text=False, attrs={"title": None, "keys": None, "also": None}),
     "printindex": _e(text=False, attrs={"name": None, "title": None}),
     # Im Text
     "quote": _e(INLINE),
+    "color": _e(INLINE, attrs={"name": tuple(COLORS)}, required=("name",)),
     "fn": _e(NOTE),
     "ref": _e(INLINE - {"fn", "ref", "link"}, required=("to",),
               attrs={"to": None, "show": ("full", "number", "title", "page")}),
@@ -147,6 +153,7 @@ DEEPEST_NUMBERED = {"scrbook": "subsection", "scrreprt": "subsection", "scrartcl
 
 COLUMN = re.compile(r"([lcrXCRJ]|\d+(\.\d+)?(cm|mm|em))\Z")
 FACTOR = re.compile(r"[1-9](\.\d+)?\Z")
+PAGES = re.compile(r"[1-9]\d*(-[1-9]\d*)?(,\s*[1-9]\d*(-[1-9]\d*)?)*\Z")
 SIZE = re.compile(r"\d+(\.\d+)?(cm|mm|em|pt|%)\Z")
 
 
@@ -333,15 +340,20 @@ def source(el, main: str) -> str:
 def is_part(el) -> bool:
     """Wird dieses <include> eine eigene .tex-Datei, die go einzeln setzen kann?
 
+    Von selbst ab der Ebene Kapitel aufwärts, darunter mit part="yes".
     \\include beginnt eine neue Seite, kann nicht verschachtelt werden und nicht in
     einem Makroargument (Sprachblock) stehen.
     """
     above = list(el.iterancestors())
     root = above[-1]
-    if doc_class(root) == "scrartcl" or any(x.get("lang") or x.get("only") for x in [el, *above[:-1]]):
+    if el.get("part") == "no" or any(x.get("lang") or x.get("only") for x in [el, *above[:-1]]):
         return False
     if any(x.tag not in ("front", "back", "heading", "block", "include") or x.tag == "include" and is_part(x)
            for x in above[:-1]):
+        return False
+    if el.get("part") == "yes":
+        return True
+    if doc_class(root) == "scrartcl":
         return False
     region = next((x.tag for x in above if x.tag in ("front", "back")), None)
     level = (top_level(root, region) if region else top_level(root)) + sum(x.tag == "heading" for x in above)

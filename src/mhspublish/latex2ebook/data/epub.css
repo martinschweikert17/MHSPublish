@@ -281,6 +281,15 @@ p.pfootnote-inline-continuation {
   text-align: left;
 }
 
+/* <paragraphs style="indented"> */
+p.indented {
+  text-indent: 1.5em;
+}
+
+p.tight {
+  margin-bottom: 0;
+}
+
 p.fn-inline-end {
   margin-bottom: 0.8em;
 }

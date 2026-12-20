@@ -152,6 +152,8 @@ class _Checker:
             self._table(el)
         if el.tag == "figure":
             self._figure(el)
+        if el.tag == "pdfpages":
+            self._pdfpages(el)
         if el.tag in ("table", "figure") and el.get("id") and el.find("caption") is None:
             self.error(el, f"<{el.tag}> mit id braucht eine <caption>, sonst gibt es keine Nummer zum Verweisen.")
         if el.tag in ("define", "use") and not re.match(r"[A-Za-z]+\Z", el.get("name") or "x"):
@@ -159,7 +161,7 @@ class _Checker:
         if el.tag in ("index", "printindex") and not re.match(r"[a-z]+\Z", el.get("name", "general")):
             self.error(el, f"name=\"{el.get('name')}\": erlaubt sind nur die Buchstaben a-z.")
         if el.tag == "index" and not "".join(el.itertext()).strip() and not any(
-                child.tag in ("yhwh", "use", *spec.PHRASE_TAGS) for child in el.iterdescendants()):
+                child.tag in ("yhwh", "use", "version", *spec.PHRASE_TAGS) for child in el.iterdescendants()):
             self.error(el, "<index> ist leer.")
         if el.tag == "cite":
             if el.get("note") == "yes" and (any(True for _ in el.iterancestors("fn", "caption", "index"))
@@ -296,9 +298,23 @@ class _Checker:
         elif src and not src.lower().endswith((".pdf", ".png", ".jpg", ".jpeg")):
             self.error(el, f"Bildformat wird von pdfLaTeX nicht unterstützt: {src} (möglich: pdf, png, jpg)")
 
+    def _pdfpages(self, el):
+        src, pages = el.get("src") or "", el.get("pages")
+        if re.search(r"[%#{}\\~$&^]", src):
+            self.error(el, f"Der Dateiname „{src}“ enthält Zeichen, die LaTeX nicht verträgt.")
+        elif src and not src.lower().endswith(".pdf"):
+            self.error(el, f"<pdfpages> bindet nur PDF-Dateien ein, nicht {src}; für Bilder gibt es <figure>.")
+        elif src and not (self.config.directory / src).is_file():
+            self.error(el, f"PDF nicht gefunden: {src}")
+        if pages is not None and not spec.PAGES.match(pages):
+            self.error(el, f"pages=\"{pages}\": erlaubt sind Seiten und Bereiche wie 1-3,5. Ohne „pages“ erscheinen alle.")
+
     def parts(self):
         names = {}
         for el in self.root.iter("include"):
+            if el.get("part") == "yes" and not spec.is_part(el):
+                self.error(el, "part=\"yes\" ist hier nicht möglich: nicht in einem anderen Teil, nicht in einem Element "
+                               "mit „lang“ oder „only“ und nur direkt in einer Überschrift, <front>, <back> oder <document>.")
             if spec.is_part(el):
                 name = build.part_name("", Path(el.get("src")))
                 if name in names:
@@ -390,7 +406,7 @@ class _Checker:
                     self._heading(child, level + 1)
                     if child.find("title") is not None:
                         state["after"] = child
-                elif child.tag in ("block", "include"):
+                elif child.tag in ("block", "include", "paragraphs"):
                     self._walk(child, level, state)
                 elif child.tag in ("front", "back"):
                     self._section(child, spec.top_level(self.root, child.tag) - 1)
