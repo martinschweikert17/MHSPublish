@@ -445,7 +445,7 @@ Text dazwischen.
         <row><cell><code>float="no"</code></cell><cell>bleibt genau an dieser Stelle, <code>yes</code>: darf gleiten</cell></row>
       </table>
       Ohne <code>split</code> und <code>float</code> entscheidet <code>mhspublish</code> selbst: Lange Tabellen (über 12
-      Zeilen oder viel Text) gehen über mehrere Seiten. Kurze bleiben zusammen; mit Beschriftung dürfen sie
+      Zeilen, viel Text oder hohe Zeilen) gehen über mehrere Seiten. Kurze bleiben zusammen; mit Beschriftung dürfen sie
       wie Bilder an den Anfang oder das Ende einer Seite gleiten. Tabellen mit Fußnoten gleiten nie. Daraus
       ergibt sich auch die Umgebung im LaTeX: <code>tabular</code>, <code>tabularx</code>, <code>longtable</code>
       oder <code>xltabular</code>.

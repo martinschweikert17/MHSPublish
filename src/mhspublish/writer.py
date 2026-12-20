@@ -290,6 +290,8 @@ class _Writer:
                 tail = tail.lstrip(_WS)         # _el_br endet schon mit einem Zeilenwechsel
                 if tail[:1] in ("[", "*"):
                     tail = "{}" + tail      # sonst Argument von \\
+                elif tail[:1] in ("~", "\u00a0"):
+                    tail = "\\null" + tail   # am Zeilenanfang verschwindet ein festes Leerzeichen sonst
             out.append(tail)
         return "".join(out)
 
@@ -470,7 +472,8 @@ class _Writer:
         # Kurze Tabellen bleiben auf einer Seite; lange müssen umbrechen können
         split = el.get("split") == "yes" or not el.get("split") and el.get("float") != "yes" and (
             len(rows) > _KEEP_ROWS or el.find(".//figure") is not None
-            or len(" ".join("".join(el.itertext()).split())) > _KEEP_CHARS)
+            or len(" ".join("".join(el.itertext()).split())) > _KEEP_CHARS
+            or _table_lines(rows, cols, float(el.get("spacing") or self.config("tables", "spacing"))) > _KEEP_LINES)
         floating = el.get("float") == "yes" or bool(caption) and el.get("float") != "no"
         long = split or spec.has_notes(el) or bool(caption) and not floating
 
@@ -894,7 +897,14 @@ def _span_column(cols, grid, first) -> str:
 _NOT_IN_TOC = ("fn", "anchor", "index", "cite", "bible")
 
 # Bis zu dieser Größe werden Tabellen nicht auf zwei Seiten verteilt
-_KEEP_ROWS, _KEEP_CHARS = 12, 1000
+_KEEP_ROWS, _KEEP_CHARS, _KEEP_LINES = 12, 1000, 30
+
+
+def _table_lines(rows, cols, spacing) -> float:
+    """Geschätzte Höhe in Zeilen: In schmalen Spalten braucht auch wenig Text viel Platz."""
+    chars = 80 / len(cols)
+    return sum(max((-(-len(" ".join("".join(c.itertext()).split())) // (chars * spec.span(c))) or 1) for c in row)
+               + spacing - 1 for row in rows)
 
 LEVEL_CHAPTER = spec.LEVELS.index("chapter")
 

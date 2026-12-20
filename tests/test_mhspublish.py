@@ -318,6 +318,16 @@ class Stage2(Base):
         self.assertIn("\\includegraphics[width=0.5\\linewidth]{b.png}\n\\caption{C}\\label{f}", tex)
         self.assertIn("\\figurename~\\ref{f}", tex)
 
+    def test_high_tables_may_break(self):
+        row = "<row>" + f"<cell>{'Wort ' * 8}</cell>" * 3 + "</row>"
+        self.assertNotIn("\\keeprow", self.full(f'<table cols="X X X" split="no">{row}</table>'))
+        for spacing, keep in (("1", True), ("3", False)):
+            tex = self.full(f'<table cols="X X X" spacing="{spacing}"><caption>C</caption>{row * 8}</table>')
+            self.assertEqual(keep, "begin{table}" in tex or "\\keeprow" in tex, spacing)
+
+    def test_indent_after_br(self):
+        self.assertIn("\\\\\n\\null~~b", self.full("a<br/>\u00a0\u00a0b"))
+
     def test_version_in_index(self):
         self.assertIn("\\idx{ELB@\\biblename{ELB}}", self.full('a<index><version key="ELB"/></index>'))
 
