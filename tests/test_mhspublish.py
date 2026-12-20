@@ -1047,6 +1047,14 @@ class Include(Base):
         errors = self.errors('<include src="k/a.xml"/><include src="l/a.xml"/>', 'type="book"')
         self.assertIn("dieselbe .tex-Datei", errors[0])
 
+    def test_part_named_after_document(self):
+        self.assertEqual("buch_eins", build.part_name("buch", Path("eins.xml")))
+        self.assertEqual("buch_eins", build.part_name("buch", Path("k/buch_eins.xml")))
+        self.assertEqual("buch_buchung", build.part_name("buch", Path("buchung.xml")))
+        for name in ("a.xml", "x_a.xml"):       # das Dokument heißt x.xml
+            self.write(name, "<heading><title>E</title>x</heading>")
+        self.assertIn("dieselbe .tex-Datei", self.errors('<include src="a.xml"/><include src="x_a.xml"/>', 'type="book"')[0])
+
     def test_space_before_declaration(self):
         self.assertIn("darf nichts stehen", self.read_errors(' <?xml version="1.0"?><document/>')[0])
 

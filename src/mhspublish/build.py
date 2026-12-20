@@ -26,7 +26,8 @@ def base_name(xml: Path) -> str:
 
 def part_name(name: str, xml: Path) -> str:
     """Name eines Teils wie bei neues_projekt; go findet ihn auch über die Kurzform."""
-    return f"{name}_{base_name(xml)}"
+    part = base_name(xml)
+    return part if part.startswith(f"{name}_") else f"{name}_{part}"    # buch_eins.xml heißt schon richtig
 
 
 def _hash(body: str) -> str:

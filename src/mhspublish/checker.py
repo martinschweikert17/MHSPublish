@@ -310,13 +310,13 @@ class _Checker:
             self.error(el, f"pages=\"{pages}\": erlaubt sind Seiten und Bereiche wie 1-3,5. Ohne „pages“ erscheinen alle.")
 
     def parts(self):
-        names = {}
+        names, document = {}, build.base_name(Path(self.filename))
         for el in self.root.iter("include"):
             if el.get("part") == "yes" and not spec.is_part(el):
                 self.error(el, "part=\"yes\" ist hier nicht möglich: nicht in einem anderen Teil, nicht in einem Element "
                                "mit „lang“ oder „only“ und nur direkt in einer Überschrift, <front>, <back> oder <document>.")
             if spec.is_part(el):
-                name = build.part_name("", Path(el.get("src")))
+                name = build.part_name(document, Path(el.get("src")))
                 if name in names:
                     self.error(el, f"{el.get('src')} und {names[name]} ergäben dieselbe .tex-Datei. "
                                    "Jeder Teil braucht einen eigenen Namen.")
