@@ -652,7 +652,14 @@ class _Writer:
         return out
 
     def _el_use(self, el, ctx):
-        return f"{{\\{el.get('name')}}}"
+        return f"{{\\{spec.phrase_name(el)}}}"
+
+    _el_adloc = _el_heiden = _el_epistle = _el_Epistle = _el_use
+    _el_frohbotschaftnominativ = _el_frohbotschaftdativ = _el_use
+
+    def _el_strongno(self, el, ctx):
+        number = self._inline(el, ctx).strip()
+        return self._el_use(el, ctx) + (f"~{number}" if number else "")
 
     def _el_foreign(self, el, ctx):
         name = spec.FOREIGN[el.get("language")]
@@ -813,6 +820,9 @@ def _plain_text(el) -> str:
         return bible.romanize(el.text) if el.tag == "greek" else el.get("cj") or bible.to_cjhebrew(el.text)
     if el.tag == "yhwh":
         return "Jahwe"
+    if el.tag in spec.PHRASE_TAGS:
+        phrase = spec.PHRASES[el.getroottree().getroot().get("lang", "de")].get(el.tag, el.tag)
+        return f"{phrase} {el.text or ''}".strip()
     if el.tag in ("hyphen", "thin"):
         return "-" if el.tag == "hyphen" else " "
     return (el.text or "") + "".join(_plain_text(child) + (child.tail or "") for child in el)

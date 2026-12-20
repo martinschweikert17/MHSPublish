@@ -116,7 +116,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption` |
 | Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
 | Register | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
-| Textbausteine | `define` in `meta`, `use` (`name`); ohne `define`: `strongno`, `adloc`, `heiden`, `frohbotschaftnominativ`, `frohbotschaftdativ`, englisch `epistle`, `Epistle` |
+| Textbausteine | `define` in `meta`, `use` (`name`); eingebaut: `strongno`, `adloc`, `heiden`, `frohbotschaftnominativ`, `frohbotschaftdativ`, englisch `epistle`, `Epistle` |
 | Fremdsprache | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
 | Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
 | 1:1 | `verbatim` (wird gedruckt), `tex` (wird an LaTeX durchgereicht), `math` (`display="yes"`) |
@@ -130,10 +130,11 @@ fasst Textstücke zusammen.
 
 ### Textbausteine
 
-Ein Textbaustein steht an einer Stelle und wird mit `<use name="…"/>` überall eingesetzt, in der Sprache
-der jeweiligen Fassung. Einige gibt es schon, eigene legt man mit `<define>` in `<meta>` an:
+Ein Textbaustein steht an einer Stelle und wird überall eingesetzt, in der Sprache der jeweiligen Fassung. Einige
+gibt es schon als Element, etwa `<heiden/>`; `<strongno>` nimmt die Nummer auf. Eigene legt man mit
+`<define>` in `<meta>` an und setzt sie mit `<use name="…"/>` ein:
 
-| Name | Deutsch | Englisch |
+| Element | Deutsch | Englisch |
 |---|---|---|
 | `strongno` | Strong-Nr. | Strong's no. |
 | `adloc` | zur Stelle | ad loc. |
@@ -152,7 +153,7 @@ der jeweiligen Fassung. Einige gibt es schon, eigene legt man mit `<define>` in 
     <define name="nt" lang="en">New Testament</define>
   </meta>
 
-  <use name="strongno"/> H1330, <use name="heiden"/>, <use name="nt"/>
+  <strongno>H1330</strongno>, <heiden/>, <use name="nt"/>
 </document>
 ```
 

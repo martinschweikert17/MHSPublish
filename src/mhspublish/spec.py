@@ -10,11 +10,21 @@ LANGS = ("de", "en")
 TARGETS = ("pdf", "epub")
 YESNO = ("yes", "no")
 
+# Textbausteine, die es ohne <define> gibt, auch als Element: <heiden/>, <strongno>H1330</strongno>.
+# Im LaTeX stehen sie in mhsdefault.tex
+PHRASES = {
+    "de": {"strongno": "Strong-Nr.", "adloc": "zur Stelle", "heiden": "Heiden",
+           "frohbotschaftnominativ": "gute Nachricht", "frohbotschaftdativ": "guten Nachricht"},
+    "en": {"strongno": "Strong's no.", "adloc": "ad loc.", "heiden": "gentiles",
+           "epistle": "epistle", "Epistle": "Epistle"},
+}
+PHRASE_TAGS = tuple(dict.fromkeys(name for phrases in PHRASES.values() for name in phrases))
+
 INLINE = frozenset(
     "em strong sc sup sub code quote fn ref anchor link math num person br hyphen thin span tex "
     "cite index use foreign "
     "bible vn hl version hebrew greek translit yhwh".split()
-)
+) | set(PHRASE_TAGS)
 BLOCKS = frozenset(
     "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse".split()
 )
@@ -25,13 +35,6 @@ NOTE = FLOW - {"fn", "table", "figure", "toc", "pagebreak", "minihead"}
 # Sprachen für <foreign>: Kürzel -> babel-Name
 FOREIGN = {"de": "ngerman", "en": "english", "fr": "french", "la": "latin", "it": "italian",
            "es": "spanish", "nl": "dutch"}
-# Textbausteine, die es ohne <define> gibt; im LaTeX stehen sie in mhsdefault.tex
-PHRASES = {
-    "de": {"strongno": "Strong-Nr.", "adloc": "zur Stelle", "heiden": "Heiden",
-           "frohbotschaftnominativ": "gute Nachricht", "frohbotschaftdativ": "guten Nachricht"},
-    "en": {"strongno": "Strong's no.", "adloc": "ad loc.", "heiden": "gentiles",
-           "epistle": "epistle", "Epistle": "Epistle"},
-}
 META = (
     "title subtitle author year publisher legal contact dedication description keywords"
 ).split()
@@ -109,8 +112,10 @@ ELEMENTS: dict[str, Element] = {
                attrs={"key": None, "at": None, "note": YESNO, "show": ("short", "title", "full")}),
     "index": _e(INLINE - {"fn", "index", "anchor", "ref", "cite", "br", "tex", "bible", "vn"},
                 attrs={"name": None, "sort": None}),
-    "define": _e(INLINE - {"fn", "index", "anchor", "use"}, attrs={"name": None}, required=("name",)),
+    "define": _e(INLINE - {"fn", "index", "anchor", "use", *PHRASE_TAGS}, attrs={"name": None}, required=("name",)),
     "use": _e(text=False, attrs={"name": None}, required=("name",)),
+    **{name: _e(**_EMPTY) for name in PHRASE_TAGS},
+    "strongno": _e(INLINE - {"strongno"}),      # mit der Nummer darin oder leer
     "foreign": _e(INLINE, attrs={"language": tuple(FOREIGN)}, required=("language",)),
 }
 _SHOW = ("both", "original", "translit")
@@ -303,6 +308,11 @@ def _dashes(root) -> None:
         for child in children:
             walk(child)
     walk(root)
+
+
+def phrase_name(el) -> str | None:
+    """Name des Textbausteins, für den <use> oder ein Element wie <heiden/> steht."""
+    return el.get("name") if el.tag == "use" else el.tag if el.tag in PHRASE_TAGS else None
 
 
 def doc_langs(root) -> list[str]:

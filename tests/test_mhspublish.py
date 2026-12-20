@@ -350,6 +350,15 @@ class Stage2(Base):
         errors = checker.check(self.root(doc('<use name="epistle"/>')), "x.xml")
         self.assertIn("nicht definiert (Fassung de)", errors[0])
 
+    def test_phrase_elements(self):
+        self.assertEqual(self.body("<strongno>H1330</strongno>, <strongno/>, <heiden/>"),
+                         r"{\strongno}~H1330, {\strongno}, {\heiden}")
+        self.assertIn(r"\idx{Strong-Nr. H1@{\strongno}~H1}", self.body("a<index><strongno>H1</strongno></index>"))
+        self.assertIn(r"\idx{Heiden@{\heiden}}", self.body("a<index><heiden/></index>"))
+        errors = checker.check(self.root(doc("<epistle/><index><heiden/></index>")), "x.xml")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("„epistle“ ist nicht definiert (Fassung de)", errors[0])
+
     def test_config_global_and_local(self):
         """Das Beispiel aus der README: Die lokale Datei ergänzt die globale Wert für Wert."""
         (self.dir / ".config").mkdir()
@@ -736,6 +745,11 @@ class Web(Base):
         self.assertEqual(self.html('<use name="strongno"/>'), "<p>Strong-Nr.</p>")
         self.assertEqual(self.html('<use name="strongno"/>', lang="en", attrs='type="article" lang="en"'), "<p>Strong’s no.</p>")
         self.assertEqual(self.html('<use name="heiden"/>', meta='<title>T</title><define name="heiden">Nationen</define>'),
+                         "<p>Nationen</p>")
+        self.assertEqual(self.html("<strongno>H1330</strongno> <adloc/>"), "<p>Strong-Nr.\u00a0H1330 zur Stelle</p>")
+        self.assertEqual(self.html("<strongno>H1330</strongno> <Epistle/>", lang="en", attrs='type="article" lang="en"'),
+                         "<p>Strong’s no.\u00a0H1330 Epistle</p>")
+        self.assertEqual(self.html("<heiden/>", meta='<title>T</title><define name="heiden">Nationen</define>'),
                          "<p>Nationen</p>")
 
     def test_sz(self):

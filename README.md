@@ -130,7 +130,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Tables, figures | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (`heading="yes"`: heading row), `cell` (`span`), `figure` (`src`, `width`, `height`), `caption` |
 | Bibliography | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
 | Index | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
-| Reusable text | `define` inside `meta`, `use` (`name`); without `define`: `strongno`, `adloc`, `heiden`, in English `epistle`, `Epistle`, in German `frohbotschaftnominativ`, `frohbotschaftdativ` |
+| Reusable text | `define` inside `meta`, `use` (`name`); built in: `strongno`, `adloc`, `heiden`, in English `epistle`, `Epistle`, in German `frohbotschaftnominativ`, `frohbotschaftdativ` |
 | Other languages | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
 | Bible | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
 | Verbatim | `verbatim` (is printed), `tex` (passed through to LaTeX), `math` (`display="yes"`) |
@@ -143,10 +143,11 @@ kind of output. On `<document>`, `lang` is the main language. `<span>` groups pi
 
 ### Reusable text
 
-Reusable text is written once and inserted anywhere with `<use name="…"/>`, in the language of the
-version being made. Some names are built in; add your own with `<define>` inside `<meta>`:
+Reusable text is written once and inserted anywhere, in the language of the version being made. Some
+pieces are built in as elements, such as `<heiden/>`; `<strongno>` takes the number. Add your own with
+`<define>` inside `<meta>` and insert them with `<use name="…"/>`:
 
-| Name | English | German |
+| Element | English | German |
 |---|---|---|
 | `strongno` | Strong's no. | Strong-Nr. |
 | `adloc` | ad loc. | zur Stelle |
@@ -165,7 +166,7 @@ version being made. Some names are built in; add your own with `<define>` inside
     <define name="nt" lang="en">New Testament</define>
   </meta>
 
-  <use name="strongno"/> H1330, <use name="heiden"/>, <use name="nt"/>
+  <strongno>H1330</strongno>, <heiden/>, <use name="nt"/>
 </document>
 ```
 

@@ -274,16 +274,17 @@ Die Franzosen sagen <foreign language="fr">c’est la vie</foreign>.
   Der <use name="verein"/> lädt ein.
 </document>
 ]]></verbatim>
-      Einige Ausdrücke gibt es ohne <code>&lt;define></code>. Ein eigenes
+      Einige Ausdrücke gibt es schon als Element, zum Beispiel <code>&lt;heiden/></code>. Die Strong-Nummer
+      steht darin: <code>&lt;strongno>H1330&lt;/strongno></code> ergibt <strongno>H1330</strongno>. Ein eigenes
       <code>&lt;define></code> mit demselben Namen geht vor:
       <table cols="l l l">
-        <row heading="yes"><cell>name</cell><cell>deutsch</cell><cell>englisch</cell></row>
-        <row><cell><code>strongno</code></cell><cell>Strong-Nr.</cell><cell>Strong's no.</cell></row>
-        <row><cell><code>adloc</code></cell><cell>zur Stelle</cell><cell>ad loc.</cell></row>
-        <row><cell><code>heiden</code></cell><cell>Heiden</cell><cell>gentiles</cell></row>
-        <row><cell><code>frohbotschaftnominativ</code></cell><cell>gute Nachricht</cell><cell>–</cell></row>
-        <row><cell><code>frohbotschaftdativ</code></cell><cell>guten Nachricht</cell><cell>–</cell></row>
-        <row><cell><code>epistle</code>, <code>Epistle</code></cell><cell>–</cell><cell>epistle, Epistle</cell></row>
+        <row heading="yes"><cell>Element</cell><cell>deutsch</cell><cell>englisch</cell></row>
+        <row><cell><code>&lt;strongno/></code></cell><cell>Strong-Nr.</cell><cell>Strong's no.</cell></row>
+        <row><cell><code>&lt;adloc/></code></cell><cell>zur Stelle</cell><cell>ad loc.</cell></row>
+        <row><cell><code>&lt;heiden/></code></cell><cell>Heiden</cell><cell>gentiles</cell></row>
+        <row><cell><code>&lt;frohbotschaftnominativ/></code></cell><cell>gute Nachricht</cell><cell>–</cell></row>
+        <row><cell><code>&lt;frohbotschaftdativ/></code></cell><cell>guten Nachricht</cell><cell>–</cell></row>
+        <row><cell><code>&lt;epistle/></code>, <code>&lt;Epistle/></code></cell><cell>–</cell><cell>epistle, Epistle</cell></row>
       </table>
     </heading>
   </heading>

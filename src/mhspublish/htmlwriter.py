@@ -637,9 +637,16 @@ class _Writer:
         return f'<span lang="{lang}">{self._raw(el, replace(ctx, foreign=lang if lang in _QUOTES else ctx.foreign))}</span>'
 
     def _el_use(self, el, ctx):
-        name = el.get("name")
+        name = spec.phrase_name(el)
         define = next((d for d in self.root.findall("meta/define") if d.get("name") == name), None)
         return self._text(spec.PHRASES[self.lang][name], ctx) if define is None else self._inline(define, ctx)
+
+    _el_adloc = _el_heiden = _el_epistle = _el_Epistle = _el_use
+    _el_frohbotschaftnominativ = _el_frohbotschaftdativ = _el_use
+
+    def _el_strongno(self, el, ctx):
+        number = self._inline(el, ctx).strip()
+        return self._el_use(el, ctx) + (f"\u00a0{number}" if number else "")
 
     def _el_tex(self, el, ctx):
         html = self._simple_tex(el.text or "", ctx)
