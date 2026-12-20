@@ -215,6 +215,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-l TAB f` | Fußnote `<fn>`, auch aus der Region |
 | `C-l TAB t` | Tabelle; fragt nur Spalten, Kopfzeile, Zeilenzahl und Seitenumbruch ab, `?` zeigt Hilfe |
 | `C-l TAB e`, `C-c C-e` | Liste; fragt Art und Anzahl der Punkte ab |
+| ebenso, Cursor in einer Aufzählung oder Region | wandelt getippte Punkte (`- a`, `1. a`, `a) a`, `i) a`) in eine Liste um; tiefer eingerückte werden zu einer Liste im Punkt davor |
 | `C-c C-j` | `<item>` |
 | `C-l TAB q` | `<quote>` mit abgefragtem Text |
 | `C-l TAB y` | `<yhwh/>`; fragt Fall und Schreibung ab |
