@@ -114,6 +114,7 @@ von Hand gedacht.
 | `<person>`, `<foreign language="…">`, `<num>` | Personenname, Fremdsprache, Zahl |
 | `<br/>` | Zeilenumbruch |
 | ` - `, `--`, `---`, `<hyphen/>` | – (außer zwischen Zahlen), –, —, immer - |
+| `<thin/>` | schmales Leerzeichen ohne Umbruch, in LaTeX `\,` |
 
 ### Verzeichnisse
 `<bibliography/>` (optional `title`, `also`, `keys`), `<printindex/>` (optional `name`, `title`).

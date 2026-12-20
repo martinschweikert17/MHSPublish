@@ -198,6 +198,12 @@ Eine Leerzeile beginnt einen neuen Absatz.
       </table>
     </heading>
 
+    <heading id="abkuerzungen">
+      <title>Abkürzungen</title>
+      <code>&lt;thin/></code> ist ein schmales Leerzeichen, an dem die Zeile nicht umbricht:
+      <code>z.&lt;thin/>B.</code> ergibt z.<thin/>B., mit normalem Leerzeichen wäre es z. B.
+    </heading>
+
     <heading>
       <title>Zitate</title>
       <verbatim><![CDATA[

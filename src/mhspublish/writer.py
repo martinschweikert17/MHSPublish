@@ -621,6 +621,9 @@ class _Writer:
     def _el_hyphen(self, el, ctx):
         return "{-}"
 
+    def _el_thin(self, el, ctx):
+        return "\\,"
+
     def _el_tex(self, el, ctx):
         text = el.text or ""
         # Ein Kommentar in der letzten Zeile würde den folgenden Text verschlucken
@@ -810,8 +813,8 @@ def _plain_text(el) -> str:
         return bible.romanize(el.text) if el.tag == "greek" else el.get("cj") or bible.to_cjhebrew(el.text)
     if el.tag == "yhwh":
         return "Jahwe"
-    if el.tag == "hyphen":
-        return "-"
+    if el.tag in ("hyphen", "thin"):
+        return "-" if el.tag == "hyphen" else " "
     return (el.text or "") + "".join(_plain_text(child) + (child.tail or "") for child in el)
 
 

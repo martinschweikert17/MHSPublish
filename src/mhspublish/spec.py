@@ -11,7 +11,7 @@ TARGETS = ("pdf", "epub")
 YESNO = ("yes", "no")
 
 INLINE = frozenset(
-    "em strong sc sup sub code quote fn ref anchor link math num person br hyphen span tex "
+    "em strong sc sup sub code quote fn ref anchor link math num person br hyphen thin span tex "
     "cite index use foreign "
     "bible vn hl version hebrew greek translit yhwh".split()
 )
@@ -104,6 +104,7 @@ ELEMENTS: dict[str, Element] = {
     "tex": _e(raw=True),
     "br": _e(**_EMPTY),
     "hyphen": _e(**_EMPTY),             # - auch dort, wo sonst ein Gedankenstrich entstünde
+    "thin": _e(**_EMPTY),               # schmales festes Leerzeichen: z.<thin/>B.
     "cite": _e(text=False, required=("key",),
                attrs={"key": None, "at": None, "note": YESNO, "show": ("short", "title", "full")}),
     "index": _e(INLINE - {"fn", "index", "anchor", "ref", "cite", "br", "tex", "bible", "vn"},

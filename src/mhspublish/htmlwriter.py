@@ -615,6 +615,9 @@ class _Writer:
     def _el_hyphen(self, el, ctx):
         return "-"
 
+    def _el_thin(self, el, ctx):
+        return "\u202f"
+
     def _el_foreign(self, el, ctx):
         lang = el.get("language")
         # Anführungszeichen der Sprache; Latein behält die der Umgebung

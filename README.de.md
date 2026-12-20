@@ -111,7 +111,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
 | Blöcke | `p`, `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `hyphen`, `span` |
+| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `quote`, `person`, `num`, `br`, `hyphen`, `thin` (schmales Leerzeichen: `z.<thin/>B.`), `span` |
 | Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
 | Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption` |
 | Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
@@ -218,6 +218,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | ebenso, Cursor in einer Aufzählung oder Region | wandelt getippte Punkte (`- a`, `1. a`, `a) a`, `i) a`) in eine Liste um; tiefer eingerückte werden zu einer Liste im Punkt davor |
 | `C-c C-j` | `<item>` |
 | `C-l TAB q` | `<quote>` mit abgefragtem Text |
+| `C-l TAB ,` | `<thin/>`, schmales Leerzeichen; in einer Region wie `z. B.` ersetzt es die Leerzeichen, in einer größeren jedes `\,` |
 | `C-l TAB y` | `<yhwh/>`; fragt Fall und Schreibung ab |
 | `C-l TAB b` | deutsche und englische Fassung, nummeriert (siehe unten) |
 | `C-l TAB s r` | Bibelstelle `<bible/>`, aus der Region oder aus einem Dialog |

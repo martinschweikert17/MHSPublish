@@ -120,6 +120,10 @@ class Text(Base):
         self.assertEqual(self.body("a<fn>b</fn>"), r"a\footnote{b}")
         self.assertIn(r"\pfootnote{b" + "\n\nc}", self.body("a<fn>b\n\nc</fn>"))
 
+    def test_thin(self):
+        self.assertEqual(self.body("z.<thin/>B. <em>d.<thin/>h.</em>"), r"z.\,B. \textit{d.\,h.}")
+        self.assertIn(r"\idx{v. Chr.@v.\,Chr.}", self.body("a<index>v.<thin/>Chr.</index>"))
+
     def test_tilde(self):
         self.assertEqual(self.body("~/a <code>~/b</code>"), r"\lowtilde{}/a \texttt{\lowtilde{}/b}")
 
@@ -706,7 +710,7 @@ class Web(Base):
         for xml, html in [
                 ("a\n  b\n\n c", "<p>a b</p>\n<p>c</p>"),
                 ("a - b -- c --- d 14:00-15:00 E-Mail", "<p>a – b – c — d 14:00-15:00 E-Mail</p>"),
-                ("a <hyphen/> b", "<p>a - b</p>"),
+                ("a <hyphen/> b", "<p>a - b</p>"), ("z.<thin/>B.", "<p>z.\u202fB.</p>"),
                 ("a--b '&lt;&amp;'", "<p>a–b ’&lt;&amp;’</p>"),
                 ("<code>--x '</code>", "<p><code>--x '</code></p>"),
                 ("<quote>a <quote>b</quote></quote>", "<p>„a ‚b‘“</p>"),
