@@ -737,6 +737,39 @@ class Manual(Base):
         self.assertEqual([k for keys in config.OPTIONS.values() for k in keys if k not in codes], [])
 
 
+    def test_cheat_sheet(self):
+        """Spickzettel: Jedes Element kommt vor, die Beispiele rechts sind gültig und ergeben das LaTeX links."""
+        sheet = reader.read(self.HOME.parent / "spickzettel" / "spickzettel.xml")
+        text = "".join(sheet.itertext())
+        self.assertEqual([t for t in spec.ELEMENTS if not re.search(rf"<{t}[\s/>]", text)], [])
+
+        def lines(cell):
+            return "".join("\n" if x.tag == "br" else (x.text or "") + "".join(lines(c) + (c.tail or "") for c in x)
+                           for x in [cell]).strip() if cell.tag != "br" else "\n"
+
+        parts, expected = {"meta": [], "front": [], "body": [], "headings": [], "back": []}, []
+        for row in sheet.iter("row"):
+            if row.get("heading") == "yes":
+                continue
+            latex, xml = (lines(c) for c in row.findall("cell")[:2])
+            expected += [line for line in latex.split("\n") if "\\" in line]
+            if xml and "…" not in xml and not xml.startswith("<document"):
+                tag = (re.match(r"<(\w+)", xml) or [None, None])[1]
+                part = {"meta": "meta", "preamble": "front", "front": "front", "back": "back",
+                        "heading": "headings", "include": "headings"}.get(tag, "body")      # Text nur vor Unterkapiteln
+                parts[part].append(xml.removeprefix("<meta>").removesuffix("</meta>") if part == "meta" else xml)
+        self.write_files()
+        root = self.root(f'<document type="book" lang="de"><meta>{"".join(parts["meta"])}</meta>{"".join(parts["front"])}'
+                         f'<heading><title>Teil</title>{"".join(parts["body"] + parts["headings"])}</heading>{"".join(parts["back"])}</document>')
+        conf = config.Config.load(self.dir)
+        self.assertEqual(checker.check(root, "x.xml", conf), [])
+        tex = " ".join(writer.write(root, conf).text.split())
+        wanted = [w for line in expected
+                  for w in (re.findall(r"\\[A-Za-z]+", line) if "…" in line else [" ".join(line.split())])]
+        self.assertGreater(len(wanted), 80)
+        self.assertEqual([w for w in wanted if w not in tex], [])
+
+
 class Web(Base):
     """Der direkte Weg vom XML zu HTML und EPUB."""
 

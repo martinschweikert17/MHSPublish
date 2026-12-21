@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Spickzettel: LaTeX links, mhspublish rechts.
+     Ein Test prüft, dass die Beispiele rechts gültig sind und mhspublish daraus
+     das LaTeX links erzeugt (Zeilen mit … : nur die Befehle). Jedes Element kommt vor. -->
+<document type="article" lang="de">
+<meta>
+  <title>Spickzettel</title>
+  <subtitle>LaTeX und mhspublish</subtitle>
+</meta>
+<preamble>\usepackage[landscape,margin=1.5cm]{geometry}</preamble>
+
+<heading>
+<title>Dokument</title>
+<table>
+<column width="31%"/><column width="42%"/><column width="21%"/>
+<row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
+<row><cell><code>\documentclass[…]{scrbook}</code></cell><cell><code>&lt;document type="book" lang="de"&gt;</code></cell><cell><code>type="article"</code> ergibt scrartcl. Die oberste Stufe legt <code>top</code> fest.</cell></row>
+<row><cell><code>\newcommand{\fmtitle}{…}<br/>\fmsubtitle, \fmauthor, \fmyear …</code></cell><cell><code>&lt;meta&gt;<br/>&lt;title&gt;Titel&lt;/title&gt;<br/>&lt;subtitle&gt;Untertitel&lt;/subtitle&gt;<br/>&lt;author&gt;Name&lt;/author&gt;<br/>&lt;year&gt;2026&lt;/year&gt;<br/>&lt;publisher&gt;Verlag&lt;/publisher&gt;<br/>&lt;legal&gt;Alle Rechte vorbehalten.&lt;/legal&gt;<br/>&lt;contact&gt;Anschrift&lt;/contact&gt;<br/>&lt;dedication&gt;Für alle Leser&lt;/dedication&gt;<br/>&lt;description&gt;Worum es geht&lt;/description&gt;<br/>&lt;keywords&gt;eins, zwei&lt;/keywords&gt;<br/>&lt;define name="gott"&gt;Gott&lt;/define&gt;<br/>&lt;/meta&gt;</code></cell><cell>Titelseite, Impressum und Widmung setzt mhspublish selbst. <code>description</code> und <code>keywords</code> gehen ins E-Book.</cell></row>
+<row><cell><code>\usepackage{amssymb}</code></cell><cell><code>&lt;preamble&gt;\usepackage{amssymb}&lt;/preamble&gt;</code></cell><cell>oder eine Datei mit <code>[latex] preamble</code> in mhspublish.ini</cell></row>
+<row><cell><code>\frontmatter</code></cell><cell><code>&lt;front&gt;&lt;heading&gt;&lt;title&gt;Vorwort&lt;/title&gt;Text&lt;/heading&gt;<br/>&lt;/front&gt;</code></cell><cell>Seitenzahlen i, ii, iii</cell></row>
+<row><cell><code>\mainmatter</code></cell><cell></cell><cell>kommt von selbst</cell></row>
+<row><cell><code>\backmatter</code></cell><cell><code>&lt;back&gt;&lt;heading&gt;&lt;title&gt;Anhang&lt;/title&gt;Text&lt;/heading&gt;<br/>&lt;/back&gt;</code></cell><cell>Kapitel ohne Nummer</cell></row>
+<row><cell><code>\tableofcontents</code></cell><cell><code>&lt;toc/&gt;</code></cell><cell>steht ohne &lt;toc/&gt; nach der Titelei</cell></row>
+<row><cell><code>\listoftables<br/>\listoffigures</code></cell><cell><code>&lt;toc of="tables"/&gt;<br/>&lt;toc of="figures"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\include{…}</code></cell><cell><code>&lt;include src="kapitel/anfang.xml" part="yes"/&gt;</code></cell><cell>eigene .tex-Datei; <code>./go anfang</code> setzt nur diesen Teil</cell></row>
+<row><cell><code>\input{…}</code></cell><cell></cell><cell><code>&lt;include&gt;</code> ohne <code>part</code> fügt den Inhalt ein. Die Datei enthält eine <code>&lt;heading&gt;</code> oder einen <code>&lt;block&gt;…&lt;/block&gt;</code>.</cell></row>
+</table>
+</heading>
+
+<heading>
+<title>Gliederung</title>
+<table>
+<column width="31%"/><column width="42%"/><column width="21%"/>
+<row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
+<row><cell><code>\part{…}<br/>\chapter{…}<br/>\section{…}<br/>\subsection{…}</code></cell><cell><code>&lt;heading&gt;&lt;title&gt;Kapitel&lt;/title&gt;Text<br/>&lt;heading&gt;&lt;title&gt;Abschnitt&lt;/title&gt;Text<br/>&lt;heading&gt;&lt;title&gt;Unterabschnitt&lt;/title&gt;Text&lt;/heading&gt;<br/>&lt;/heading&gt;<br/>&lt;/heading&gt;</code></cell><cell>Die Stufe ergibt sich aus der Verschachtelung.</cell></row>
+<row><cell><code>\chapter*{…}<br/>\addcontentsline{toc}{chapter}{…}</code></cell><cell><code>&lt;heading numbered="no"&gt;<br/>&lt;title&gt;Ohne Nummer&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell></cell></row>
+<row><cell><code>\chapter[tocentry={}]{…}</code></cell><cell><code>&lt;heading toc="no"&gt;<br/>&lt;title&gt;Nicht im Verzeichnis&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell></cell></row>
+<row><cell><code>\chapter[Kurz]{…}</code></cell><cell><code>&lt;heading&gt;<br/>&lt;title short="Kurz"&gt;Ein langer Titel&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell>Kurzform für Inhaltsverzeichnis und Kolumnentitel</cell></row>
+<row><cell><code>\label{HD:LXX_DE}</code></cell><cell><code>&lt;heading id="HD:LXX_DE"&gt;<br/>&lt;title&gt;Septuaginta&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell></cell></row>
+<row><cell><code>\minisec{Zwischentitel}</code></cell><cell><code>&lt;minihead&gt;Zwischentitel&lt;/minihead&gt;</code></cell><cell>Zwischenüberschrift ohne Nummer</cell></row>
+<row><cell><code>\newpage</code></cell><cell><code>&lt;pagebreak/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\bigskip \hrule \bigskip</code></cell><cell><code>&lt;rule/&gt;</code></cell><cell>waagrechte Linie</cell></row>
+</table>
+</heading>
+
+<heading>
+<title>Absätze und Blöcke</title>
+<table>
+<column width="31%"/><column width="42%"/><column width="21%"/>
+<row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
+<row><cell>Leerzeile</cell><cell><code>&lt;p&gt;Absatz&lt;/p&gt;</code></cell><cell>Eine Leerzeile genügt, <code>&lt;p&gt;</code> ist nur selten nötig.</cell></row>
+<row><cell><code>\\</code></cell><cell><code>Zeile&lt;br/&gt;Zeile</code></cell><cell>Zeilenwechsel</cell></row>
+<row><cell><code>\begin{center}</code></cell><cell><code>&lt;center&gt;zentriert&lt;/center&gt;</code></cell><cell></cell></row>
+<row><cell><code>\begin{flushright}</code></cell><cell><code>&lt;right&gt;rechtsbündig&lt;/right&gt;</code></cell><cell></cell></row>
+<row><cell><code>\begin{quote}</code></cell><cell><code>&lt;blockquote&gt;eingerückt&lt;/blockquote&gt;</code></cell><cell></cell></row>
+<row><cell><code>\begin{verbatim}</code></cell><cell><code>&lt;verbatim&gt;wie getippt&lt;/verbatim&gt;</code></cell><cell>bei viel Text: <code>&lt;![CDATA[ … ]]&gt;</code></cell></row>
+<row><cell><code>\setparagraphsindented</code></cell><cell><code>&lt;paragraphs style="indented"&gt;Text&lt;/paragraphs&gt;</code></cell><cell>Absätze vorübergehend mit Einzug statt Abstand (oder umgekehrt: <code>spaced</code>)</cell></row>
+<row><cell><code>\begin{itemize}<br/>\item …</code></cell><cell><code>&lt;list&gt;&lt;item&gt;Punkt&lt;/item&gt;&lt;/list&gt;</code></cell><cell></cell></row>
+<row><cell><code>\begin{enumerate}</code></cell><cell><code>&lt;list type="number"&gt;&lt;item&gt;eins&lt;/item&gt;&lt;/list&gt;</code></cell><cell></cell></row>
+<row><cell><code>\begin{enumerate}[start=3]</code></cell><cell><code>&lt;list type="number" start="3"&gt;&lt;item&gt;drei&lt;/item&gt;&lt;/list&gt;</code></cell><cell><code>continue="yes"</code> zählt die vorige Liste weiter</cell></row>
+<row><cell><code>\begin{enumerate}[label=\alph*)]</code></cell><cell><code>&lt;list type="alpha"&gt;&lt;item&gt;a&lt;/item&gt;&lt;/list&gt;</code></cell><cell><code>type="roman"</code>: i), ii)</cell></row>
+<row><cell><code>\begin{description}<br/>\item[Begriff] …</code></cell><cell><code>&lt;list type="terms"&gt;<br/>&lt;item term="Begriff"&gt;Erklärung&lt;/item&gt;&lt;/list&gt;</code></cell><cell></cell></row>
+<row><cell><code>\begin{itemize}[…,nosep]</code></cell><cell><code>&lt;list type="plain" compact="yes"&gt;<br/>&lt;item&gt;ohne Zeichen&lt;/item&gt;&lt;/list&gt;</code></cell><cell><code>plain</code>: ohne Zeichen; <code>compact</code>: ohne Abstand</cell></row>
+</table>
+</heading>
+
+<heading>
+<title>Im Text</title>
+<table>
+<column width="31%"/><column width="42%"/><column width="21%"/>
+<row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
+<row><cell><code>\textit{kursiv}</code></cell><cell><code>&lt;em&gt;kursiv&lt;/em&gt;</code></cell><cell></cell></row>
+<row><cell><code>\textbf{fett}</code></cell><cell><code>&lt;strong&gt;fett&lt;/strong&gt;</code></cell><cell></cell></row>
+<row><cell><code>\textsc{Kapitälchen}</code></cell><cell><code>&lt;sc&gt;Kapitälchen&lt;/sc&gt;</code></cell><cell></cell></row>
+<row><cell><code>\textsuperscript{2}<br/>\textsubscript{2}</code></cell><cell><code>&lt;sup&gt;2&lt;/sup&gt;<br/>&lt;sub&gt;2&lt;/sub&gt;</code></cell><cell></cell></row>
+<row><cell><code>\texttt{code}</code></cell><cell><code>&lt;code&gt;code&lt;/code&gt;</code></cell><cell></cell></row>
+<row><cell><code>\textcolor{red}{rot}</code></cell><cell><code>&lt;color name="red"&gt;rot&lt;/color&gt;</code></cell><cell></cell></row>
+<row><cell><code>\enquote{Zitat}</code></cell><cell><code>&lt;quote&gt;Zitat&lt;/quote&gt;</code></cell><cell>Anführungszeichen je nach Sprache</cell></row>
+<row><cell><code>\foreignlanguage{english}{house}</code></cell><cell><code>&lt;foreign language="en"&gt;house&lt;/foreign&gt;</code></cell><cell></cell></row>
+<row><cell><code>\num{12345}</code></cell><cell><code>&lt;num&gt;12345&lt;/num&gt;</code></cell><cell>Tausendertrennung</cell></row>
+<row><cell><code>z.\,B.</code></cell><cell><code>z.&lt;thin/&gt;B.</code></cell><cell>schmales Leerzeichen</cell></row>
+<row><cell><code>~</code></cell><cell><code>&amp;#160;</code></cell><cell>festes Leerzeichen (oder direkt eingeben)</cell></row>
+<row><cell><code>-- und ---</code></cell><cell><code>-- und ---</code></cell><cell>Striche wie in LaTeX</cell></row>
+<row><cell><code>a{-}b</code></cell><cell><code>a&lt;hyphen/&gt;b</code></cell><cell>Bindestrich, wo sonst ein Gedankenstrich entstünde</cell></row>
+<row><cell><code>$a^2$</code></cell><cell><code>&lt;math&gt;a^2&lt;/math&gt;</code></cell><cell></cell></row>
+<row><cell><code>\[a^2\]</code></cell><cell><code>&lt;math display="yes"&gt;a^2&lt;/math&gt;</code></cell><cell>abgesetzte Formel</cell></row>
+<row><cell><code>\LaTeX</code></cell><cell><code>&lt;tex&gt;\LaTeX&lt;/tex&gt;</code></cell><cell>LaTeX unverändert übernehmen</cell></row>
+<row><cell></cell><cell><code>&lt;span only="pdf"&gt;nur im PDF&lt;/span&gt;</code></cell><cell><code>only="epub"</code>, <code>lang="en"</code>: nur dort</cell></row>
+<row><cell><code>\newcommand{\gott}{Gott}<br/>{\gott}</code></cell><cell><code>&lt;use name="gott"/&gt;</code></cell><cell><code>&lt;define name="gott"&gt;</code> in <code>&lt;meta&gt;</code></cell></row>
+</table>
+</heading>
+
+<heading>
+<title>Verweise und Fußnoten</title>
+<table>
+<column width="31%"/><column width="42%"/><column width="21%"/>
+<row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
+<row><cell><code>\fullref{HD:LXX_DE}</code></cell><cell><code>&lt;ref to="HD:LXX_DE"/&gt;</code></cell><cell>Kapitel 2.1 „Titel“ auf S. 5</cell></row>
+<row><cell><code>\ref{HD:LXX_DE}</code></cell><cell><code>&lt;ref to="HD:LXX_DE" show="number"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\titleref{HD:LXX_DE}</code></cell><cell><code>&lt;ref to="HD:LXX_DE" show="title"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\bilingualpageref{HD:LXX_DE}</code></cell><cell><code>&lt;ref to="HD:LXX_DE" show="page"/&gt;</code></cell><cell>„Seite 5“</cell></row>
+<row><cell><code>\anchor{marke}</code></cell><cell><code>&lt;anchor id="marke"/&gt;</code></cell><cell>Sprungziel mitten im Text</cell></row>
+<row><cell><code>\url{https://example.org}</code></cell><cell><code>&lt;link href="https://example.org"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\href{https://example.org}{Text}</code></cell><cell><code>&lt;link href="https://example.org"&gt;Text&lt;/link&gt;</code></cell><cell></cell></row>
+<row><cell><code>\footnote{Text}</code></cell><cell><code>&lt;fn&gt;Text&lt;/fn&gt;</code></cell><cell></cell></row>
+</table>
+</heading>
+
+<heading>
+<title>Literatur und Register</title>
+<table>
+<column width="31%"/><column width="42%"/><column width="21%"/>
+<row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
+<row><cell><code>\cite{MUSTER}</code></cell><cell><code>&lt;cite key="MUSTER"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\cite[S. 188]{MUSTER}</code></cell><cell><code>&lt;cite key="MUSTER" at="S. 188"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\footcite{MUSTER}</code></cell><cell><code>&lt;cite key="MUSTER" note="yes"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\fullcite{MUSTER}</code></cell><cell><code>&lt;cite key="MUSTER" show="full"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\citetitle{MUSTER}</code></cell><cell><code>&lt;cite key="MUSTER" show="title"/&gt;</code></cell><cell></cell></row>
+<row><cell><code>\printbibliography[…]</code></cell><cell><code>&lt;bibliography/&gt;</code></cell><cell>mit <code>keys</code> und <code>title</code> getrennte Verzeichnisse, mit <code>also</code> wie \nocite</cell></row>
+<row><cell><code>\idx{Wort}</code></cell><cell><code>&lt;index&gt;Wort&lt;/index&gt;</code></cell><cell></cell></row>
+<row><cell><code>\idx{Ae@Ä}</code></cell><cell><code>&lt;index sort="Ae"&gt;Ä&lt;/index&gt;</code></cell><cell>einsortiert wie „Ae“</cell></row>
+<row><cell><code>\printindex{general}{…}</code></cell><cell><code>&lt;printindex/&gt;</code></cell><cell>weitere Register mit <code>name</code></cell></row>
+</table>
+</heading>
+
+<heading>
+<title>Tabellen und Bilder</title>
+<table>
+<column width="31%"/><column width="42%"/><column width="21%"/>
+<row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
+<row><cell><code>\begin{tabularx}{\linewidth}{…}<br/>… &amp; … \\</code></cell><cell><code>&lt;table cols="X l"&gt;<br/>&lt;row heading="yes"&gt;&lt;cell&gt;Kopf&lt;/cell&gt;&lt;cell&gt;Kopf&lt;/cell&gt;<br/>&lt;/row&gt;<br/>&lt;row&gt;&lt;cell&gt;a&lt;/cell&gt;&lt;cell&gt;b&lt;/cell&gt;&lt;/row&gt;<br/>&lt;/table&gt;</code></cell><cell>tabular, tabularx, longtable oder xltabular wählt mhspublish selbst. <code>X</code>: teilt sich den Platz</cell></row>
+<row><cell><code>\toprule, \midrule, \bottomrule</code></cell><cell><code>&lt;table cols="l l" style="booktabs"&gt;&lt;row&gt;&lt;cell&gt;a&lt;/cell&gt;<br/>&lt;cell&gt;b&lt;/cell&gt;&lt;/row&gt;&lt;/table&gt;</code></cell><cell>Vorgabe; <code>style="lines"</code>: Gitter mit \hline, <code>plain</code>: ohne Linien</cell></row>
+<row><cell><code>\caption{…}\label{tab:x}</code></cell><cell><code>&lt;table cols="l" id="tab:x"&gt;<br/>&lt;caption&gt;Beschriftung&lt;/caption&gt;&lt;row&gt;&lt;cell&gt;a&lt;/cell&gt;<br/>&lt;/row&gt;&lt;/table&gt;</code></cell><cell></cell></row>
+<row><cell><code>\multicolumn{2}{…}{…}</code></cell><cell><code>&lt;table cols="l l"&gt;&lt;row&gt;<br/>&lt;cell span="2"&gt;über zwei Spalten&lt;/cell&gt;&lt;/row&gt;&lt;/table&gt;</code></cell><cell></cell></row>
+<row><cell><code>\renewcommand{\arraystretch}{2}</code></cell><cell><code>&lt;table cols="l" spacing="2"&gt;&lt;row&gt;&lt;cell&gt;a&lt;/cell&gt;&lt;/row&gt;<br/>&lt;/table&gt;</code></cell><cell>Zeilenabstand</cell></row>
+<row><cell><code>\begin{tabular}{lr}</code></cell><cell><code>&lt;table&gt;&lt;column width="content"/&gt;<br/>&lt;column width="content" justify="right"/&gt;&lt;row&gt;<br/>&lt;cell&gt;a&lt;/cell&gt;&lt;cell&gt;1&lt;/cell&gt;&lt;/row&gt;&lt;/table&gt;</code></cell><cell>statt <code>cols</code>: eine <code>&lt;column&gt;</code> je Spalte, auch mit <code>width</code></cell></row>
+<row><cell><code>\includegraphics[width=0.5\linewidth]{bild.png}</code></cell><cell><code>&lt;figure src="bild.png" width="50%"/&gt;</code></cell><cell>mit <code>&lt;caption&gt;</code> als Gleitobjekt</cell></row>
+<row><cell><code>\includepdf[pages={1-3}]{scan.pdf}</code></cell><cell><code>&lt;pdfpages src="scan.pdf" pages="1-3"/&gt;</code></cell><cell></cell></row>
+</table>
+</heading>
+
+<heading>
+<title>Bibel</title>
+<table>
+<column width="31%"/><column width="42%"/><column width="21%"/>
+<row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
+<row><cell><code>\ibibleverse{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20"/&gt;</code></cell><cell>mit Eintrag ins Stellenregister</cell></row>
+<row><cell><code>\bibleverse{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" index="no"/&gt;</code></cell><cell>ohne Registereintrag</cell></row>
+<row><cell><code>\ibiblechvs{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" show="chvs"/&gt;</code></cell><cell>nur Kapitel und Vers</cell></row>
+<row><cell><code>\ibiblevs{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" show="vs"/&gt;</code></cell><cell>nur der Vers</cell></row>
+<row><cell><code>\iibibleverse{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" show="none"/&gt;</code></cell><cell>nur der Registereintrag</cell></row>
+<row><cell><code>\ibibleverse{Rm}(10:)</code></cell><cell><code>&lt;bible ref="Rm 10"/&gt;</code></cell><cell>ganzes Kapitel</cell></row>
+<row><cell><code>\begin{\bibleverseformat}</code></cell><cell><code>&lt;verse ref="Gn 1:1"&gt;Im Anfang schuf Gott&lt;/verse&gt;</code></cell><cell>Bibelzitat mit Stellenangabe</cell></row>
+<row><cell><code>\versenumber{3}</code></cell><cell><code>&lt;vn&gt;3&lt;/vn&gt;</code></cell><cell>Versnummer im Zitat</cell></row>
+<row><cell><code>\verseemphasis{Gott}</code></cell><cell><code>&lt;hl&gt;Gott&lt;/hl&gt;</code></cell><cell>Hervorhebung im Zitat</cell></row>
+<row><cell><code>\biblename{ASV}</code></cell><cell><code>&lt;version key="ASV"/&gt;</code></cell><cell>Name der Übersetzung</cell></row>
+<row><cell><code>\quotehebrew{…}{…}{bereschit}</code></cell><cell><code>&lt;hebrew translit="bereschit"&gt;</code><hebrew show="original">בְּרֵאשִׁית</hebrew><code>&lt;/hebrew&gt;</code></cell><cell><code>show</code>: original, translit, both</cell></row>
+<row><cell><code>\hdhebrew{b:re'Si/yt}</code></cell><cell><code>&lt;hebrew cj="b:re'Si/yt"&gt;</code><hebrew show="original">בְּרֵאשִׁית</hebrew><code>&lt;/hebrew&gt;</code></cell><cell>eigene cjhebrew-Schreibung</cell></row>
+<row><cell><code>\quotegreek{</code><greek show="original">λόγος</greek><code>}</code></cell><cell><code>&lt;greek translit="logos"&gt;</code><greek show="original">λόγος</greek><code>&lt;/greek&gt;</code></cell><cell></cell></row>
+<row><cell><code>\transliteration{logos}</code></cell><cell><code>&lt;translit&gt;logos&lt;/translit&gt;</code></cell><cell></cell></row>
+<row><cell><code>{\jhwhNL}<br/>{\jhwhGL}</code></cell><cell><code>&lt;yhwh/&gt;<br/>&lt;yhwh case="gen"/&gt;</code></cell><cell>Darstellung mit <code>[bible] yhwh</code></cell></row>
+<row><cell><code>{\strongno}~H1330</code></cell><cell><code>&lt;strongno&gt;H1330&lt;/strongno&gt;</code></cell><cell></cell></row>
+<row><cell><code>\personenname{Paulus}</code></cell><cell><code>&lt;person&gt;Paulus&lt;/person&gt;</code></cell><cell></cell></row>
+<row><cell><code>{\heiden}, {\adloc} …</code></cell><cell><code>&lt;heiden/&gt; &lt;adloc/&gt; &lt;frohbotschaftnominativ/&gt; &lt;frohbotschaftdativ/&gt;</code></cell><cell>Textbausteine; englisch auch <code>&lt;epistle/&gt;</code>, <code>&lt;Epistle/&gt;</code></cell></row>
+</table>
+</heading>
+
+</document>

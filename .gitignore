@@ -19,6 +19,10 @@ anleitung/*
 !anleitung/anleitung.xml
 !anleitung/anleitung_DE.pdf
 !anleitung/mhspublish.ini
+spickzettel/*
+!spickzettel/spickzettel.xml
+!spickzettel/spickzettel_DE.pdf
+!spickzettel/mhspublish.ini
 
 # nur lokal: eigene Texte und Notizen
 praxistest/

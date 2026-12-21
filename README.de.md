@@ -5,7 +5,8 @@
 Erzeugt aus einfachem XML ein vollständiges LaTeX-Dokument und ein PDF (pdfLaTeX), ein E-Book
 (EPUB) oder eine Webseite. Alte LaTeX-Dokumente wandelt es wie LaTeX2Ebook in EPUB und HTML um.
 Wie man damit schreibt, zeigt die [Anleitung](anleitung/anleitung_DE.pdf) mit Beispielen
-([Quelle](anleitung/anleitung.xml)). Überlegungen dahinter: [Entwurf](ENTWURF.md).
+([Quelle](anleitung/anleitung.xml)). Wer LaTeX kennt, findet im [Spickzettel](spickzettel/spickzettel_DE.pdf)
+die LaTeX-Ausdrücke und ihre Entsprechung in mhspublish nebeneinander. Überlegungen dahinter: [Entwurf](ENTWURF.md).
 
 ## Installation
 

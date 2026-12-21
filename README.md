@@ -11,9 +11,10 @@ MHSPublish turns simple XML into a complete LaTeX document and a PDF (pdfLaTeX),
 - Checks the document before typesetting and reports errors with file and line
 - The generated `.tex` file is complete and readable, so you can fine-tune it by hand
 
-> **Language:** the program's messages, the comments in the generated LaTeX and the
-> [manual](anleitung/anleitung_DE.pdf) ([source](anleitung/anleitung.xml)) are in German. Documents can
-> be written in German or English. The ideas behind the design are in [ENTWURF.md](ENTWURF.md)
+> **Language:** the program's messages, the comments in the generated LaTeX, the
+> [manual](anleitung/anleitung_DE.pdf) ([source](anleitung/anleitung.xml)) and the
+> [cheat sheet](spickzettel/spickzettel_DE.pdf) (LaTeX next to MHSPublish) are in German. Documents
+> can be written in German or English. The ideas behind the design are in [ENTWURF.md](ENTWURF.md)
 > (German).
 
 ## Installation
