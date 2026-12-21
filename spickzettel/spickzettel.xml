@@ -166,6 +166,29 @@
 </heading>
 
 <heading>
+<title>Einstellungen</title>
+Die Einstellungen stehen in zwei Dateien namens <code>mhspublish.ini</code>, beide sind freiwillig:
+
+<list>
+<item><code>~/.config/mhspublish.ini</code>: die allgemeine Datei, gilt für alle Dokumente.</item>
+<item><code>mhspublish.ini</code> neben dem Hauptdokument: gilt nur dort. Was sie nennt, hat Vorrang
+vor der allgemeinen Datei; alles andere kommt von dort oder aus der Vorgabe.</item>
+<item>Die Dateien bei <code>[latex] preamble</code>, <code>[ebook] cover</code> und <code>css</code> gelten relativ
+zum Verzeichnis der INI-Datei, in der sie stehen. Die Literatur aus <code>[literature] file</code> sucht
+mhspublish neben dem Dokument, sonst mit kpsewhich im texmf-Baum.</item>
+</list>
+
+<verbatim>[document]
+fontsize = 11pt
+numbering = epub html     # Überschriften nur im E-Book und auf der Webseite nummeriert
+
+[literature]
+file = literatur.bib, bibel.bib</verbatim>
+
+Alle Einstellungen mit ihren Werten: Tabelle <quote>Einstellungen</quote> in der README und in der Anleitung.
+</heading>
+
+<heading>
 <title>Emacs</title>
 Dieselbe Taste fügt im LaTeX-Puffer LaTeX ein (<code>mhs-latex-functions.el</code>), in einem mhspublish-Dokument XML (<code>mhspublish-mode.el</code>).
 
@@ -201,7 +224,7 @@ Dieselbe Taste fügt im LaTeX-Puffer LaTeX ein (<code>mhs-latex-functions.el</co
 <row><cell><code>C-l c c<br/>C-l c v</code></cell><cell></cell><cell><code>mhspublish-check<br/>mhspublish-view</code></cell><cell>nur prüfen; Ergebnis ansehen</cell></row>
 <row><cell><code>ß</code></cell><cell><code>latex-insert-sz</code></cell><cell></cell><cell>im LaTeX {\sz}, im XML einfach ß</cell></row>
 <row><cell><code>C-c l t</code></cell><cell><code>lang-block-toggle</code></cell><cell></cell><cell>Sprachblöcke ein- und ausblenden (auch a, h, o, ?)</cell></row>
-<row><cell></cell><cell></cell><cell><code>mhspublish-new-document</code></cell><cell>M-x: Gerüst in eine leere .xml-Datei</cell></row>
+<row><cell></cell><cell></cell><cell><code>mhspublish-new-document</code></cell><cell>M-x: Gerüst mit allen Angaben doppelt (<code>lang="de"</code>, <code>lang="en"</code>); ist der Puffer nicht leer, in einem neuen</cell></row>
 <row><cell><code>&lt;p  oder  &lt;hea</code></cell><cell></cell><cell><code>mhspublish-electric-space<br/>mhspublish-electric-gt</code></cell><cell>beim Tippen: Tag wird ergänzt und geschlossen</cell></row>
 </table>
 </heading>
