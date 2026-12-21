@@ -228,7 +228,7 @@ def visible(el, lang: str, target: str) -> bool:
 
 
 def is_numbered(root, heading, level: int, region: str, enabled: bool = True) -> bool:
-    """enabled: Nummern in diesem Format überhaupt (Einstellung numbering)."""
+    """enabled: Nummern in diesem Format überhaupt (Einstellung numbering in [pdf], [epub], [html])."""
     if not enabled or heading.get("numbered") == "no":
         return False
     cls = doc_class(root)

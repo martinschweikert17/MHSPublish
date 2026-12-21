@@ -180,7 +180,9 @@ mhspublish neben dem Dokument, sonst mit kpsewhich im texmf-Baum.</item>
 
 <verbatim>[document]
 fontsize = 11pt
-numbering = epub html     # Überschriften nur im E-Book und auf der Webseite nummeriert
+
+[html]
+numbering = no            # Webseite ohne Nummern; ebenso [pdf], [epub]
 
 [literature]
 file = literatur.bib, bibel.bib</verbatim>
@@ -224,7 +226,7 @@ Dieselbe Taste fügt im LaTeX-Puffer LaTeX ein (<code>mhs-latex-functions.el</co
 <row><cell><code>C-l c c<br/>C-l c v</code></cell><cell></cell><cell><code>mhspublish-check<br/>mhspublish-view</code></cell><cell>nur prüfen; Ergebnis ansehen</cell></row>
 <row><cell><code>ß</code></cell><cell><code>latex-insert-sz</code></cell><cell></cell><cell>im LaTeX {\sz}, im XML einfach ß</cell></row>
 <row><cell><code>C-c l t</code></cell><cell><code>lang-block-toggle</code></cell><cell></cell><cell>Sprachblöcke ein- und ausblenden (auch a, h, o, ?)</cell></row>
-<row><cell></cell><cell></cell><cell><code>mhspublish-new-document</code></cell><cell>M-x: Gerüst mit allen Angaben doppelt (<code>lang="de"</code>, <code>lang="en"</code>); ist der Puffer nicht leer, in einem neuen</cell></row>
+<row><cell></cell><cell></cell><cell><code>mhspublish-new-document</code></cell><cell>M-x: Gerüst, Angaben je für de und en</cell></row>
 <row><cell><code>&lt;p  oder  &lt;hea</code></cell><cell></cell><cell><code>mhspublish-electric-space<br/>mhspublish-electric-gt</code></cell><cell>beim Tippen: Tag wird ergänzt und geschlossen</cell></row>
 </table>
 </heading>

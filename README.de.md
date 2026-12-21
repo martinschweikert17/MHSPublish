@@ -372,7 +372,6 @@ emphasis = italic    # <hl> kursiv
 | | `paragraphs` | `spaced` | Absätze: `spaced` mit Abstand, `indented` mit Einzug | PDF |
 | | `footnotes` | `continuous` | Zählung: `continuous` durchgehend, `chapter` in jedem Kapitel neu; nicht bei Artikeln | PDF |
 | | `tocdepth` | `4` | Tiefe des Inhaltsverzeichnisses | alle |
-| | `numbering` | `pdf epub html` | Formate, in denen die Überschriften nummeriert sind; leer: in keinem. Verweise zeigen dann den Titel | alle |
 | `[text]` | `sz` | `normal` | `normal`: ß überall, `aggressive`: ß nur in Zitaten, sonst ss, `radical`: überall ss | alle |
 | `[tables]` | `style` | `booktabs` | `booktabs`: waagrechte Linien, `lines`: Gitter mit schwarzer Kopfzeile, `plain`: ohne Linien | alle |
 | | `justify` | `left` | Spalten mit Umbruch ohne eigene Angabe: `left` Flattersatz, `full` Blocksatz | alle |
@@ -392,6 +391,9 @@ emphasis = italic    # <hl> kursiv
 | | `cover` | – | Titelbild | EPUB |
 | | `css` | – | Datei mit eigenem CSS, ergänzt das mitgelieferte | EPUB, HTML |
 | `[latex]` | `preamble` | – | Datei mit eigenen Paketen und Befehlen | PDF |
+| `[pdf]` | `numbering` | `yes` | `no`: Überschriften ohne Nummern; Verweise zeigen dann den Titel | PDF |
+| `[epub]` | `numbering` | `yes` | ebenso im E-Book | EPUB |
+| `[html]` | `numbering` | `yes` | ebenso auf der Webseite | HTML |
 
 Pfade bei `cover`, `css` und `preamble` gelten ab dem Verzeichnis der `.ini`, in der sie stehen.
 „Alle“ heißt PDF, EPUB und HTML aus XML. Bei alten LaTeX-Dokumenten (`mhspublish altes.tex --epub`)

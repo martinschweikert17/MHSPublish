@@ -277,7 +277,6 @@ emphasis = italic    # <hl> in italics
 | | `paragraphs` | `spaced` | `spaced`: space between paragraphs, `indented`: first line indented | PDF |
 | | `footnotes` | `continuous` | numbering: `continuous`, or `chapter` to restart in each chapter; not for articles | PDF |
 | | `tocdepth` | `4` | depth of the table of contents | all |
-| | `numbering` | `pdf epub html` | formats in which headings are numbered; empty: none. References then show the title | all |
 | `[text]` | `sz` | `normal` | `normal`: ß everywhere, `aggressive`: ß only in quotations, otherwise ss, `radical`: ss everywhere | all |
 | `[tables]` | `style` | `booktabs` | `booktabs`: horizontal lines, `lines`: grid with a black header row, `plain`: no lines | all |
 | | `justify` | `left` | wrapped columns without their own setting: `left` ragged right, `full` justified | all |
@@ -297,6 +296,9 @@ emphasis = italic    # <hl> in italics
 | | `cover` | – | cover image | EPUB |
 | | `css` | – | file with your own CSS, added to the built-in CSS | EPUB, HTML |
 | `[latex]` | `preamble` | – | file with your own packages and commands | PDF |
+| `[pdf]` | `numbering` | `yes` | `no`: headings without numbers; references then show the title | PDF |
+| `[epub]` | `numbering` | `yes` | the same in the e-book | EPUB |
+| `[html]` | `numbering` | `yes` | the same on the web page | HTML |
 
 Paths in `cover`, `css` and `preamble` are relative to the directory of the `.ini` file that contains
 them. "All" means PDF, EPUB and HTML made from XML. For old LaTeX documents
