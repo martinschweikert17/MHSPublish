@@ -712,6 +712,7 @@ file = literatur.bib</verbatim>
       <row><cell/><cell><code>paragraphs</code></cell><cell><code>spaced</code> (Abstand), <code>indented</code> (Einzug)</cell></row>
       <row><cell/><cell><code>footnotes</code></cell><cell><code>continuous</code> (durchgehend gezählt), <code>chapter</code></cell></row>
       <row><cell/><cell><code>tocdepth</code></cell><cell><code>4</code>: Tiefe des Inhaltsverzeichnisses</cell></row>
+      <row><cell/><cell><code>numbering</code></cell><cell><code>pdf epub html</code>: Formate mit nummerierten Überschriften; leer: keine Nummern, Verweise zeigen dann den Titel</cell></row>
       <row><cell><code>[text]</code></cell><cell><code>sz</code></cell><cell><code>normal</code>, <code>aggressive</code> (ß nur in Zitaten), <code>radical</code> (immer ss)</cell></row>
       <row><cell><code>[tables]</code></cell><cell><code>style</code></cell><cell><code>booktabs</code>, <code>lines</code> (Gitter), <code>plain</code> (ohne Linien)</cell></row>
       <row><cell/><cell><code>justify</code></cell><cell><code>left</code>, <code>full</code> (Blocksatz): für Spalten mit Umbruch ohne eigene Angabe</cell></row>

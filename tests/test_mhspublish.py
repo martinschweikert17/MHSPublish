@@ -414,7 +414,8 @@ class Stage2(Base):
                      "\n%\\booltrue{SZ_NORMAL}"):
             self.assertIn(part, tex)
         for text, message in [("[document]\nfontsise = 11pt", "Meinten Sie „fontsize“"),
-                              ("[text]\nsz = x", "erlaubt ist"), ("[foo]\n", "Unbekannter Abschnitt")]:
+                              ("[text]\nsz = x", "erlaubt ist"), ("[foo]\n", "Unbekannter Abschnitt"),
+                              ("[document]\nnumbering = pdf, word", "ungültiger Wert")]:
             with self.assertRaises(config.ConfigError) as cm:
                 self.conf(text)
             self.assertIn(message, str(cm.exception))
@@ -828,6 +829,22 @@ class Web(Base):
     def test_sz(self):
         for mode, html in (("normal", "Maß „Maß“"), ("aggressive", "Mass „Maß“"), ("radical", "Mass „Mass“")):
             self.assertEqual(self.html("Maß <quote>Maß</quote>", conf=self.config(text_sz=mode)), f"<p>{html}</p>")
+
+    def test_numbering_off(self):
+        """Einstellung numbering: ohne das Format keine Nummern, Verweise zeigen den Titel."""
+        xml = ('<heading id="a"><title>A</title><ref to="b"/> <ref to="b" show="number"/></heading>'
+               '<heading id="b"><title>B</title></heading>')
+        for value, numbered in (("pdf epub", False), ("html", True), ("pdf, html", True), ("", False)):
+            html = self.html(xml, conf=self.config(document_numbering=value))
+            headings = [htmlwriter.plain(h) for h in re.findall(r"<h2[^>]*>(.*?)</h2>", html)]
+            self.assertEqual(headings, ["1 A", "2 B"] if numbered else ["A", "B"])
+            self.assertIn('href="#b">2 <em>B</em>' if numbered else 'href="#b"><em>B</em>', html)
+        root = self.root(doc(xml))
+        for value, numbered in (("pdf", True), ("epub html", False)):
+            tex = writer.write(root, self.config(document_numbering=value)).text
+            self.assertEqual("\\section*{A}" in tex, not numbered)
+            self.assertIn("\\fullref{b}" if numbered else "\\titleref{b} \\titleref{b}", tex)
+            self.assertEqual("\\addcontentsline{toc}{section}{B}" in tex, not numbered)
 
     def test_numbers_as_in_the_pdf(self):
         h = "<heading{}><title>{}</title>{}</heading>".format

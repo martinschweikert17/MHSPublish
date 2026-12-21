@@ -162,7 +162,7 @@ class _Writer:
                 here, below = heading, level
                 if child.tag == "heading":
                     here, below = child, level + 1
-                    if spec.is_numbered(self.root, child, below, region):
+                    if spec.is_numbered(self.root, child, below, region, self.config.numbered(self.target)):
                         counters[spec.LEVELS[below]] += 1
                         if not (article and below == 0):
                             reset(below)

@@ -372,6 +372,7 @@ emphasis = italic    # <hl> kursiv
 | | `paragraphs` | `spaced` | Absätze: `spaced` mit Abstand, `indented` mit Einzug | PDF |
 | | `footnotes` | `continuous` | Zählung: `continuous` durchgehend, `chapter` in jedem Kapitel neu; nicht bei Artikeln | PDF |
 | | `tocdepth` | `4` | Tiefe des Inhaltsverzeichnisses | alle |
+| | `numbering` | `pdf epub html` | Formate, in denen die Überschriften nummeriert sind; leer: in keinem. Verweise zeigen dann den Titel | alle |
 | `[text]` | `sz` | `normal` | `normal`: ß überall, `aggressive`: ß nur in Zitaten, sonst ss, `radical`: überall ss | alle |
 | `[tables]` | `style` | `booktabs` | `booktabs`: waagrechte Linien, `lines`: Gitter mit schwarzer Kopfzeile, `plain`: ohne Linien | alle |
 | | `justify` | `left` | Spalten mit Umbruch ohne eigene Angabe: `left` Flattersatz, `full` Blocksatz | alle |

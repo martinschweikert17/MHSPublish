@@ -277,6 +277,7 @@ emphasis = italic    # <hl> in italics
 | | `paragraphs` | `spaced` | `spaced`: space between paragraphs, `indented`: first line indented | PDF |
 | | `footnotes` | `continuous` | numbering: `continuous`, or `chapter` to restart in each chapter; not for articles | PDF |
 | | `tocdepth` | `4` | depth of the table of contents | all |
+| | `numbering` | `pdf epub html` | formats in which headings are numbered; empty: none. References then show the title | all |
 | `[text]` | `sz` | `normal` | `normal`: ß everywhere, `aggressive`: ß only in quotations, otherwise ss, `radical`: ss everywhere | all |
 | `[tables]` | `style` | `booktabs` | `booktabs`: horizontal lines, `lines`: grid with a black header row, `plain`: no lines | all |
 | | `justify` | `left` | wrapped columns without their own setting: `left` ragged right, `full` justified | all |

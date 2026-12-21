@@ -227,8 +227,9 @@ def visible(el, lang: str, target: str) -> bool:
     return (not langs or lang in langs) and (not targets or target in targets)
 
 
-def is_numbered(root, heading, level: int, region: str) -> bool:
-    if heading.get("numbered") == "no":
+def is_numbered(root, heading, level: int, region: str, enabled: bool = True) -> bool:
+    """enabled: Nummern in diesem Format überhaupt (Einstellung numbering)."""
+    if not enabled or heading.get("numbered") == "no":
         return False
     cls = doc_class(root)
     if cls == "scrbook" and region != "main" and LEVELS[level] == "chapter":

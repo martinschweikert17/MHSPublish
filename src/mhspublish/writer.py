@@ -97,6 +97,7 @@ class _Writer:
         self.parts = {}         # Name -> (XML-Datei, LaTeX)
         self.bible = bible.used(root, config)
         self.cls = spec.doc_class(root)
+        self.numbering = config.numbered("pdf")
         self.langs = spec.doc_langs(root)
         self.targets = {}       # id -> "heading" | "plain" (ohne Nummer) | "anchor" | "table" | "figure"
         # Getrennte Literaturverzeichnisse: Schlüssel -> Name der biblatex-Kategorie
@@ -112,7 +113,7 @@ class _Writer:
             if child.tag == "heading":
                 below = replace(ctx, level=ctx.level + 1)
                 if child.get("id"):
-                    kind = "heading" if spec.is_numbered(self.root, child, below.level, below.region) else "plain"
+                    kind = "heading" if spec.is_numbered(self.root, child, below.level, below.region, self.numbering) else "plain"
                     self.targets[child.get("id")] = kind
                 self._collect(child, below)
             elif child.tag in ("front", "back"):
@@ -358,7 +359,7 @@ class _Writer:
 
         in_toc = el.get("toc") != "no"
 
-        if el.get("numbered") == "no":
+        if el.get("numbered") == "no" or not self.numbering:
             # \markboth/\markright: Kolumnentitel, den die Sternform nicht setzt
             extra = []
             first = LEVEL_CHAPTER if self.cls != "scrartcl" else LEVEL_CHAPTER + 1
