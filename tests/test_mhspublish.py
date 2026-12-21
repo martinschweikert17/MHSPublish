@@ -748,7 +748,8 @@ class Manual(Base):
                            for x in [cell]).strip() if cell.tag != "br" else "\n"
 
         parts, expected = {"meta": [], "front": [], "body": [], "headings": [], "back": []}, []
-        for row in sheet.iter("row"):
+        rows = [r for t in sheet.iter("table") if lines(t.find("row/cell")) == "LaTeX" for r in t.iter("row")]
+        for row in rows:
             if row.get("heading") == "yes":
                 continue
             latex, xml = (lines(c) for c in row.findall("cell")[:2])

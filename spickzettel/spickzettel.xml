@@ -12,7 +12,7 @@
 <heading>
 <title>Dokument</title>
 <table>
-<column width="31%"/><column width="42%"/><column width="21%"/>
+<column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell><code>\documentclass[…]{scrbook}</code></cell><cell><code>&lt;document type="book" lang="de"&gt;</code></cell><cell><code>type="article"</code> ergibt scrartcl. Die oberste Stufe legt <code>top</code> fest.</cell></row>
 <row><cell><code>\newcommand{\fmtitle}{…}<br/>\fmsubtitle, \fmauthor, \fmyear …</code></cell><cell><code>&lt;meta&gt;<br/>&lt;title&gt;Titel&lt;/title&gt;<br/>&lt;subtitle&gt;Untertitel&lt;/subtitle&gt;<br/>&lt;author&gt;Name&lt;/author&gt;<br/>&lt;year&gt;2026&lt;/year&gt;<br/>&lt;publisher&gt;Verlag&lt;/publisher&gt;<br/>&lt;legal&gt;Alle Rechte vorbehalten.&lt;/legal&gt;<br/>&lt;contact&gt;Anschrift&lt;/contact&gt;<br/>&lt;dedication&gt;Für alle Leser&lt;/dedication&gt;<br/>&lt;description&gt;Worum es geht&lt;/description&gt;<br/>&lt;keywords&gt;eins, zwei&lt;/keywords&gt;<br/>&lt;define name="gott"&gt;Gott&lt;/define&gt;<br/>&lt;/meta&gt;</code></cell><cell>Titelseite, Impressum und Widmung setzt mhspublish selbst. <code>description</code> und <code>keywords</code> gehen ins E-Book.</cell></row>
@@ -30,7 +30,7 @@
 <heading>
 <title>Gliederung</title>
 <table>
-<column width="31%"/><column width="42%"/><column width="21%"/>
+<column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell><code>\part{…}<br/>\chapter{…}<br/>\section{…}<br/>\subsection{…}</code></cell><cell><code>&lt;heading&gt;&lt;title&gt;Kapitel&lt;/title&gt;Text<br/>&lt;heading&gt;&lt;title&gt;Abschnitt&lt;/title&gt;Text<br/>&lt;heading&gt;&lt;title&gt;Unterabschnitt&lt;/title&gt;Text&lt;/heading&gt;<br/>&lt;/heading&gt;<br/>&lt;/heading&gt;</code></cell><cell>Die Stufe ergibt sich aus der Verschachtelung.</cell></row>
 <row><cell><code>\chapter*{…}<br/>\addcontentsline{toc}{chapter}{…}</code></cell><cell><code>&lt;heading numbered="no"&gt;<br/>&lt;title&gt;Ohne Nummer&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell></cell></row>
@@ -46,7 +46,7 @@
 <heading>
 <title>Absätze und Blöcke</title>
 <table>
-<column width="31%"/><column width="42%"/><column width="21%"/>
+<column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell>Leerzeile</cell><cell><code>&lt;p&gt;Absatz&lt;/p&gt;</code></cell><cell>Eine Leerzeile genügt, <code>&lt;p&gt;</code> ist nur selten nötig.</cell></row>
 <row><cell><code>\\</code></cell><cell><code>Zeile&lt;br/&gt;Zeile</code></cell><cell>Zeilenwechsel</cell></row>
@@ -67,7 +67,7 @@
 <heading>
 <title>Im Text</title>
 <table>
-<column width="31%"/><column width="42%"/><column width="21%"/>
+<column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell><code>\textit{kursiv}</code></cell><cell><code>&lt;em&gt;kursiv&lt;/em&gt;</code></cell><cell></cell></row>
 <row><cell><code>\textbf{fett}</code></cell><cell><code>&lt;strong&gt;fett&lt;/strong&gt;</code></cell><cell></cell></row>
@@ -93,7 +93,7 @@
 <heading>
 <title>Verweise und Fußnoten</title>
 <table>
-<column width="31%"/><column width="42%"/><column width="21%"/>
+<column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell><code>\fullref{HD:LXX_DE}</code></cell><cell><code>&lt;ref to="HD:LXX_DE"/&gt;</code></cell><cell>Kapitel 2.1 „Titel“ auf S. 5</cell></row>
 <row><cell><code>\ref{HD:LXX_DE}</code></cell><cell><code>&lt;ref to="HD:LXX_DE" show="number"/&gt;</code></cell><cell></cell></row>
@@ -109,7 +109,7 @@
 <heading>
 <title>Literatur und Register</title>
 <table>
-<column width="31%"/><column width="42%"/><column width="21%"/>
+<column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell><code>\cite{MUSTER}</code></cell><cell><code>&lt;cite key="MUSTER"/&gt;</code></cell><cell></cell></row>
 <row><cell><code>\cite[S. 188]{MUSTER}</code></cell><cell><code>&lt;cite key="MUSTER" at="S. 188"/&gt;</code></cell><cell></cell></row>
@@ -126,7 +126,7 @@
 <heading>
 <title>Tabellen und Bilder</title>
 <table>
-<column width="31%"/><column width="42%"/><column width="21%"/>
+<column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell><code>\begin{tabularx}{\linewidth}{…}<br/>… &amp; … \\</code></cell><cell><code>&lt;table cols="X l"&gt;<br/>&lt;row heading="yes"&gt;&lt;cell&gt;Kopf&lt;/cell&gt;&lt;cell&gt;Kopf&lt;/cell&gt;<br/>&lt;/row&gt;<br/>&lt;row&gt;&lt;cell&gt;a&lt;/cell&gt;&lt;cell&gt;b&lt;/cell&gt;&lt;/row&gt;<br/>&lt;/table&gt;</code></cell><cell>tabular, tabularx, longtable oder xltabular wählt mhspublish selbst. <code>X</code>: teilt sich den Platz</cell></row>
 <row><cell><code>\toprule, \midrule, \bottomrule</code></cell><cell><code>&lt;table cols="l l" style="booktabs"&gt;&lt;row&gt;&lt;cell&gt;a&lt;/cell&gt;<br/>&lt;cell&gt;b&lt;/cell&gt;&lt;/row&gt;&lt;/table&gt;</code></cell><cell>Vorgabe; <code>style="lines"</code>: Gitter mit \hline, <code>plain</code>: ohne Linien</cell></row>
@@ -142,7 +142,7 @@
 <heading>
 <title>Bibel</title>
 <table>
-<column width="31%"/><column width="42%"/><column width="21%"/>
+<column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell><code>\ibibleverse{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20"/&gt;</code></cell><cell>mit Eintrag ins Stellenregister</cell></row>
 <row><cell><code>\bibleverse{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" index="no"/&gt;</code></cell><cell>ohne Registereintrag</cell></row>
@@ -162,6 +162,47 @@
 <row><cell><code>{\strongno}~H1330</code></cell><cell><code>&lt;strongno&gt;H1330&lt;/strongno&gt;</code></cell><cell></cell></row>
 <row><cell><code>\personenname{Paulus}</code></cell><cell><code>&lt;person&gt;Paulus&lt;/person&gt;</code></cell><cell></cell></row>
 <row><cell><code>{\heiden}, {\adloc} …</code></cell><cell><code>&lt;heiden/&gt; &lt;adloc/&gt; &lt;frohbotschaftnominativ/&gt; &lt;frohbotschaftdativ/&gt;</code></cell><cell>Textbausteine; englisch auch <code>&lt;epistle/&gt;</code>, <code>&lt;Epistle/&gt;</code></cell></row>
+</table>
+</heading>
+
+<heading>
+<title>Emacs</title>
+Dieselbe Taste fügt im LaTeX-Puffer LaTeX ein (<code>mhs-latex-functions.el</code>), in einem mhspublish-Dokument XML (<code>mhspublish-mode.el</code>).
+
+<table>
+<column width="14%"/><column width="29%"/><column width="24%"/><column width="23%"/>
+<row heading="yes"><cell>Taste</cell><cell>LaTeX</cell><cell>mhspublish</cell><cell>Wirkung in mhspublish</cell></row>
+<row><cell><code>C-l b</code></cell><cell><code>latex-bold</code></cell><cell><code>mhspublish-strong</code></cell><cell>Region oder Wort: <code>&lt;strong&gt;</code></cell></row>
+<row><cell><code>C-l i</code></cell><cell><code>latex-italic</code></cell><cell><code>mhspublish-em</code></cell><cell><code>&lt;em&gt;</code></cell></row>
+<row><cell><code>C-l q</code></cell><cell><code>latex-quote</code></cell><cell><code>mhspublish-quote</code></cell><cell><code>&lt;quote&gt;</code>; Anführungszeichen am Rand entfallen</cell></row>
+<row><cell><code>C-l p</code></cell><cell><code>latex-personenname</code></cell><cell><code>mhspublish-person</code></cell><cell><code>&lt;person&gt;</code></cell></row>
+<row><cell><code>C-l g</code></cell><cell><code>latex-greek</code></cell><cell><code>mhspublish-greek</code></cell><cell><code>&lt;greek&gt;</code> mit Umschrift</cell></row>
+<row><cell><code>C-l h</code></cell><cell><code>latex-hebrew</code></cell><cell><code>mhspublish-hebrew</code></cell><cell><code>&lt;hebrew&gt;</code> mit Umschrift</cell></row>
+<row><cell><code>C-l v e</code></cell><cell><code>latex-verse-emphasis</code></cell><cell><code>mhspublish-hl</code></cell><cell><code>&lt;hl&gt;</code></cell></row>
+<row><cell><code>C-l x</code></cell><cell><code>latex-index</code></cell><cell><code>mhspublish-index</code></cell><cell><code>&lt;index&gt;</code> anhängen</cell></row>
+<row><cell><code>C-l m v</code></cell><cell><code>latex-markup-versenumbers-in-region</code></cell><cell><code>mhspublish-versenumbers</code></cell><cell>Zahlen in der Region als <code>&lt;vn&gt;</code></cell></row>
+<row><cell><code>C-l r a</code></cell><cell><code>latex-replace-biblename-abbrev</code></cell><cell><code>mhspublish-version</code></cell><cell>Kürzel als <code>&lt;version&gt;</code></cell></row>
+<row><cell><code>C-l t</code></cell><cell></cell><cell><code>mhspublish-tex</code></cell><cell>Region oder Ausdruck am Cursor in <code>&lt;tex&gt;</code></cell></row>
+<row><cell><code>C-l TAB f</code></cell><cell><code>latex-insert-footnote</code></cell><cell><code>mhspublish-footnote</code></cell><cell><code>&lt;fn&gt;</code></cell></row>
+<row><cell><code>C-l TAB t</code></cell><cell><code>latex-insert-table</code></cell><cell><code>mhspublish-table</code></cell><cell><code>&lt;table&gt;</code> nach Rückfragen</cell></row>
+<row><cell><code>C-l TAB e<br/>C-c C-e</code></cell><cell><code>latex-insert-environment</code></cell><cell><code>mhspublish-list</code></cell><cell><code>&lt;list&gt;</code>; wandelt auch eine getippte Aufzählung um</cell></row>
+<row><cell><code>C-c C-j</code></cell><cell><code>latex-insert-item</code></cell><cell><code>mhspublish-item</code></cell><cell><code>&lt;item&gt;</code></cell></row>
+<row><cell><code>C-l TAB q</code></cell><cell><code>latex-insert-quoted-string</code></cell><cell><code>mhspublish-quoted-string</code></cell><cell><code>&lt;quote&gt;</code> mit Text</cell></row>
+<row><cell><code>C-l TAB y</code></cell><cell><code>latex-insert-yhwh</code></cell><cell><code>mhspublish-yhwh</code></cell><cell><code>&lt;yhwh/&gt;</code></cell></row>
+<row><cell><code>C-l TAB b</code></cell><cell><code>latex-insert-bilingual</code></cell><cell><code>mhspublish-bilingual</code></cell><cell>deutsch und englisch, nummeriert</cell></row>
+<row><cell><code>C-l TAB s r</code></cell><cell><code>latex-insert-scripture-reference</code></cell><cell><code>mhspublish-bible</code></cell><cell><code>&lt;bible/&gt;</code></cell></row>
+<row><cell><code>C-l TAB s p</code></cell><cell><code>latex-insert-scripture-passage</code></cell><cell><code>mhspublish-verse</code></cell><cell><code>&lt;verse&gt;</code> mit Text aus lookupbv</cell></row>
+<row><cell><code>C-l TAB s q</code></cell><cell><code>latex-insert-sz-quoted</code></cell><cell></cell><cell>im XML einfach ß</cell></row>
+<row><cell><code>C-l TAB h s<br/>C-l TAB h u<br/>C-l TAB h d</code></cell><cell><code>latex-insert-heading-same-level<br/>latex-insert-heading-up-level<br/>latex-insert-heading-down-level</code></cell><cell><code>mhspublish-heading-same<br/>mhspublish-heading-up<br/>mhspublish-heading-down</code></cell><cell><code>&lt;heading&gt;</code> auf derselben Ebene, darüber, darunter</cell></row>
+<row><cell><code>C-l TAB ,</code></cell><cell></cell><cell><code>mhspublish-thin</code></cell><cell><code>&lt;thin/&gt;</code>, auch für die Leerzeichen einer Region</cell></row>
+<row><cell><code>C-l TAB C-b</code></cell><cell><code>latex-banner</code></cell><cell><code>mhspublish-banner</code></cell><cell>Banner als Kommentar über der Überschrift</cell></row>
+<row><cell><code>C-l j</code></cell><cell></cell><cell><code>mhspublish-jump-tag</code></cell><cell>zwischen öffnendem und schließendem Tag springen</cell></row>
+<row><cell><code>C-l c p<br/>C-l c e<br/>C-l c h</code></cell><cell></cell><cell><code>mhspublish-pdf<br/>mhspublish-epub<br/>mhspublish-html</code></cell><cell>PDF, EPUB, HTML erzeugen; mit C-u nach der Sprache fragen</cell></row>
+<row><cell><code>C-l c c<br/>C-l c v</code></cell><cell></cell><cell><code>mhspublish-check<br/>mhspublish-view</code></cell><cell>nur prüfen; Ergebnis ansehen</cell></row>
+<row><cell><code>ß</code></cell><cell><code>latex-insert-sz</code></cell><cell></cell><cell>im LaTeX {\sz}, im XML einfach ß</cell></row>
+<row><cell><code>C-c l t</code></cell><cell><code>lang-block-toggle</code></cell><cell></cell><cell>Sprachblöcke ein- und ausblenden (auch a, h, o, ?)</cell></row>
+<row><cell></cell><cell></cell><cell><code>mhspublish-new-document</code></cell><cell>M-x: Gerüst in eine leere .xml-Datei</cell></row>
+<row><cell><code>&lt;p  oder  &lt;hea</code></cell><cell></cell><cell><code>mhspublish-electric-space<br/>mhspublish-electric-gt</code></cell><cell>beim Tippen: Tag wird ergänzt und geschlossen</cell></row>
 </table>
 </heading>
 
