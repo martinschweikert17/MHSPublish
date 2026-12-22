@@ -380,7 +380,7 @@ emphasis = italic    # <hl> kursiv
 | | `style` | `authortitle` | Stil von `biblatex` | PDF |
 | | `italic` | `ad loc.` | Angaben in `at`, die kursiv stehen, mehrere durch Komma: `ad loc., passim` | alle |
 | `[bible]` | `yhwh` | `Jahwe` | Gottesname `<yhwh/>`: `Jahwe`, `JHWH`, `HERR`, `hebrew` (hebräische Schrift) | alle |
-| | `names` | `short` | Bibelbücher: `short` (Gen), `long` (Genesis); nur im Deutschen | alle |
+| | `names` | `short` | Bibelbücher: `short` (Gen), `long` (Genesis, englisch Genesis/Matthew); einzeln mit `<bible name="…">` | alle |
 | | `version` | `short` | Übersetzung `<version/>`: `short` (ELB), `long` (Elberfelder); `long="yes"` bzw. `long="no"` am Element weicht davon ab | alle |
 | | `verse_version` | `short` | Übersetzung unter `<verse>`: `short` (ELB), `long` (Elberfelder) | alle |
 | | `style_de` | `LThK` | Stil von `bibleref-german` | alle |
@@ -396,6 +396,7 @@ emphasis = italic    # <hl> kursiv
 | `[html]` | `numbering` | `yes` | ebenso auf der Webseite | HTML |
 
 Pfade bei `cover`, `css` und `preamble` gelten ab dem Verzeichnis der `.ini`, in der sie stehen.
+Bei Abschnitten und Namen zählt die Groß- und Kleinschreibung nicht (`[Bible] Names = long`), bei den Werten schon.
 „Alle“ heißt PDF, EPUB und HTML aus XML. Bei alten LaTeX-Dokumenten (`mhspublish altes.tex --epub`)
 wirken nur `sz`, `yhwh`, `emphasis` und die Literaturdatei.
 

@@ -210,7 +210,8 @@ class _Writer:
                                EMPHASIS="\\textbf" if conf("bible", "emphasis") == "bold" else "\\textit"),
             "BIBLEDOC": _template("bibel_dokument.tex", STYLEDE=conf("bible", "style_de"),
                                   STYLEEN=conf("bible", "style_en"),
-                                  FORMAT="kurz" if conf("bible", "names") == "short" else "lang"),
+                                  FORMAT="kurz" if conf("bible", "names") == "short" else "lang",
+                                  FORMATEN="" if conf("bible", "names") == "short" else "\n  \\brfullname"),
         }
 
     def _foreign_languages(self) -> str:
@@ -730,7 +731,16 @@ class _Writer:
             if not index:
                 return ""
             return "".join(f"\\iibibleverse{{{p.book}}}{p.where}" for p in bible.parse_ref(el.get("ref")))
-        return self._places(el.get("ref"), index, show)
+        names = el.get("name")
+        if not names:
+            return self._places(el.get("ref"), index, show)
+        # Buchnamen nur für diese Stelle umschalten, in einer Gruppe; der Registereintrag
+        # steht außerhalb, damit er derselbe bleibt wie bei den anderen Stellen
+        de, en = ("lang", "\\brfullname") if names == "long" else ("kurz", "\\brabbrvname")
+        text = f"{{\\ifbool{{LANG_DE}}{{\\biblerefformat{{{de}}}}}{{{en}}}{self._places(el.get('ref'), False, show)}}}"
+        if index:
+            text += "".join(f"\\iibibleverse{{{p.book}}}{p.where}" for p in bible.parse_ref(el.get("ref")))
+        return text
 
     def _places(self, ref, index, show="full") -> str:
         out, shown = [], None

@@ -398,6 +398,7 @@ e.bible =
     attribute ref { text },
     attribute index { "yes" | "no" }?,
     attribute show { "full" | "chvs" | "ch" | "vs" | "none" }?,
+    attribute name { "short" | "long" }?,
     limits,
     empty
   }

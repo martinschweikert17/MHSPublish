@@ -784,9 +784,9 @@ class _Writer:
 
     def _el_bible(self, el, ctx):
         show = el.get("show", "full")
-        return "" if show == "none" else self._places(el.get("ref"), show)
+        return "" if show == "none" else self._places(el.get("ref"), show, el.get("name"))
 
-    def _places(self, ref, show="full") -> str:
+    def _places(self, ref, show="full", names=None) -> str:
         out, shown = [], None
         for p in bible.parse_ref(ref):
             form = {"": show, "book": "full", "chapter": "chvs", "verse": "vs"}[p.joined]
@@ -804,14 +804,15 @@ class _Writer:
             where = re.sub(r":(?=–|\Z)", "", where).replace(":", "," if self.lang == "de" else ":")
             if form == "vs":
                 where = re.split("[,:]", where, maxsplit=1)[-1]
-            name = self._book(p.book) if form == "full" else ""
+            name = self._book(p.book, names) if form == "full" else ""
             # nach dem Punkt einer Versreihe darf die Zeile umbrechen
             out.append({"": "", "verse": ".<wbr/>"}.get(joined, "; ") + "\u00a0".join(x for x in (name, where) if x))
         return "".join(out)
 
-    def _book(self, code) -> str:
+    def _book(self, code, names=None) -> str:
+        """names: Attribut name von <bible>, sonst die Einstellung [bible] names."""
         style = self.config("bible", f"style_{self.lang}")
-        long = self.lang == "de" and self.config("bible", "names") == "long"
+        long = (names or self.config("bible", "names")) == "long"
         name = bible.book_name(code, style, self.lang, long)
         if not bible.has_style(style):
             self._note(self.root, f"Bibelstellen im Stil „{style}“ gibt es im E-Book nicht; dort steht "

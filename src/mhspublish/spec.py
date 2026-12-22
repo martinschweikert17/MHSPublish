@@ -127,7 +127,8 @@ ELEMENTS: dict[str, Element] = {
 _SHOW = ("both", "original", "translit")
 ELEMENTS |= {
     "bible": _e(text=False, required=("ref",),
-                attrs={"ref": None, "index": YESNO, "show": ("full", "chvs", "ch", "vs", "none")}),
+                attrs={"ref": None, "index": YESNO, "show": ("full", "chvs", "ch", "vs", "none"),
+                       "name": ("short", "long")}),
     "verse": _e(INLINE | {"p"}, attrs={"ref": None, "bible": None, "index": YESNO, "quotes": YESNO}),
     "version": _e(text=False, attrs={"key": None, "long": YESNO}, required=("key",)),
     "hebrew": _e(attrs={"translit": None, "cj": None, "show": _SHOW}),

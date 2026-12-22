@@ -285,7 +285,7 @@ emphasis = italic    # <hl> in italics
 | | `style` | `authortitle` | `biblatex` style | PDF |
 | | `italic` | `ad loc.` | words in `at` set in italics, separated by commas: `ad loc., passim` | all |
 | `[bible]` | `yhwh` | `Jahwe` | the divine name `<yhwh/>`: `Jahwe`, `JHWH`, `HERR`, `hebrew` (Hebrew script) | all |
-| | `names` | `short` | names of biblical books: `short` (Gen), `long` (Genesis); German only | all |
+| | `names` | `short` | names of biblical books: `short` (Gen), `long` (Genesis, Matthew); per reference with `<bible name="…">` | all |
 | | `version` | `short` | translation `<version/>`: `short` (ELB), `long` (Elberfelder); `long="yes"` or `long="no"` on the element overrides it | all |
 | | `verse_version` | `short` | translation named below `<verse>`: `short` (ELB), `long` (Elberfelder) | all |
 | | `style_de` | `LThK` | `bibleref-german` style | all |
@@ -300,6 +300,7 @@ emphasis = italic    # <hl> in italics
 | `[epub]` | `numbering` | `yes` | the same in the e-book | EPUB |
 | `[html]` | `numbering` | `yes` | the same on the web page | HTML |
 
+Section and setting names are case-insensitive (`[Bible] Names = long`), values are not.
 Paths in `cover`, `css` and `preamble` are relative to the directory of the `.ini` file that contains
 them. "All" means PDF, EPUB and HTML made from XML. For old LaTeX documents
 (`mhspublish old.tex --epub`) only `sz`, `yhwh`, `emphasis` and the bibliography file have an effect.

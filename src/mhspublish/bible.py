@@ -161,6 +161,17 @@ def _own_books() -> dict[str, list[str]]:
     return names
 
 
+@lru_cache
+def _english_full() -> dict[str, str]:
+    """Volle englische Buchnamen aus \\brfullname in bibleref.sty: Kürzel -> Name."""
+    block = re.search(r"\\newcommand\*\{\\brfullname\}\{%(.*?)\}\s*\n\\brfullname", _read("bibleref.sty"), re.S)
+    names = {}
+    for code, text in re.findall(r"\\def\\br@(\w+)\{(.*?)\}%?$", block[1] if block else "", re.M):
+        text = re.sub(r"\\BR(?:book|epistle)numberstyle\{(\d)\}", r"\1 ", text)
+        names[code] = " ".join(re.sub(r"\\BR\w+", "", text).split())
+    return names
+
+
 def has_style(style: str) -> bool:
     return any(known == style.lower() for _, known in _styles())
 
@@ -169,6 +180,8 @@ def book_name(code: str, style: str, lang: str, long: bool) -> str:
     if code in _own_books():
         names = _own_books()[code]
         return names[0 if lang == "de" else -1]
+    if long and lang == "en" and _canonical(code) in _english_full():
+        return _english_full()[_canonical(code)]
     names = _styles()
     found = names.get((_canonical(code), style.lower())) or names.get((_canonical(code), DEFAULT_STYLE[lang].lower()))
     return re.sub(r"\A(\d)(?=[^\W\d])", r"\1 ", found[long]) if found else code

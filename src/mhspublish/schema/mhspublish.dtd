@@ -279,6 +279,7 @@
   ref CDATA #REQUIRED
   index (yes | no) #IMPLIED
   show (full | chvs | ch | vs | none) #IMPLIED
+  name (short | long) #IMPLIED
   %limits;>
 
 <!ELEMENT verse (#PCDATA | Epistle | adloc | anchor | bible | br | cite | code | color | em | epistle | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | math | num | p | person | quote | ref | sc | span | strong | strongno | sub | sup | tex | thin | translit | use | version | vn | yhwh)*>

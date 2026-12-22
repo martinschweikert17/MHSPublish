@@ -55,6 +55,7 @@
 <row><cell><code>\begin{quote}</code></cell><cell><code>&lt;blockquote&gt;eingerückt&lt;/blockquote&gt;</code></cell><cell></cell></row>
 <row><cell><code>\begin{verbatim}</code></cell><cell><code>&lt;verbatim&gt;wie getippt&lt;/verbatim&gt;</code></cell><cell>bei viel Text: <code>&lt;![CDATA[ … ]]&gt;</code></cell></row>
 <row><cell><code>\setparagraphsindented</code></cell><cell><code>&lt;paragraphs style="indented"&gt;Text&lt;/paragraphs&gt;</code></cell><cell>Absätze vorübergehend mit Einzug statt Abstand (oder umgekehrt: <code>spaced</code>)</cell></row>
+<row><cell><code>\ifbool{LANG_DE}{…}</code></cell><cell><code>&lt;paragraphs style="spaced" lang="de"&gt;<br/>Erster Absatz.<br/><br/>Zweiter Absatz.<br/>&lt;/paragraphs&gt;<br/>&lt;paragraphs style="spaced" lang="en"&gt;<br/>First paragraph.<br/><br/>Second paragraph.<br/>&lt;/paragraphs&gt;</code></cell><cell>Mehrere Absätze (mit Leerzeilen) in einer Sprache, z. B. eine zweisprachige Einleitung vor der ersten Überschrift. In <code>&lt;p&gt;</code> sind keine Leerzeilen erlaubt. <code>style</code> ist Pflicht: denselben Wert wie <code>[document] paragraphs</code> nehmen. Einsprachig darf der Text auch direkt in <code>&lt;document&gt;</code> stehen.</cell></row>
 <row><cell><code>\begin{itemize}<br/>\item …</code></cell><cell><code>&lt;list&gt;&lt;item&gt;Punkt&lt;/item&gt;&lt;/list&gt;</code></cell><cell></cell></row>
 <row><cell><code>\begin{enumerate}</code></cell><cell><code>&lt;list type="number"&gt;&lt;item&gt;eins&lt;/item&gt;&lt;/list&gt;</code></cell><cell></cell></row>
 <row><cell><code>\begin{enumerate}[start=3]</code></cell><cell><code>&lt;list type="number" start="3"&gt;&lt;item&gt;drei&lt;/item&gt;&lt;/list&gt;</code></cell><cell><code>continue="yes"</code> zählt die vorige Liste weiter</cell></row>
@@ -148,6 +149,7 @@
 <row><cell><code>\bibleverse{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" index="no"/&gt;</code></cell><cell>ohne Registereintrag</cell></row>
 <row><cell><code>\ibiblechvs{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" show="chvs"/&gt;</code></cell><cell>nur Kapitel und Vers</cell></row>
 <row><cell><code>\ibiblevs{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" show="vs"/&gt;</code></cell><cell>nur der Vers</cell></row>
+<row><cell><code>{\biblerefformat{lang} …}<br/>{\brfullname …}</code></cell><cell><code>&lt;bible ref="Mt 5:3" name="long"/&gt;</code></cell><cell>Buch mit vollem Namen: <bible ref="Mt 5:3" name="long" index="no"/> statt <bible ref="Mt 5:3" index="no"/>, englisch Matthew; <code>name="short"</code> umgekehrt. Vorgabe für das ganze Dokument: <code>[bible] names = short</code> oder <code>long</code>. Das Register bleibt dasselbe.</cell></row>
 <row><cell><code>\iibibleverse{Rm}(10:20)</code></cell><cell><code>&lt;bible ref="Rm 10:20" show="none"/&gt;</code></cell><cell>nur der Registereintrag</cell></row>
 <row><cell><code>\ibibleverse{Rm}(10:)</code></cell><cell><code>&lt;bible ref="Rm 10"/&gt;</code></cell><cell>ganzes Kapitel</cell></row>
 <row><cell><code>\begin{\bibleverseformat}</code></cell><cell><code>&lt;verse ref="Gn 1:1"&gt;Im Anfang schuf Gott&lt;/verse&gt;</code></cell><cell>Bibelzitat mit Stellenangabe</cell></row>
@@ -176,6 +178,8 @@ vor der allgemeinen Datei; alles andere kommt von dort oder aus der Vorgabe.</it
 <item>Die Dateien bei <code>[latex] preamble</code>, <code>[ebook] cover</code> und <code>css</code> gelten relativ
 zum Verzeichnis der INI-Datei, in der sie stehen. Die Literatur aus <code>[literature] file</code> sucht
 mhspublish neben dem Dokument, sonst mit kpsewhich im texmf-Baum.</item>
+<item>Bei Abschnitten und Namen zählt die Groß- und Kleinschreibung nicht (<code>[Bible] Names = long</code>),
+bei den Werten schon (<code>long</code>, nicht <code>Long</code>).</item>
 </list>
 
 <verbatim>[document]

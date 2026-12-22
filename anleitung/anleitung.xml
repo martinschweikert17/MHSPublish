@@ -220,7 +220,7 @@ Er sagte: <quote>Das steht <quote>so</quote> geschrieben.</quote>
       <code>&lt;blockquote></code> rückt ein längeres Zitat ein.
     </heading>
 
-    <heading>
+    <heading id="einzug">
       <title>Absätze mit Einzug</title>
       Ob Absätze durch Abstand oder durch Einzug getrennt sind, legt <code>paragraphs</code> in den
       Einstellungen fest (<ref to="einstellungen"/>). <code>&lt;paragraphs></code> schaltet für einen Teil des Textes um:
@@ -232,6 +232,8 @@ Ab dem zweiten ist die erste Zeile eingerückt, der Abstand entfällt.
 </paragraphs>
 ]]></verbatim>
       Auch Überschriften dürfen darin stehen. <code>style="spaced"</code> schaltet umgekehrt auf Abstand.
+      Mit <code>lang</code> fasst <code>&lt;paragraphs></code> auch mehrere Absätze in einer Sprache
+      zusammen (<ref to="fassungen"/>).
     </heading>
 
     <heading id="verweise">
@@ -550,6 +552,9 @@ Ein ganzes Kapitel: <bible ref="Ps 23"/>.
         <row><cell><code>show="vs"</code></cell><cell>nur der Vers (innerhalb eines Kapitels)</cell></row>
         <row><cell><code>show="none"</code></cell><cell>nur Eintrag ins Register der Bibelstellen</cell></row>
         <row><cell><code>index="no"</code></cell><cell>kein Eintrag ins Register</cell></row>
+        <row><cell><code>name="long"</code></cell><cell>Buch mit vollem Namen (<bible ref="Mt 5:3" name="long" index="no"/>
+          statt <bible ref="Mt 5:3" index="no"/>); <code>name="short"</code> umgekehrt. Die Vorgabe steht in
+          <code>[bible] names</code>. Das Register bleibt dasselbe.</cell></row>
       </table>
       <code>&lt;printindex name="scripture"/></code> druckt das Register der Bibelstellen.
 
@@ -649,6 +654,25 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
 ]]></verbatim>
     <code>&lt;span></code> fasst Textstücke innerhalb eines Absatzes zusammen. <code>lang</code> bei <code>&lt;document></code> ist die
     Hauptsprache. Das englische PDF entsteht mit <code>mhspublish --lang en text.xml</code>.
+
+    In <code>&lt;p></code> sind keine Leerzeilen erlaubt. Mehrere Absätze in einer Sprache, etwa eine
+    Einleitung vor der ersten Überschrift, fasst <code>&lt;paragraphs></code> zusammen
+    (<ref to="einzug"/>); darin trennt jede Leerzeile einen Absatz:
+    <verbatim><![CDATA[
+<paragraphs style="spaced" lang="de">
+  Erster Absatz der Einleitung.
+
+  Zweiter Absatz.
+</paragraphs>
+<paragraphs style="spaced" lang="en">
+  First paragraph of the introduction.
+
+  Second paragraph.
+</paragraphs>
+]]></verbatim>
+    <code>style</code> ist Pflicht; mit demselben Wert wie <code>paragraphs</code> in den Einstellungen
+    sieht der Text aus wie der Rest. Ein einsprachiges Dokument braucht das nicht: Dort darf Text mit
+    Leerzeilen direkt in <code>&lt;document></code> vor der ersten Überschrift stehen.
   </heading>
 
   <heading id="teile">
@@ -698,6 +722,8 @@ Das gilt <tex>z.\,B.</tex> auch hier.
     Sie stehen in <code>mhspublish.ini</code> neben dem Dokument oder für alle Dokumente in
     <code>~/.config/mhspublish.ini</code>. Gibt es beide, ergänzt die Datei neben dem Dokument die
     gemeinsame: Nur die Werte, die sie selbst nennt, haben Vorrang. Jede Zeile darf fehlen.
+    Bei Abschnitten und Namen zählt die Groß- und Kleinschreibung nicht (<code>[Bible] Names = long</code>),
+    bei den Werten schon.
     <verbatim>[document]
 paper = a5
 fontsize = 11pt
@@ -720,7 +746,7 @@ file = literatur.bib</verbatim>
       <row><cell/><cell><code>style</code></cell><cell><code>authortitle</code>: Stil von <code>biblatex</code></cell></row>
       <row><cell/><cell><code>italic</code></cell><cell><code>ad loc.</code>: Angaben in <code>at</code>, die kursiv stehen; mehrere durch Komma</cell></row>
       <row><cell><code>[bible]</code></cell><cell><code>yhwh</code></cell><cell><code>Jahwe</code>, <code>JHWH</code>, <code>HERR</code>, <code>hebrew</code></cell></row>
-      <row><cell/><cell><code>names</code></cell><cell><code>short</code> (Gen), <code>long</code> (Genesis)</cell></row>
+      <row><cell/><cell><code>names</code></cell><cell><code>short</code> (Gen), <code>long</code> (Genesis): Buchnamen, deutsch und englisch; einzeln mit <code>&lt;bible name="…"></code></cell></row>
       <row><cell/><cell><code>version</code></cell><cell><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung <code>&lt;version/></code></cell></row>
       <row><cell/><cell><code>verse_version</code></cell><cell><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung unter <code>&lt;verse></code></cell></row>
       <row><cell/><cell><code>style_de</code></cell><cell><code>LThK</code>: Stil von <code>bibleref-german</code></cell></row>

@@ -220,6 +220,14 @@ class Stage2(Base):
         (self.dir / "mhspublish.ini").write_text(text)
         return config.Config.load(self.dir)
 
+    def test_config_ignores_case(self):
+        """Abschnitte und Namen dürfen groß geschrieben sein, die Werte nicht."""
+        conf = self.conf("[Document]\nFontSize = 11pt\n[BIBLE]\nNames = long\n[document]\ntwoside = no\n")
+        self.assertEqual([conf("document", "fontsize"), conf("bible", "names"), conf("document", "twoside")],
+                         ["11pt", "long", "no"])
+        with self.assertRaises(config.ConfigError):
+            self.conf("[bible]\nnames = Long\n")
+
     def test_old_name(self):
         """Als xml2latex angelegte Einstellungen und .tex-Dateien gelten weiter."""
         (self.dir / "xml2latex.ini").write_text("[text]\nsz = radical\n")
@@ -486,6 +494,14 @@ class Bible(Base):
             found = self.errors(xml)
             self.assertTrue(message in found[0] if message else not found, (xml, found))
 
+    def test_names_setting(self):
+        """[bible] names = long: deutsch \\biblerefformat{lang}, englisch \\brfullname."""
+        root = self.root(doc('<bible ref="Gn 3:17"/>'))
+        tex = writer.write(root, self.config(bible_names="long")).text
+        self.assertIn("\\biblerefformat{lang}", tex)
+        self.assertIn("\\biblerefstyle{jerusalem}\n  \\brfullname", tex)
+        self.assertNotIn("\\brfullname", writer.write(root, self.config()).text)
+
     def test_commands(self):
         for xml, tex in [
                 ('<bible ref="Gn 3:17"/>', r"\ibibleverse{Gn}(3:17)"),
@@ -499,6 +515,10 @@ class Bible(Base):
                  r"\iibibleverse{Gn}(4:1); \bibleverse{Ex}(2-3:)\iibibleverse{Ex}(2:15)-(3:19)"),
                 ('<bible ref="Gn 3:16" show="ch" index="no"/>', r"\biblechvs{Gn}(3:)"),
                 ('<bible ref="Gn 3:17" show="none"/>', r"\iibibleverse{Gn}(3:17)"),
+                ('<bible ref="Gn 3:17" name="long"/>',
+                 r"{\ifbool{LANG_DE}{\biblerefformat{lang}}{\brfullname}\bibleverse{Gn}(3:17)}\iibibleverse{Gn}(3:17)"),
+                ('<bible ref="Gn 3:17" name="short" index="no"/>',
+                 r"{\ifbool{LANG_DE}{\biblerefformat{kurz}}{\brabbrvname}\bibleverse{Gn}(3:17)}"),
                 ('<yhwh case="dat" article="yes"/><yhwh cap="yes"/>', r"{\jhwhDLA}{\jhwhNU}"),
                 ('<version key="ELB" long="yes"/>', r"\longbiblename{ELB}"),
                 ('<hebrew translit="x">דָּבָר</hebrew>', r"\quotehebrew{{\larger[1]\cjRL{d*AbAr}}}{דָּבָר}{x}"),
@@ -761,6 +781,9 @@ class Manual(Base):
                 part = {"meta": "meta", "preamble": "front", "front": "front", "back": "back",
                         "heading": "headings", "include": "headings"}.get(tag, "body")      # Text nur vor Unterkapiteln
                 parts[part].append(xml.removeprefix("<meta>").removesuffix("</meta>") if part == "meta" else xml)
+        # Die Beispiele mit lang="en" machen das Dokument zweisprachig; diese Bausteine gibt es nur deutsch
+        parts["meta"] += [f'<define name="{name}" lang="en">x</define>' for name, text in spec.PHRASES["de"].items()
+                          if name not in spec.PHRASES["en"]]
         self.write_files()
         root = self.root(f'<document type="book" lang="de"><meta>{"".join(parts["meta"])}</meta>{"".join(parts["front"])}'
                          f'<heading><title>Teil</title>{"".join(parts["body"] + parts["headings"])}</heading>{"".join(parts["back"])}</document>')
@@ -899,6 +922,14 @@ class Web(Base):
         self.assertIn('<td style="text-align: right; padding-top: 0.6em; padding-bottom: 0.6em; white-space: nowrap">25 cm', html)
         self.assertIn('<td style="text-align: justify; padding', html)
 
+    def test_bible_names(self):
+        """name an <bible> geht vor [bible] names, auch im Englischen."""
+        en = dict(lang="en", attrs='type="article" lang="en"')
+        self.assertEqual(self.html('<bible ref="Mt 5:3; 3Jn 2" name="long"/>', **en), "<p>Matthew\u00a05:3; 3\u00a0John\u00a02</p>")
+        self.assertEqual(self.html('<bible ref="Mt 5:3"/>', conf=self.config(bible_names="long"), **en), "<p>Matthew\u00a05:3</p>")
+        self.assertEqual(self.html('<bible ref="Mt 5:3" name="short"/>', conf=self.config(bible_names="long")),
+                         "<p>Mt\u00a05,3</p>")
+
     def test_bible(self):
         for xml, html in [
                 ('<bible ref="1S 3:17.19; 4:1; Ex 7:26-8:11; Gn 3"/>',
@@ -907,6 +938,7 @@ class Web(Base):
                 ('<bible ref="Gn 3:16-18" show="chvs"/>', "3,16–18"), ('<bible ref="Gn 3-4" show="ch"/>', "3–4"),
                 ('<bible ref="Gn 3:16.18; 4:1; Ex 2:15-3:19" show="ch"/>', "3; 4; Ex 2–3"),
                 ('<bible ref="Gn 3:16.18"/>', "Gen 3,16.<wbr/>18"), ('<bible ref="Gn 3:17" show="none"/>', ""),
+                ('<bible ref="Mt 5:3; 1Cor 13:1" name="long"/>', "Matthäus 5,3; 1. Korinther 13,1"),
                 ('<yhwh case="gen"/>', "Jahwes"),
                 ('<hebrew translit="x">דבר</hebrew>',
                  '<span class="hebrew" lang="he" dir="rtl">דבר</span> <span class="transliteration">x</span>')]:

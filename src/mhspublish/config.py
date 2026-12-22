@@ -79,10 +79,13 @@ class Config:
             parser.read_string(path.read_text(encoding="utf-8"))
         except configparser.Error as err:
             raise ConfigError(f"{path}: {err}") from None
-        for section in parser.sections():
+        # Groß- und Kleinschreibung zählt bei Abschnitten und Namen nicht ([Bible] Names = …);
+        # die Namen schreibt configparser schon klein
+        for raw in parser.sections():
+            section = raw.lower()
             if section not in OPTIONS:
-                raise ConfigError(f"{path}: Unbekannter Abschnitt [{section}].{_hint(section, OPTIONS)}")
-            for key, value in parser[section].items():
+                raise ConfigError(f"{path}: Unbekannter Abschnitt [{raw}].{_hint(section, OPTIONS)}")
+            for key, value in parser[raw].items():
                 if (section, key) == ("document", "ebook"):
                     raise ConfigError(f"{path}: Die Einstellung „ebook“ gibt es nicht mehr, bitte löschen. "
                                       "E-Books entstehen mit mhspublish --epub direkt aus dem XML.")
