@@ -185,9 +185,10 @@ bei den Werten schon (<code>long</code>, nicht <code>Long</code>).</item>
 
 <verbatim>[document]
 fontsize = 11pt
+numbering = no            # Überschriften ohne Nummern, in allen Formaten
 
-[html]
-numbering = no            # Überschriften auf der Webseite ohne Nummern; ebenso [pdf], [epub]
+[pdf]
+numbering = yes           # nur im PDF doch mit Nummern; ebenso [epub], [html]
 
 [literature]
 file = literatur.bib, bibel.bib</verbatim>

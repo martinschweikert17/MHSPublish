@@ -185,9 +185,9 @@ ATTRIBUTES = {
 # Element -> Einstellungen in mhspublish.ini, die es betreffen
 SETTINGS = {
     "document": [("document", "paper"), ("document", "fontsize"), ("document", "twoside"),
-                 ("pdf", "numbering"), ("epub", "numbering"), ("html", "numbering"),
+                 ("document", "numbering"), ("pdf", "numbering"), ("epub", "numbering"), ("html", "numbering"),
                  ("ebook", "cover"), ("ebook", "css"), ("latex", "preamble")],
-    "heading": [("document", "tocdepth"), ("pdf", "numbering"), ("epub", "numbering"), ("html", "numbering")],
+    "heading": [("document", "tocdepth"), ("document", "numbering"), ("pdf", "numbering"), ("epub", "numbering"), ("html", "numbering")],
     "toc": [("document", "tocdepth")],
     "p": [("document", "paragraphs")],
     "paragraphs": [("document", "paragraphs")],

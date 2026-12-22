@@ -381,6 +381,7 @@ emphasis = italic    # <hl> kursiv
 | | `paragraphs` | `spaced` | Absätze: `spaced` mit Abstand, `indented` mit Einzug; auch für `<paragraphs>` ohne `style` | PDF; `<paragraphs>` auch HTML, EPUB |
 | | `footnotes` | `continuous` | Zählung: `continuous` durchgehend, `chapter` in jedem Kapitel neu; nicht bei Artikeln | PDF |
 | | `tocdepth` | `4` | Tiefe des Inhaltsverzeichnisses | alle |
+| | `numbering` | `yes` | `no`: Überschriften ohne Nummern, in allen Formaten; Verweise zeigen dann den Titel | alle |
 | `[text]` | `sz` | `normal` | `normal`: ß überall, `aggressive`: ß nur in Zitaten, sonst ss, `radical`: überall ss | alle |
 | `[tables]` | `style` | `booktabs` | `booktabs`: waagrechte Linien, `lines`: Gitter mit schwarzer Kopfzeile, `plain`: ohne Linien | alle |
 | | `justify` | `left` | Spalten mit Umbruch ohne eigene Angabe: `left` Flattersatz, `full` Blocksatz | alle |
@@ -400,9 +401,9 @@ emphasis = italic    # <hl> kursiv
 | | `cover` | – | Titelbild | EPUB |
 | | `css` | – | Datei mit eigenem CSS, ergänzt das mitgelieferte | EPUB, HTML |
 | `[latex]` | `preamble` | – | Datei mit eigenen Paketen und Befehlen | PDF |
-| `[pdf]` | `numbering` | `yes` | `no`: Überschriften ohne Nummern; Verweise zeigen dann den Titel | PDF |
-| `[epub]` | `numbering` | `yes` | ebenso im E-Book | EPUB |
-| `[html]` | `numbering` | `yes` | ebenso auf der Webseite | HTML |
+| `[pdf]` | `numbering` | – | `yes`, `no`: nur für das PDF; leer: wie in `[document]` | PDF |
+| `[epub]` | `numbering` | – | ebenso für das E-Book | EPUB |
+| `[html]` | `numbering` | – | ebenso für die Webseite | HTML |
 
 Pfade bei `cover`, `css` und `preamble` gelten ab dem Verzeichnis der `.ini`, in der sie stehen.
 Bei Abschnitten und Namen zählt die Groß- und Kleinschreibung nicht (`[Bible] Names = long`), bei den Werten schon.

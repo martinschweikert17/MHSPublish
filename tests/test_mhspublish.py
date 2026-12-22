@@ -437,7 +437,7 @@ class Stage2(Base):
         for text, message in [("[document]\nfontsise = 11pt", "Meinten Sie „fontsize“"),
                               ("[text]\nsz = x", "erlaubt ist"), ("[foo]\n", "Unbekannter Abschnitt"),
                               ("[html]\nnumbering = 0", "erlaubt ist"), ("[pdf]\nnumbering = nein", "erlaubt ist"),
-                              ("[document]\nnumbering = no", "kennt")]:
+                              ("[document]\nnumbering = nein", "erlaubt ist")]:
             with self.assertRaises(config.ConfigError) as cm:
                 self.conf(text)
             self.assertIn(message, str(cm.exception))
@@ -908,6 +908,17 @@ class Web(Base):
             self.assertEqual("\\section*{A}" in tex, not numbered)
             self.assertIn("\\fullref{b}" if numbered else "\\titleref{b} \\titleref{b}", tex)
             self.assertEqual("\\addcontentsline{toc}{section}{B}" in tex, not numbered)
+
+    def test_numbering_document(self):
+        """[document] numbering = no gilt für alle Formate; der Abschnitt des Formats hat Vorrang."""
+        conf = self.config(document_numbering="no")
+        self.assertEqual([conf.numbered(t) for t in ("pdf", "epub", "html")], [False] * 3)
+        conf = self.config(document_numbering="no", epub_numbering="yes")
+        self.assertEqual([conf.numbered(t) for t in ("pdf", "epub", "html")], [False, True, False])
+        conf = self.config(html_numbering="no")
+        self.assertEqual([conf.numbered(t) for t in ("pdf", "epub", "html")], [True, True, False])
+        self.assertIn("\\section*{A}", writer.write(self.root(doc('<heading><title>A</title></heading>')),
+                                                     self.config(document_numbering="no")).text)
 
     def test_numbers_as_in_the_pdf(self):
         h = "<heading{}><title>{}</title>{}</heading>".format

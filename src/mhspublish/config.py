@@ -23,6 +23,7 @@ OPTIONS = {
         "paragraphs": ("spaced", ("spaced", "indented")),
         "footnotes": ("continuous", ("continuous", "chapter")),
         "tocdepth": ("4", re.compile(r"-?\d\Z")),
+        "numbering": ("yes", ("yes", "no")),
     },
     "text": {"sz": ("normal", ("normal", "aggressive", "radical"))},
     "tables": {
@@ -44,10 +45,10 @@ OPTIONS = {
     },
     "ebook": {"footnotes": ("inline", ("inline", "end")), "cover": ("", None), "css": ("", None)},
     "latex": {"preamble": ("", None)},
-    # je Format
-    "pdf": {"numbering": ("yes", ("yes", "no"))},
-    "epub": {"numbering": ("yes", ("yes", "no"))},
-    "html": {"numbering": ("yes", ("yes", "no"))},
+    # je Format; leer: wie in [document]
+    "pdf": {"numbering": ("", ("yes", "no"))},
+    "epub": {"numbering": ("", ("yes", "no"))},
+    "html": {"numbering": ("", ("yes", "no"))},
 }
 
 
@@ -100,8 +101,9 @@ class Config:
                 self._dirs[section, key] = path.parent
 
     def numbered(self, target: str) -> bool:
-        """Werden die Überschriften in diesem Format (pdf, epub, html) nummeriert? Einstellung numbering."""
-        return self(target, "numbering") == "yes"
+        """Werden die Überschriften in diesem Format (pdf, epub, html) nummeriert? Einstellung numbering
+        im Abschnitt des Formats, sonst in [document]."""
+        return (self(target, "numbering") or self("document", "numbering")) == "yes"
 
     def preamble(self) -> str:
         path = self.file("latex", "preamble")
