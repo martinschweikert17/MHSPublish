@@ -53,6 +53,7 @@ mhspublish altes.tex --epub      E-Book aus einem vorhandenen LaTeX-Dokument (au
 mhspublish altes.ini             dasselbe mit einer Konfiguration von LaTeX2Ebook
 mhspublish --emacs               Einrichtung für Emacs anzeigen
 mhspublish --cjhebrew='mElEk:'   cjhebrew-Eingabe als hebräische Zeichen ausgeben
+mhspublish --explain bible@show  Hilfe zu einem Element (und Attribut), wie F1 in Emacs
 mhspublish text.xml --force      von Hand geänderte .tex ersetzen (mit Sicherung)
 ```
 
@@ -112,7 +113,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
 | Blöcke | `p`, `paragraphs` (`style="indented\|spaced"`: Absätze darin mit Einzug bzw. Abstand; ohne `style` wie in der Einstellung `paragraphs`), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (schmales Leerzeichen: `z.<thin/>B.`), `span` |
+| Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (schmales Leerzeichen: `z.<thin/>B.`), `ellipsis` (Auslassungspunkte, `\ldots{}`; drei getippte Punkte ebenso), `span` |
 | Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
 | Tabellen, Bilder | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (Zeile; `heading="yes"`: Kopfzeile), `cell` (Zelle; `span`), `figure` (`src`, `width`, `height`), `caption`, `pdfpages` (Seiten aus einem anderen PDF: `src`, `pages="1-3,5"`, `rotate`) |
 | Literatur | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
@@ -289,6 +290,14 @@ kommen nur die Nummern dazu. Mitten in der Zeile entsteht `<span>`, ohne Nummer.
 Mit `ESC 1` davor entstehen nur die Kommentare, um die Region oder auf einer leeren Zeile. So lassen
 sich lange Abschnitte unabhängig von Überschriften aufteilen. Die Kommentare für die andere Sprache
 liegen dann bereit und werden dort mit `C-y` eingefügt.
+
+**Hilfe:** `F1` erklärt das Element am Cursor: Attribute mit ihren Werten (das Attribut am Cursor ist mit → markiert),
+was es enthalten darf, die Einstellungen in `mhspublish.ini` und den Abschnitt der Anleitung, die ein Knopf öffnet
+(`mhspublish-manual`). Mit `C-u F1` fragt es nach dem Element. Die Hilfe von Emacs bleibt auf `C-h`.
+
+**Vervollständigen:** `C-SPC` zeigt im Tag, was das Schema erlaubt, z. B. nach `<paragraphs style="` die Werte.
+Ein Klick oder RET übernimmt die Wahl sofort, beim Wert samt schließendem Anführungszeichen; TAB grenzt vorher
+ein. Im Text setzt `C-SPC` wie gewohnt die Markierung.
 
 **Springen:** `C-l j` springt vom öffnenden Tag zum schließenden und zurück, von jeder Stelle im Tag aus.
 Im Text geht es zum öffnenden Tag des umgebenden Elements.

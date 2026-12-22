@@ -13,7 +13,7 @@ from unittest import mock
 
 from lxml import etree
 
-from mhspublish import bible, build, checker, cli, config, escape, formula, htmlwriter, reader, schema, spec, writer
+from mhspublish import bible, build, checker, cli, config, escape, formula, hilfe, htmlwriter, reader, schema, spec, writer
 
 SAMPLE = Path(__file__).parent.parent / "beispiele" / "beispiel_buch.xml"
 
@@ -123,6 +123,14 @@ class Text(Base):
     def test_thin(self):
         self.assertEqual(self.body("z.<thin/>B. <em>d.<thin/>h.</em>"), r"z.\,B. \textit{d.\,h.}")
         self.assertIn(r"\idx{v. Chr.@v.\,Chr.}", self.body("a<index>v.<thin/>Chr.</index>"))
+
+    def test_ellipsis(self):
+        self.assertEqual(self.body("a<ellipsis/> b <em>c<ellipsis/></em>"), r"a\ldots{} b \textit{c\ldots{}}")
+        # drei Punkte werden zum Zeichen …, außer wo der Text wörtlich bleibt
+        self.assertEqual(self.body("a... <em>b...</em>"), "a… \\textit{b…}")
+        self.assertIn("x...", self.body("<code>x...</code>"))
+        self.assertIn("y...", self.body("<tex>y...</tex>"))
+        self.assertIn(r"\idx{und ...@und \ldots{}}", self.body("a<index>und <ellipsis/></index>"))
 
     def test_tilde(self):
         self.assertEqual(self.body("~/a <code>~/b</code>"), r"\lowtilde{}/a \texttt{\lowtilde{}/b}")
@@ -764,6 +772,31 @@ class Manual(Base):
         self.assertEqual([k for keys in config.OPTIONS.values() for k in keys if k not in codes], [])
 
 
+    def test_help(self):
+        """Hilfe (--explain, F1): jedes Element und Attribut erklärt, der Abschnitt der Anleitung stimmt."""
+        root = reader.read(self.HOME / "anleitung.xml")
+        sections = {"".join(h.find("title").itertext()).strip(): h for h in root.iter("heading")}
+
+        def own_text(h):        # ohne die Unterabschnitte
+            return "".join("".join(c.itertext()) for c in h.iter("code", "verbatim")
+                           if not any(a is not h and a.tag == "heading" for a in c.iterancestors()
+                                      if h in a.iterancestors() or a is h))
+        for name, el in spec.ELEMENTS.items():
+            self.assertIn(name, hilfe.ELEMENTS)
+            for attr in el.attrs:
+                self.assertTrue(f"{name}.{attr}" in hilfe.ATTRIBUTES or attr in hilfe.ATTRIBUTES, f"{name}@{attr}")
+            self.assertIn(hilfe.SECTIONS[name], sections, name)
+            self.assertRegex(own_text(sections[hilfe.SECTIONS[name]]), rf"<{name}[\s/>]", name)
+            text = hilfe.explain(name)          # auch: alle Einstellungen gibt es
+            self.assertIn(hilfe.ELEMENTS[name], text)
+        self.assertEqual(set(hilfe.ELEMENTS), set(spec.ELEMENTS))
+        text = hilfe.explain("<bible@name")
+        self.assertIn(" → name (short, long): long:", text)
+        self.assertIn("[bible] names = short (short, long)", text)
+        self.assertNotIn("only", hilfe.explain("document"))
+        with self.assertRaises(ValueError):
+            hilfe.explain("foo")
+
     def test_cheat_sheet(self):
         """Spickzettel: Jedes Element kommt vor, die Beispiele rechts sind gültig und ergeben das LaTeX links."""
         sheet = reader.read(self.HOME.parent / "spickzettel" / "spickzettel.xml")
@@ -822,7 +855,7 @@ class Web(Base):
         for xml, html in [
                 ("a\n  b\n\n c", "<p>a b</p>\n<p>c</p>"),
                 ("a - b -- c --- d 14:00-15:00 E-Mail", "<p>a – b – c — d 14:00-15:00 E-Mail</p>"),
-                ("a <hyphen/> b", "<p>a - b</p>"), ("z.<thin/>B.", "<p>z.\u202fB.</p>"),
+                ("a <hyphen/> b", "<p>a - b</p>"), ("z.<thin/>B.", "<p>z.\u202fB.</p>"), ("a<ellipsis/>", "<p>a…</p>"), ("a... <code>b...</code>", "<p>a… <code>b...</code></p>"),
                 ("a--b '&lt;&amp;'", "<p>a–b ’&lt;&amp;’</p>"),
                 ("<code>--x '</code>", "<p><code>--x '</code></p>"),
                 ("<quote>a <quote>b</quote></quote>", "<p>„a ‚b‘“</p>"),

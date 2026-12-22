@@ -21,7 +21,7 @@ PHRASES = {
 PHRASE_TAGS = tuple(dict.fromkeys(name for phrases in PHRASES.values() for name in phrases))
 
 INLINE = frozenset(
-    "em strong sc sup sub code color quote fn ref anchor link math num person br hyphen thin span tex "
+    "em strong sc sup sub code color quote fn ref anchor link math num person br hyphen thin ellipsis span tex "
     "cite index use foreign "
     "bible vn hl version hebrew greek translit yhwh".split()
 ) | set(PHRASE_TAGS)
@@ -114,6 +114,7 @@ ELEMENTS: dict[str, Element] = {
     "br": _e(**_EMPTY),
     "hyphen": _e(**_EMPTY),             # - auch dort, wo sonst ein Gedankenstrich entstünde
     "thin": _e(**_EMPTY),               # schmales festes Leerzeichen: z.<thin/>B.
+    "ellipsis": _e(**_EMPTY),           # Auslassungspunkte: \ldots{}, sonst …
     "cite": _e(text=False, required=("key",),
                attrs={"key": None, "at": None, "note": YESNO, "show": ("short", "title", "full")}),
     "index": _e(INLINE - {"fn", "index", "anchor", "ref", "cite", "br", "tex", "bible", "vn"},
@@ -300,12 +301,18 @@ def _dashes(root) -> None:
             return
         for name in ("short", "title", "term"):
             if el.get(name):
-                el.set(name, dashes(el.get(name)))
+                el.set(name, dashes(el.get(name)).replace("...", "…"))
         # Am Rand eines Absatzes zählt der Strich als frei stehend, neben <em> usw. nicht
         edge = " " if is_edge(el) or el.tag == "fn" else "x"
         children = list(el)
         for i, owner in enumerate([None, *children]):
             text = el.text if owner is None else owner.tail
+            if text and "..." in text:          # drei Punkte sind Auslassungspunkte wie <ellipsis/>
+                text = text.replace("...", "…")
+                if owner is None:
+                    el.text = text
+                else:
+                    owner.tail = text
             if text and "-" in text:
                 before = edge if owner is None else " " if is_edge(owner) else "x"
                 after = edge if i == len(children) else " " if is_edge(children[i]) else "x"

@@ -5,7 +5,7 @@ import configparser
 import sys
 from pathlib import Path
 
-from mhspublish import __version__, bible, build, checker, config, htmlwriter, reader, schema, spec, writer
+from mhspublish import __version__, bible, build, checker, config, hilfe, htmlwriter, reader, schema, spec, writer
 from mhspublish.latex2ebook import app
 
 
@@ -43,6 +43,8 @@ def main(argv=None) -> int:
                    help="Zeilen für ~/.emacs anzeigen (Vervollständigung beim Schreiben)")
     p.add_argument("--cjhebrew", action=_Print, const=bible.from_cjhebrew, metavar="EINGABE",
                    help="cjhebrew-Eingabe als hebräische Zeichen ausgeben (--cjhebrew=…)")
+    p.add_argument("--explain", action=_Print, const=hilfe.explain, metavar="ELEMENT",
+                   help="Hilfe zu einem Element, auch ELEMENT@ATTRIBUT (F1 in Emacs)")
     p.add_argument("--version", action="version", version=__version__, help="Version anzeigen")
     p.add_argument("-h", "--help", action="help", help="diese Hilfe anzeigen")
     args = p.parse_args(argv)

@@ -68,6 +68,7 @@
         <row><cell><code>… --epub</code></cell><cell>E-Book erzeugen, kein PDF (<ref to="ebook"/>)</cell></row>
         <row><cell><code>… --html</code></cell><cell>Webseite erzeugen, kein PDF</cell></row>
         <row><cell><code>mhspublish --emacs</code></cell><cell>Zeilen für <code>~/.emacs</code> anzeigen (<ref to="emacs"/>)</cell></row>
+        <row><cell><code>mhspublish --explain bible@show</code></cell><cell>Hilfe zu einem Element und, nach <code>@</code>, einem Attribut: Werte, Einstellungen, Abschnitt der Anleitung</cell></row>
       </table>
     </heading>
   </heading>
@@ -205,6 +206,10 @@ Eine Leerzeile beginnt einen neuen Absatz.
       <title>Abkürzungen</title>
       <code>&lt;thin/></code> ist ein schmales Leerzeichen, an dem die Zeile nicht umbricht:
       <code>z.&lt;thin/>B.</code> ergibt z.<thin/>B., mit normalem Leerzeichen wäre es z. B.
+      <code>&lt;ellipsis/></code> sind Auslassungspunkte: <code>und so weiter&lt;ellipsis/></code> ergibt
+      und so weiter<ellipsis/> Im PDF steht dafür <code>\ldots{}</code>; das Zeichen … direkt zu tippen
+      geht genauso. Auch drei getippte Punkte werden zu …, außer in <code>&lt;code></code>,
+      <code>&lt;verbatim></code> und <code>&lt;tex></code>.
     </heading>
 
     <heading>
@@ -810,6 +815,8 @@ mhspublish BuZ.ini</verbatim>
     <table cols="l X">
       <row heading="yes"><cell>Taste</cell><cell>Wirkung</cell></row>
       <row><cell><code>C-M-i</code></cell><cell>vervollständigen: nach &lt; Elemente, im Element Attribute, in den Anführungszeichen Werte</cell></row>
+      <row><cell><code>C-SPC</code></cell><cell>ebenso, mit Auswahl: Klick oder RET übernimmt sofort, beim Wert samt Anführungszeichen; im Text wie gewohnt Markierung setzen (mit <code>mhspublish-mode.el</code>)</cell></row>
+      <row><cell><code>F1</code></cell><cell>Hilfe zum Element am Cursor: Attribute und Werte, Einstellungen, Abschnitt der Anleitung (mit <code>mhspublish-mode.el</code>)</cell></row>
       <row><cell><code>C-c C-f</code></cell><cell>offenes Element schließen</cell></row>
       <row><cell><code>C-c C-n</code></cell><cell>zum nächsten Fehler; die Meldung steht unten</cell></row>
       <row><cell><code>M-x compile</code></cell><cell><code>mhspublish text.xml</code> ausführen; <code>C-x `</code> springt zu den gemeldeten Zeilen</cell></row>

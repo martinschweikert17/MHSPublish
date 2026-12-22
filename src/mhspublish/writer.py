@@ -648,6 +648,9 @@ class _Writer:
     def _el_thin(self, el, ctx):
         return "\\,"
 
+    def _el_ellipsis(self, el, ctx):
+        return "\\ldots{}"
+
     def _el_tex(self, el, ctx):
         text = el.text or ""
         # Ein Kommentar in der letzten Zeile würde den folgenden Text verschlucken
@@ -859,8 +862,8 @@ def _plain_text(el) -> str:
     if el.tag in spec.PHRASE_TAGS:
         phrase = spec.PHRASES[el.getroottree().getroot().get("lang", "de")].get(el.tag, el.tag)
         return f"{phrase} {el.text or ''}".strip()
-    if el.tag in ("hyphen", "thin"):
-        return "-" if el.tag == "hyphen" else " "
+    if el.tag in ("hyphen", "thin", "ellipsis"):
+        return {"hyphen": "-", "thin": " ", "ellipsis": "…"}[el.tag]
     return (el.text or "") + "".join(_plain_text(child) + (child.tail or "") for child in el)
 
 

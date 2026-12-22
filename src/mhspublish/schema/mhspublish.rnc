@@ -12,7 +12,7 @@ e.document =
     attribute type { "book" | "scrbook" | "report" | "scrreprt" | "article" | "scrartcl" | "scrarticle" },
     attribute lang { "de" | "en" }?,
     attribute top { "part" | "chapter" | "section" | "subsection" | "subsubsection" | "paragraph" | "subparagraph" }?,
-    (e.meta & e.preamble? & e.front? & e.back? & (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
+    (e.meta & e.preamble? & e.front? & e.back? & (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
   }
 
 e.meta =
@@ -29,13 +29,13 @@ e.preamble =
 e.front =
   element front {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.back =
   element back {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.heading =
@@ -44,33 +44,33 @@ e.heading =
     attribute numbered { "yes" | "no" }?,
     attribute toc { "yes" | "no" }?,
     limits,
-    (e.title+ & (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
+    (e.title+ & (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
   }
 
 e.title =
   element title {
     attribute short { text }?,
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.p =
   element p {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.block =
   element block {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.paragraphs =
   element paragraphs {
     attribute style { "spaced" | "indented" }?,
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.include =
@@ -101,38 +101,38 @@ e.terms =
 e.item =
   element item {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.term =
   element item {
     attribute term { text },
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.blockquote =
   element blockquote {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.center =
   element center {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.right =
   element right {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.minihead =
   element minihead {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.verbatim =
@@ -187,7 +187,7 @@ e.column =
 e.caption =
   element caption {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.row =
@@ -200,7 +200,7 @@ e.row =
 e.cell =
   element cell {
     attribute span { xsd:string { pattern = "[0-9]+" } }?,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.quote | e.ref | e.right | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.quote | e.ref | e.right | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.figure =
@@ -242,20 +242,20 @@ e.printindex =
 e.quote =
   element quote {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.color =
   element color {
     attribute name { "red" | "green" | "blue" | "cyan" | "magenta" | "orange" | "brown" | "violet" | "teal" | "gray" },
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.fn =
   element fn {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.math | e.num | e.p | e.person | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
 e.ref =
@@ -263,7 +263,7 @@ e.ref =
     attribute to { text },
     attribute show { "full" | "number" | "title" | "page" }?,
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.math | e.num | e.person | e.quote | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.math | e.num | e.person | e.quote | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.anchor =
@@ -278,7 +278,7 @@ e.link =
   element link {
     attribute href { text },
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.math | e.num | e.person | e.quote | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.math | e.num | e.person | e.quote | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.math =
@@ -312,6 +312,12 @@ e.thin =
     empty
   }
 
+e.ellipsis =
+  element ellipsis {
+    limits,
+    empty
+  }
+
 e.cite =
   element cite {
     attribute key { text },
@@ -327,14 +333,14 @@ e.index =
     attribute name { xsd:string { pattern = "[a-z]+" } }?,
     attribute sort { text }?,
     limits,
-    (text | e.Epistle | e.adloc | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.link | e.math | e.num | e.person | e.quote | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.thin | e.translit | e.use | e.version | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.link | e.math | e.num | e.person | e.quote | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.thin | e.translit | e.use | e.version | e.yhwh)*
   }
 
 e.define =
   element define {
     attribute name { xsd:string { pattern = "[A-Za-z]+" } },
     limits,
-    (text | e.bible | e.br | e.cite | e.code | e.color | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.thin | e.translit | e.version | e.vn | e.yhwh)*
+    (text | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.foreign | e.greek | e.hebrew | e.hl | e.hyphen | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.thin | e.translit | e.version | e.vn | e.yhwh)*
   }
 
 e.use =
@@ -347,7 +353,7 @@ e.use =
 e.strongno =
   element strongno {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.adloc =
@@ -390,7 +396,7 @@ e.foreign =
   element foreign {
     attribute language { "de" | "en" | "fr" | "la" | "it" | "es" | "nl" },
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.bible =
@@ -410,7 +416,7 @@ e.verse =
     attribute index { "yes" | "no" }?,
     attribute quotes { "yes" | "no" }?,
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.p | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.p | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.version =
@@ -450,125 +456,125 @@ e.yhwh =
 e.vn =
   element vn {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.hl =
   element hl {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.translit =
   element translit {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.em =
   element em {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.strong =
   element strong {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.sc =
   element sc {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.sup =
   element sup {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.sub =
   element sub {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.code =
   element code {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.person =
   element person {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.span =
   element span {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.num =
   element num {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.subtitle =
   element subtitle {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.author =
   element author {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.year =
   element year {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.publisher =
   element publisher {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.legal =
   element legal {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.contact =
   element contact {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.dedication =
   element dedication {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.description =
   element description {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.keywords =
   element keywords {
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.br | e.cite | e.code | e.color | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }

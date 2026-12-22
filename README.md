@@ -67,6 +67,7 @@ mhspublish old.tex --epub        e-book from an existing LaTeX document (also --
 mhspublish old.ini               the same with a LaTeX2Ebook configuration
 mhspublish --emacs               show the setup for Emacs
 mhspublish --cjhebrew='mElEk:'   print cjhebrew input as Hebrew characters
+mhspublish --explain bible@show  help on an element (and attribute), like F1 in Emacs (German)
 mhspublish text.xml --force      replace a .tex file edited by hand (keeps a backup)
 ```
 
@@ -126,7 +127,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Structure | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
 | Blocks | `p`, `paragraphs` (`style="indented\|spaced"`: paragraphs inside are indented or spaced; without `style` as in the setting `paragraphs`), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Lists | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (narrow no-break space: `z.<thin/>B.`), `span` |
+| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (narrow no-break space: `z.<thin/>B.`), `ellipsis` (ellipsis, `\ldots{}`; three typed dots as well), `span` |
 | References | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
 | Tables, figures | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (`heading="yes"`: heading row), `cell` (`span`), `figure` (`src`, `width`, `height`), `caption`, `pdfpages` (pages of another PDF: `src`, `pages="1-3,5"`, `rotate`) |
 | Bibliography | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |
@@ -225,6 +226,11 @@ differently, and should still be in the index:
 `mhspublish --emacs >> ~/.emacs` sets up completion and validation while you write (nxml-mode,
 `C-M-i`). The schema `src/mhspublish/schema/mhspublish.rnc` is generated from `spec.py`; after
 changes there, run `.venv/bin/python -m mhspublish.schema`.
+
+With `mhspublish-mode.el` (in the author's Emacs setup), `F1` explains the element at the cursor (in German):
+attributes and their values, what it may contain, the settings in `mhspublish.ini` and the section of the
+manual, which a button opens. `C-SPC` inside a tag offers what the schema allows; a click or RET inserts the
+choice at once, with the closing quote for values. In text it sets the mark.
 
 ## Other editors: DTD
 
