@@ -345,6 +345,11 @@ class Stage2(Base):
         tex = self.full('<paragraphs style="indented"><list><item>B</item></list></paragraphs>')
         self.assertIn("\\begingroup\n\\setparagraphsindented\n\\begin{itemize}", tex)
         self.assertIn("\\setparagraphsseparated", self.full('<paragraphs style="spaced">B</paragraphs>'))
+        # ohne style: die Einstellung [document] paragraphs
+        root = self.root(doc('A\n\n<paragraphs lang="de">B\n\nC</paragraphs>'))
+        self.assertEqual(checker.check(root, "x.xml"), [])
+        for value, command in (("spaced", "separated"), ("indented", "indented")):
+            self.assertIn(f"\\setparagraphs{command}\nB\n\nC", writer.write(root, self.config(document_paragraphs=value)).text)
 
     def test_italic_in_cite(self):
         (self.dir / "literatur.bib").write_text("@book{KEY, title={T}}")
@@ -957,6 +962,10 @@ class Web(Base):
                      "<p class=\"tight\">E</p>\n<p class=\"indented\">F</p>", "<p>G</p>\n<p>H</p>"):
             self.assertIn(part, html)
         self.assertNotIn("\ue005", html)
+        # ohne style: die Einstellung [document] paragraphs
+        html = self.html('A\n\n<paragraphs>B\n\nC</paragraphs>', conf=self.config(document_paragraphs="indented"))
+        self.assertIn('<p class="tight">B</p>\n<p class="indented">C</p>', html)
+        self.assertIn("<p>B</p>\n<p>C</p>", self.html('A\n\n<paragraphs>B\n\nC</paragraphs>'))
 
     def test_italic_in_cite(self):
         (self.dir / "literatur.bib").write_text("@book{KEY, title={T}}")

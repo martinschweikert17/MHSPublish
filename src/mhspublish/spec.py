@@ -74,7 +74,7 @@ ELEMENTS: dict[str, Element] = {
     # Blöcke
     "p": _e(INLINE | {"list"}),
     "block": _e(SECTION),                  # nur als äußerstes Element einer Datei für <include>
-    "paragraphs": _e(SECTION, attrs={"style": ("spaced", "indented")}, required=("style",)),
+    "paragraphs": _e(SECTION, attrs={"style": ("spaced", "indented")}),     # ohne style: [document] paragraphs
     "include": _e({"heading", "block"}, text=False, attrs={"src": None, "part": YESNO}, required=("src",)),
     "list": _e({"item"}, text=False,
                attrs={"type": ("bullet", "plain", "number", "alpha", "roman", "terms"),

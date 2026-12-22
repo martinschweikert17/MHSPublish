@@ -68,7 +68,7 @@ e.block =
 
 e.paragraphs =
   element paragraphs {
-    attribute style { "spaced" | "indented" },
+    attribute style { "spaced" | "indented" }?,
     limits,
     (text | e.Epistle | e.adloc | e.anchor | e.bible | e.bibliography | e.blockquote | e.br | e.center | e.cite | e.code | e.color | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.heading | e.hebrew | e.heiden | e.hl | e.hyphen | e.include | e.index | e.link | e.list | e.terms | e.math | e.minihead | e.num | e.p | e.pagebreak | e.paragraphs | e.pdfpages | e.person | e.printindex | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }

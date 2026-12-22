@@ -124,7 +124,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Inside `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
 | Several files | `include` (`src`, `part="yes"`: `./go` can typeset it alone, also below chapter level; starts a new page), `block` (outermost element of an included file with several headings) |
 | Structure | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
-| Blocks | `p`, `paragraphs` (`style="indented\|spaced"`: paragraphs inside are indented or spaced), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Blocks | `p`, `paragraphs` (`style="indented\|spaced"`: paragraphs inside are indented or spaced; without `style` as in the setting `paragraphs`), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Lists | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
 | Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (narrow no-break space: `z.<thin/>B.`), `span` |
 | References | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
@@ -274,7 +274,7 @@ emphasis = italic    # <hl> in italics
 | `[document]` | `paper` | `a4` | paper size: `a4`, `a5`, `letter` … | PDF |
 | | `fontsize` | `12pt` | font size, e.g. `11pt` | PDF |
 | | `twoside` | `yes` | `yes`, `no`: two-sided printing | PDF |
-| | `paragraphs` | `spaced` | `spaced`: space between paragraphs, `indented`: first line indented | PDF |
+| | `paragraphs` | `spaced` | `spaced`: space between paragraphs, `indented`: first line indented; also for `<paragraphs>` without `style` | PDF; `<paragraphs>` also HTML, EPUB |
 | | `footnotes` | `continuous` | numbering: `continuous`, or `chapter` to restart in each chapter; not for articles | PDF |
 | | `tocdepth` | `4` | depth of the table of contents | all |
 | `[text]` | `sz` | `normal` | `normal`: ß everywhere, `aggressive`: ß only in quotations, otherwise ss, `radical`: ss everywhere | all |

@@ -232,6 +232,7 @@ Ab dem zweiten ist die erste Zeile eingerückt, der Abstand entfällt.
 </paragraphs>
 ]]></verbatim>
       Auch Überschriften dürfen darin stehen. <code>style="spaced"</code> schaltet umgekehrt auf Abstand.
+      Ohne <code>style</code> gilt der Wert aus den Einstellungen.
       Mit <code>lang</code> fasst <code>&lt;paragraphs></code> auch mehrere Absätze in einer Sprache
       zusammen (<ref to="fassungen"/>).
     </heading>
@@ -659,19 +660,19 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
     Einleitung vor der ersten Überschrift, fasst <code>&lt;paragraphs></code> zusammen
     (<ref to="einzug"/>); darin trennt jede Leerzeile einen Absatz:
     <verbatim><![CDATA[
-<paragraphs style="spaced" lang="de">
+<paragraphs lang="de">
   Erster Absatz der Einleitung.
 
   Zweiter Absatz.
 </paragraphs>
-<paragraphs style="spaced" lang="en">
+<paragraphs lang="en">
   First paragraph of the introduction.
 
   Second paragraph.
 </paragraphs>
 ]]></verbatim>
-    <code>style</code> ist Pflicht; mit demselben Wert wie <code>paragraphs</code> in den Einstellungen
-    sieht der Text aus wie der Rest. Ein einsprachiges Dokument braucht das nicht: Dort darf Text mit
+    Ohne <code>style</code> gilt <code>paragraphs</code> aus den Einstellungen; dann sieht der Text aus wie
+    der Rest. Ein einsprachiges Dokument braucht das nicht: Dort darf Text mit
     Leerzeilen direkt in <code>&lt;document></code> vor der ersten Überschrift stehen.
   </heading>
 

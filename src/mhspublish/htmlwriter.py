@@ -393,7 +393,7 @@ class _Writer:
     _el_block = _el_include = _el_p
 
     def _el_paragraphs(self, el, ctx):
-        indented = el.get("style") == "indented"
+        indented = (el.get("style") or self.config("document", "paragraphs")) == "indented"
         return (self._block(_MODE + "01"[indented]) + self._raw(el, replace(ctx, indented=indented))
                 + self._block(_MODE + "01"[ctx.indented]))
 

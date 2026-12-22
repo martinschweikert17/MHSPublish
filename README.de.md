@@ -110,7 +110,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Angaben in `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
 | Mehrere Dateien | `include` (`src`, `part="yes"`: auch unterhalb von Kapiteln mit `./go` einzeln setzbar, beginnt eine neue Seite), `block` (äußerstes Element einer eingebundenen Datei mit mehreren Überschriften) |
 | Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
-| Blöcke | `p`, `paragraphs` (`style="indented\|spaced"`: Absätze darin mit Einzug bzw. Abstand), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
+| Blöcke | `p`, `paragraphs` (`style="indented\|spaced"`: Absätze darin mit Einzug bzw. Abstand; ohne `style` wie in der Einstellung `paragraphs`), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
 | Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (schmales Leerzeichen: `z.<thin/>B.`), `span` |
 | Verweise | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
@@ -369,7 +369,7 @@ emphasis = italic    # <hl> kursiv
 | `[document]` | `paper` | `a4` | Papierformat: `a4`, `a5`, `letter` … | PDF |
 | | `fontsize` | `12pt` | Schriftgröße, z. B. `11pt` | PDF |
 | | `twoside` | `yes` | `yes`, `no`: zweiseitiger Druck | PDF |
-| | `paragraphs` | `spaced` | Absätze: `spaced` mit Abstand, `indented` mit Einzug | PDF |
+| | `paragraphs` | `spaced` | Absätze: `spaced` mit Abstand, `indented` mit Einzug; auch für `<paragraphs>` ohne `style` | PDF; `<paragraphs>` auch HTML, EPUB |
 | | `footnotes` | `continuous` | Zählung: `continuous` durchgehend, `chapter` in jedem Kapitel neu; nicht bei Artikeln | PDF |
 | | `tocdepth` | `4` | Tiefe des Inhaltsverzeichnisses | alle |
 | `[text]` | `sz` | `normal` | `normal`: ß überall, `aggressive`: ß nur in Zitaten, sonst ss, `radical`: überall ss | alle |

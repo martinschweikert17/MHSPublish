@@ -394,7 +394,7 @@ class _Writer:
         return self._raw(el, ctx)
 
     def _el_paragraphs(self, el, ctx):
-        indented = el.get("style") == "indented"
+        indented = (el.get("style") or self.config("document", "paragraphs")) == "indented"
         first = next((x for x in el if x.tag != "anchor"), None)
         # Der erste Absatz steht ohne Einzug und mit dem bisherigen Abstand nach oben
         text = (el.text or "").strip(_WS) or first is not None and (

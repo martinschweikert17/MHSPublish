@@ -50,7 +50,7 @@
 
 <!ELEMENT paragraphs (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST paragraphs
-  style (spaced | indented) #REQUIRED
+  style (spaced | indented) #IMPLIED
   %limits;>
 
 <!ELEMENT include EMPTY>
