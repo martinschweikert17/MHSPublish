@@ -242,7 +242,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-l v e` | `<hl>`, Hervorhebung im Bibelvers |
 | `C-l x` | gleichlautenden Registereintrag `<index>` anhängen |
 | `C-l m v` | jede Zahl in der Region wird zur Versnummer `<vn>` |
-| `C-l r a` | Kürzel einer Übersetzung wird zu `<version key="…"/>` |
+| `C-l r a` | Kürzel einer Übersetzung wird zu `<version key="…"/>`, auch Spezialfälle wie `einh` → `EÜ` (`bibel-version-aliases`); ein unbekanntes Kürzel wird aus `übersetzungen.tex` ausgewählt, die ähnlichen zuerst. Mit Region: jedes Kürzel darin |
 
 **Einfügen** – `TAB` ist auch `C-i`:
 
@@ -310,7 +310,8 @@ eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elemen
 das Schema, wenn es nötig ist: Pflichtattribute kommen gleich mit, der Cursor steht im ersten
 (`<version key="|"/>`, `<link href="|"></link>`); leere Elemente werden geschlossen, ohne Attribute
 ganz (`<br/>`), sonst bleibt der Cursor vor `/>` für weitere Attribute (`<versions |/>`, `<yhwh |/>`).
-Das gilt auch nach dem Vervollständigen mit `C-SPC`. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
+Das gilt auch nach dem Vervollständigen mit `C-SPC`. In `<version key="` und `<verse bible="` bietet
+`C-SPC` die Kürzel aus `übersetzungen.tex` an, mit vollem Namen daneben. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
 `<heading>` mit Titel, `<qu` zu `<quote>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
 nichts: Der Rest des Namens und ein `>` oder Leerzeichen danach verschwinden wieder. Welche Tags das
 sind, legt `mhspublish-electric-tags` fest (`nil` schaltet es ab).

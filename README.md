@@ -232,7 +232,8 @@ attributes and their values, what it may contain, the settings in `mhspublish.in
 manual, which a button opens. `C-SPC` inside a tag offers what the schema allows; a click or RET inserts the
 choice at once, with the closing quote for values; an element comes with its required attributes
 (`<version key="|"/>`, `<link href="|"></link>`), and empty elements are closed. The same happens when
-you type `<version ` or `<version>`. In text it sets the mark.
+you type `<version ` or `<version>`. In `<version key="` and `<verse bible="` it offers the abbreviations of
+the Bible translations from `übersetzungen.tex`, with their full names. In text it sets the mark.
 
 ## Other editors: DTD
 
