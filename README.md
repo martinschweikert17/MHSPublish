@@ -230,7 +230,9 @@ changes there, run `.venv/bin/python -m mhspublish.schema`.
 With `mhspublish-mode.el` (in the author's Emacs setup), `F1` explains the element at the cursor (in German):
 attributes and their values, what it may contain, the settings in `mhspublish.ini` and the section of the
 manual, which a button opens. `C-SPC` inside a tag offers what the schema allows; a click or RET inserts the
-choice at once, with the closing quote for values. In text it sets the mark.
+choice at once, with the closing quote for values; an element comes with its required attributes
+(`<version key="|"/>`, `<link href="|"></link>`), and empty elements are closed. The same happens when
+you type `<version ` or `<version>`. In text it sets the mark.
 
 ## Other editors: DTD
 

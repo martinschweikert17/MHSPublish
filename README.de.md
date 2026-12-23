@@ -306,7 +306,11 @@ Beim Tippen ergänzt der Mode häufige Tags: Aus `<p` und Leerzeichen (oder `<p>
 eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elements (meist der von
 `<document>`). Wer doch Attribute schreiben will, tippt `C-q SPC` oder macht es gleich rückgängig. Ebenso bei
 `<heading>`; `<row>` bekommt gleich eine `<cell>`; `<quote>`, `<em>`, `<strong>`, `<fn>`,
-`<person>`, `<index>`, `<sc>`, `<code>` und `<cell>` werden gleich geschlossen. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
+`<person>`, `<index>`, `<sc>`, `<code>` und `<cell>` werden gleich geschlossen. Die übrigen Tags ergänzt
+das Schema, wenn es nötig ist: Pflichtattribute kommen gleich mit, der Cursor steht im ersten
+(`<version key="|"/>`, `<link href="|"></link>`); leere Elemente werden geschlossen, ohne Attribute
+ganz (`<br/>`), sonst bleibt der Cursor vor `/>` für weitere Attribute (`<versions |/>`, `<yhwh |/>`).
+Das gilt auch nach dem Vervollständigen mit `C-SPC`. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
 `<heading>` mit Titel, `<qu` zu `<quote>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
 nichts: Der Rest des Namens und ein `>` oder Leerzeichen danach verschwinden wieder. Welche Tags das
 sind, legt `mhspublish-electric-tags` fest (`nil` schaltet es ab).

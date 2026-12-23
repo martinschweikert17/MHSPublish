@@ -826,7 +826,7 @@ mhspublish BuZ.ini</verbatim>
     <table cols="l X">
       <row heading="yes"><cell>Taste</cell><cell>Wirkung</cell></row>
       <row><cell><code>C-M-i</code></cell><cell>vervollständigen: nach &lt; Elemente, im Element Attribute, in den Anführungszeichen Werte</cell></row>
-      <row><cell><code>C-SPC</code></cell><cell>ebenso, mit Auswahl: Klick oder RET übernimmt sofort, beim Wert samt Anführungszeichen; im Text wie gewohnt Markierung setzen (mit <code>mhspublish-mode.el</code>)</cell></row>
+      <row><cell><code>C-SPC</code></cell><cell>ebenso, mit Auswahl: Klick oder RET übernimmt sofort, beim Wert samt Anführungszeichen; ein Element kommt mit seinen Pflichtattributen (<code>&lt;version key=""/></code>); im Text wie gewohnt Markierung setzen (mit <code>mhspublish-mode.el</code>)</cell></row>
       <row><cell><code>F1</code></cell><cell>Hilfe zum Element am Cursor: Attribute und Werte, Einstellungen, Abschnitt der Anleitung (mit <code>mhspublish-mode.el</code>)</cell></row>
       <row><cell><code>C-c C-f</code></cell><cell>offenes Element schließen</cell></row>
       <row><cell><code>C-c C-n</code></cell><cell>zum nächsten Fehler; die Meldung steht unten</cell></row>
