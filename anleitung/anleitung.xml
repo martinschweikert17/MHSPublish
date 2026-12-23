@@ -611,6 +611,15 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       Anführungszeichen weg. <code>&lt;version key="ELB"/></code> nennt eine Übersetzung, abgekürzt oder ausgeschrieben, wie es
       die Einstellung <code>version</code> vorgibt. <code>long="yes"</code> schreibt sie im Einzelfall aus
       (<version key="ELB" long="yes"/>), <code>long="no"</code> kürzt sie ab (<version key="ELB" long="no"/>).
+      Aufrecht steht sie, solange die Einstellung <code>version_italic</code> nichts anderes sagt;
+      <code>italic="yes"</code> setzt sie im Einzelfall kursiv (<version key="ELB" long="yes" italic="yes"/>),
+      <code>italic="no"</code> aufrecht.
+
+      <code>&lt;versions/></code> setzt eine Tabelle aller Übersetzungen, die im Dokument vorkommen, ob mit
+      <code>&lt;version/></code> oder <code>&lt;verse bible="…"></code>, nach Kürzel sortiert. In jeder Sprache
+      stehen nur die Übersetzungen, die in ihrer Fassung vorkommen. Die Tabelle darf über mehrere Seiten gehen.
+      Sie steht mittig; <code>align="left"</code> setzt sie an den linken Rand. Für dieses Dokument:
+      <versions/>
 
       <code>&lt;yhwh/></code> druckt den Gottesnamen so, wie es die Einstellung <code>yhwh</code> vorgibt.
       <code>case</code> ist der Fall (<code>nom</code>, <code>gen</code>, <code>dat</code>, <code>acc</code>),
@@ -756,6 +765,7 @@ file = literatur.bib</verbatim>
       <row><cell/><cell><code>names</code></cell><cell><code>short</code> (Gen), <code>long</code> (Genesis): Buchnamen, deutsch und englisch; einzeln mit <code>&lt;bible name="…"></code></cell></row>
       <row><cell/><cell><code>version</code></cell><cell><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung <code>&lt;version/></code></cell></row>
       <row><cell/><cell><code>verse_version</code></cell><cell><code>short</code> (ELB), <code>long</code> (Elberfelder): Übersetzung unter <code>&lt;verse></code></cell></row>
+      <row><cell/><cell><code>version_italic</code></cell><cell><code>no</code>, <code>yes</code>: <code>&lt;version/></code> kursiv</cell></row>
       <row><cell/><cell><code>style_de</code></cell><cell><code>LThK</code>: Stil von <code>bibleref-german</code></cell></row>
       <row><cell/><cell><code>style_en</code></cell><cell><code>jerusalem</code>: Stil von <code>bibleref</code></cell></row>
       <row><cell/><cell><code>emphasis</code></cell><cell><code>bold</code>, <code>italic</code>: für <code>&lt;hl></code></cell></row>

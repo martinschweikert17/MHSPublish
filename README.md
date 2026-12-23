@@ -134,7 +134,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Index | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
 | Reusable text | `define` inside `meta`, `use` (`name`); built in: `strongno`, `adloc`, `heiden`, in English `epistle`, `Epistle`, in German `frohbotschaftnominativ`, `frohbotschaftdativ` |
 | Other languages | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
-| Bible | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
+| Bible | `bible`, `verse`, `vn`, `hl`, `version`, `versions`, `yhwh`, `hebrew`, `greek`, `translit` |
 | Verbatim | `verbatim` (is printed), `tex` (passed through to LaTeX), `math` (`display="yes"`) |
 
 If you have no Hebrew characters at hand, `<hebrew cj="b*:tUlAh"/>` takes the input format of the LaTeX
@@ -295,6 +295,7 @@ emphasis = italic    # <hl> in italics
 | | `names` | `short` | names of biblical books: `short` (Gen), `long` (Genesis, Matthew); per reference with `<bible name="…">` | all |
 | | `version` | `short` | translation `<version/>`: `short` (ELB), `long` (Elberfelder); `long="yes"` or `long="no"` on the element overrides it | all |
 | | `verse_version` | `short` | translation named below `<verse>`: `short` (ELB), `long` (Elberfelder) | all |
+| | `version_italic` | `no` | `yes`: `<version/>` in italics; `italic="yes"` or `italic="no"` on the element overrides it | all |
 | | `style_de` | `LThK` | `bibleref-german` style | all |
 | | `style_en` | `jerusalem` | `bibleref` style | all |
 | | `emphasis` | `bold` | emphasis `<hl>`: `bold`, `italic` | all |

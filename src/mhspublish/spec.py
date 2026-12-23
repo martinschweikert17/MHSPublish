@@ -26,12 +26,12 @@ INLINE = frozenset(
     "bible vn hl version hebrew greek translit yhwh".split()
 ) | set(PHRASE_TAGS)
 BLOCKS = frozenset(
-    "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse".split()
+    "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse versions".split()
 )
 FLOW = INLINE | BLOCKS          # in Listenpunkten, Zitaten, Fußnoten ...
 SECTION = FLOW | {"heading", "bibliography", "printindex", "include", "pdfpages", "paragraphs"}    # in Abschnitten
-CELL = FLOW - {"table", "toc", "pagebreak", "rule", "minihead"}
-NOTE = FLOW - {"fn", "table", "figure", "toc", "pagebreak", "minihead"}
+CELL = FLOW - {"table", "toc", "versions", "pagebreak", "rule", "minihead"}
+NOTE = FLOW - {"fn", "table", "figure", "toc", "versions", "pagebreak", "minihead"}
 # Sprachen für <foreign>: Kürzel -> babel-Name
 FOREIGN = {"de": "ngerman", "en": "english", "fr": "french", "la": "latin", "it": "italian",
            "es": "spanish", "nl": "dutch"}
@@ -131,7 +131,8 @@ ELEMENTS |= {
                 attrs={"ref": None, "index": YESNO, "show": ("full", "chvs", "ch", "vs", "none"),
                        "name": ("short", "long")}),
     "verse": _e(INLINE | {"p"}, attrs={"ref": None, "bible": None, "index": YESNO, "quotes": YESNO}),
-    "version": _e(text=False, attrs={"key": None, "long": YESNO}, required=("key",)),
+    "version": _e(text=False, attrs={"key": None, "long": YESNO, "italic": YESNO}, required=("key",)),
+    "versions": _e(text=False, attrs={"align": ("left", "center")}),
     "hebrew": _e(attrs={"translit": None, "cj": None, "show": _SHOW}),
     "greek": _e(attrs={"translit": None, "show": _SHOW}),
     "yhwh": _e(text=False, attrs={"case": ("nom", "gen", "dat", "acc"), "cap": YESNO, "article": YESNO}),
@@ -338,6 +339,46 @@ def doc_langs(root) -> list[str]:
     for el in root.iter():
         used |= only_tokens(el)[0]
     return [main] + [x for x in LANGS if x in used and x != main]
+
+
+_VERSIONS_HEAD = {"de": ("Kürzel", "Übersetzung"), "en": ("Abbreviation", "Translation")}
+
+
+def versions_table(versions, names: dict, target: str, langs=None):
+    """<versions/> als <table>: die Übersetzungen, die im Dokument vorkommen, nach Kürzel sortiert.
+
+    Jede Zeile gilt nur für die Sprachen, in deren Fassung die Übersetzung vorkommt (langs: alle
+    Sprachen des Dokuments; ohne Angabe nur die Hauptsprache, wie im schon gefilterten E-Book).
+    """
+    root = versions.getroottree().getroot()
+    langs = langs or [root.get("lang", "de")]
+    used = {}
+    for el in root.iter("version", "verse"):
+        key = el.get("key") if el.tag == "version" else el.get("bible")
+        if key:
+            here = {lang for lang in langs if all(visible(a, lang, target) for a in (el, *el.iterancestors()))}
+            used.setdefault(key, set()).update(here)
+    # Lange Namen dürfen umbrechen, dann ist die Tabelle so breit wie der Satzspiegel
+    wide = max((len(names.get(k, k)) for k, here in used.items() if here), default=0) > 50
+    table = etree.Element("table", split="yes", cols="l X" if wide else "l l")
+    table.sourceline = versions.sourceline
+
+    def row(cells, row_langs, heading=False):
+        r = etree.SubElement(table, "row", heading="yes") if heading else etree.SubElement(table, "row")
+        if set(row_langs) != set(langs):
+            r.set("lang", " ".join(sorted(row_langs)))
+        for text in cells:
+            etree.SubElement(r, "cell").text = text
+        for e in r.iter():
+            e.sourceline = versions.sourceline
+
+    for lang in langs:
+        if any(lang in here for here in used.values()):
+            row(_VERSIONS_HEAD.get(lang, _VERSIONS_HEAD["en"]), [lang], heading=True)
+    for key in sorted(used, key=str.casefold):
+        if used[key]:
+            row((key, names.get(key, key)), sorted(used[key]))
+    return table
 
 
 def source(el, main: str) -> str:

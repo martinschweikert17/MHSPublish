@@ -783,7 +783,20 @@ class _Writer:
         return el.get("long") == "yes" if el.get("long") else self.config("bible", "version") == "long"
 
     def _el_version(self, el, ctx):
-        return f"\\{'longbiblename' if self._long_version(el) else 'biblename'}{{{el.get('key')}}}"
+        # \mhslongbiblename: der Name ohne das Kursiv, das mhsdefault.tex um \longbiblename legt
+        text = f"\\{'mhslongbiblename' if self._long_version(el) else 'biblename'}{{{el.get('key')}}}"
+        italic = el.get("italic") or self.config("bible", "version_italic")
+        return f"\\textit{{{text}}}" if italic == "yes" else text
+
+    def _el_versions(self, el, ctx):
+        """Tabelle der Übersetzungen, je Sprache die, die in ihrer Fassung vorkommen."""
+        table = spec.versions_table(el, bible.version_names(), "pdf", spec.doc_langs(self.root))
+        if not spec.rows(table):
+            return ""
+        text = self._el_table(table, ctx)
+        if el.get("align") != "left":
+            return text
+        return "\n".join(["\\begingroup", "\\setlength{\\LTleft}{0pt}\\setlength{\\LTright}{\\fill}", text, "\\endgroup"])
 
     def _el_hebrew(self, el, ctx):
         original = " ".join(el.text.split())

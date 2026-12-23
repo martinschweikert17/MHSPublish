@@ -120,7 +120,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Register | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
 | Textbausteine | `define` in `meta`, `use` (`name`); eingebaut: `strongno`, `adloc`, `heiden`, `frohbotschaftnominativ`, `frohbotschaftdativ`, englisch `epistle`, `Epistle` |
 | Fremdsprache | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
-| Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `yhwh`, `hebrew`, `greek`, `translit` |
+| Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `versions`, `yhwh`, `hebrew`, `greek`, `translit` |
 | 1:1 | `verbatim` (wird gedruckt), `tex` (wird an LaTeX durchgereicht), `math` (`display="yes"`) |
 
 Hat man keine hebräischen Zeichen zur Hand, genügt `<hebrew cj="b*:tUlAh"/>` in der Schreibweise des
@@ -393,6 +393,7 @@ emphasis = italic    # <hl> kursiv
 | | `names` | `short` | Bibelbücher: `short` (Gen), `long` (Genesis, englisch Genesis/Matthew); einzeln mit `<bible name="…">` | alle |
 | | `version` | `short` | Übersetzung `<version/>`: `short` (ELB), `long` (Elberfelder); `long="yes"` bzw. `long="no"` am Element weicht davon ab | alle |
 | | `verse_version` | `short` | Übersetzung unter `<verse>`: `short` (ELB), `long` (Elberfelder) | alle |
+| | `version_italic` | `no` | `yes`: `<version/>` kursiv; `italic="yes"` bzw. `italic="no"` am Element weicht davon ab | alle |
 | | `style_de` | `LThK` | Stil von `bibleref-german` | alle |
 | | `style_en` | `jerusalem` | Stil von `bibleref` | alle |
 | | `emphasis` | `bold` | Hervorhebung `<hl>`: `bold` fett, `italic` kursiv | alle |

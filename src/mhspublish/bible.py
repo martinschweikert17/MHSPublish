@@ -9,7 +9,7 @@ from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 
-ELEMENTS = frozenset("bible verse vn hl version hebrew greek translit yhwh".split())
+ELEMENTS = frozenset("bible verse vn hl version versions hebrew greek translit yhwh".split())
 
 
 def used(root, config) -> bool:

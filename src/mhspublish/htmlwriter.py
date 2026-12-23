@@ -834,12 +834,22 @@ class _Writer:
             text += f" — {self._places(el.get('ref'))}"
         return f'<blockquote class="verse">{_join(self._pieces(text))}</blockquote>'
 
-    def _version(self, key, long) -> str:
-        return f"<em>{esc(bible.version_names().get(key, key))}</em>" if long else esc(key)
+    def _version(self, key, long, italic=True) -> str:
+        text = esc(bible.version_names().get(key, key)) if long else esc(key)
+        return f"<em>{text}</em>" if italic and long else text
 
     def _el_version(self, el, ctx):
         long = el.get("long") == "yes" if el.get("long") else self.config("bible", "version") == "long"
-        return self._version(el.get("key"), long)
+        text = self._version(el.get("key"), long, italic=False)
+        return f"<em>{text}</em>" if (el.get("italic") or self.config("bible", "version_italic")) == "yes" else text
+
+    def _el_versions(self, el, ctx):
+        """Tabelle der Übersetzungen, die in dieser Fassung vorkommen."""
+        table = spec.versions_table(el, bible.version_names(), "epub", [self.lang])
+        if not spec.rows(table):
+            return ""
+        text = self._el_table(table, ctx)
+        return text.replace("<table ", '<table style="margin-left: 0" ', 1) if el.get("align") == "left" else text
 
     def _foreign_script(self, el, lang, kind) -> str:
         translit = self._text(el.get("translit") or "", Context())

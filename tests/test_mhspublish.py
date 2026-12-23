@@ -533,7 +533,7 @@ class Bible(Base):
                 ('<bible ref="Gn 3:17" name="short" index="no"/>',
                  r"{\ifbool{LANG_DE}{\biblerefformat{kurz}}{\brabbrvname}\bibleverse{Gn}(3:17)}"),
                 ('<yhwh case="dat" article="yes"/><yhwh cap="yes"/>', r"{\jhwhDLA}{\jhwhNU}"),
-                ('<version key="ELB" long="yes"/>', r"\longbiblename{ELB}"),
+                ('<version key="ELB" long="yes"/>', r"\mhslongbiblename{ELB}"),
                 ('<hebrew translit="x">דָּבָר</hebrew>', r"\quotehebrew{{\larger[1]\cjRL{d*AbAr}}}{דָּבָר}{x}"),
                 ('<hebrew cj="dbr">דָּבָר</hebrew>', r"\hdhebrew{dbr}"),
                 ('<hebrew translit="x" show="translit">דָּבָר</hebrew>', r"\transliteration{x}"),
@@ -605,12 +605,44 @@ class Praxis(Base):
         xml = '<version key="ELB"/>|<version key="ELB" long="yes"/>|<version key="ELB" long="no"/>'
         root = self.root(doc(xml))
         conf = self.config()
-        self.assertIn(r"\biblename{ELB}|\longbiblename{ELB}|\biblename{ELB}", writer.write(root, conf).text)
+        self.assertIn(r"\biblename{ELB}|\mhslongbiblename{ELB}|\biblename{ELB}", writer.write(root, conf).text)
         conf._values["bible", "version"] = "long"
-        self.assertIn(r"\longbiblename{ELB}|\longbiblename{ELB}|\biblename{ELB}", writer.write(root, conf).text)
+        self.assertIn(r"\mhslongbiblename{ELB}|\mhslongbiblename{ELB}|\biblename{ELB}", writer.write(root, conf).text)
         if bible.version_names().get("ELB"):
             html = "\n".join(htmlwriter.write(root, conf, "de", "html", "x.xml").chapters)
-            self.assertIn("<em>Elberfelder</em>|<em>Elberfelder</em>|ELB", html)
+            self.assertIn("Elberfelder|Elberfelder|ELB", html)
+
+    def test_version_italic(self):
+        """[bible] version_italic gilt für jedes <version/>, italic="yes"/"no" weicht davon ab."""
+        xml = '<version key="ELB"/>|<version key="ELB" italic="yes" long="yes"/>|<version key="ELB" italic="no"/>'
+        root = self.root(doc(xml))
+        conf = self.config()
+        self.assertIn(r"\biblename{ELB}|\textit{\mhslongbiblename{ELB}}|\biblename{ELB}", writer.write(root, conf).text)
+        conf._values["bible", "version_italic"] = "yes"
+        self.assertIn(r"\textit{\biblename{ELB}}|\textit{\mhslongbiblename{ELB}}|\biblename{ELB}",
+                      writer.write(root, conf).text)
+        html = "\n".join(htmlwriter.write(root, conf, "de", "html", "x.xml").chapters)
+        self.assertIn("<em>ELB</em>|<em>", html)
+
+    def test_versions(self):
+        """<versions/>: die verwendeten Übersetzungen, je Sprache nur die aus ihrer Fassung."""
+        xml = ('<p><version key="ELB"/></p><p lang="en"><version key="KJV"/></p>'
+               '<verse bible="L" lang="de">a</verse><versions/><versions align="left"/>')
+        root = self.root(doc(xml))
+        tex = writer.write(root, self.config()).text
+        table = tex[tex.index("\\begin{longtable}"):tex.index("\\end{longtable}")]
+        self.assertIn("\\ifbool{LANG_DE}{\n\\textbf{Kürzel} & \\textbf{Übersetzung}", table)
+        self.assertIn("\\ifbool{LANG_EN}{\n\\textbf{Abbreviation}", table)
+        self.assertLess(table.index("ELB &"), table.index("KJV &"))
+        self.assertRegex(table, r"\\ifbool\{LANG_EN\}\{\nKJV & ")
+        self.assertRegex(table, r"\\ifbool\{LANG_DE\}\{\nL & ")
+        self.assertNotRegex(table, r"\\ifbool\{LANG_\w+\}\{\nELB")
+        self.assertIn("\\setlength{\\LTleft}{0pt}", tex)
+        for lang, rows in (("de", ["ELB", "L"]), ("en", ["ELB", "KJV"])):
+            html = "\n".join(htmlwriter.write(root, self.config(), lang, "html", "x.xml").chapters)
+            self.assertEqual(re.findall(r"<tr><td>(\w+)</td>", html), rows * 2, lang)
+            self.assertIn('<table style="margin-left: 0"', html)
+        self.assertNotIn("longtable", writer.write(self.root(doc("<versions/>")), self.config()).text)
 
 
 class Schema(Base):

@@ -38,6 +38,7 @@ OPTIONS = {
         "names": ("short", ("short", "long")),
         "version": ("short", ("short", "long")),
         "verse_version": ("short", ("short", "long")),
+        "version_italic": ("no", ("yes", "no")),
         "style_de": ("LThK", re.compile(r"\w+\Z")),
         "style_en": ("jerusalem", re.compile(r"\w+\Z")),
         "emphasis": ("bold", ("bold", "italic")),
