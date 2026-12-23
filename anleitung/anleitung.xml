@@ -828,6 +828,7 @@ mhspublish BuZ.ini</verbatim>
       <row><cell><code>C-M-i</code></cell><cell>vervollständigen: nach &lt; Elemente, im Element Attribute, in den Anführungszeichen Werte</cell></row>
       <row><cell><code>C-SPC</code></cell><cell>ebenso, mit Auswahl: Klick oder RET übernimmt sofort, beim Wert samt Anführungszeichen; ein Element kommt mit seinen Pflichtattributen (<code>&lt;version key=""/></code>); im Text wie gewohnt Markierung setzen (mit <code>mhspublish-mode.el</code>)</cell></row>
       <row><cell><code>F1</code></cell><cell>Hilfe zum Element am Cursor: Attribute und Werte, Einstellungen, Abschnitt der Anleitung (mit <code>mhspublish-mode.el</code>)</cell></row>
+      <row><cell><code>C-l r a</code></cell><cell><code>mhspublish-version</code>: das Kürzel am Cursor wird zu <code>&lt;version key="…"/></code>, auch Spezialfälle wie <code>einh</code> → <code>EÜ</code>; ein unbekanntes Kürzel wird aus <code>übersetzungen.tex</code> ausgewählt; mit Region jedes Kürzel darin (mit <code>mhspublish-mode.el</code>)</cell></row>
       <row><cell><code>C-c C-f</code></cell><cell>offenes Element schließen</cell></row>
       <row><cell><code>C-c C-n</code></cell><cell>zum nächsten Fehler; die Meldung steht unten</cell></row>
       <row><cell><code>M-x compile</code></cell><cell><code>mhspublish text.xml</code> ausführen; <code>C-x `</code> springt zu den gemeldeten Zeilen</cell></row>
