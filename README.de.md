@@ -242,7 +242,7 @@ leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Doku
 | `C-l v e` | `<hl>`, Hervorhebung im Bibelvers |
 | `C-l x` | gleichlautenden Registereintrag `<index>` anhängen |
 | `C-l m v` | jede Zahl in der Region wird zur Versnummer `<vn>` |
-| `C-l r a` | Kürzel einer Übersetzung wird zu `<version key="…"/>`, auch Spezialfälle wie `einh` → `EÜ` (`bibel-version-aliases`); ein unbekanntes Kürzel wird aus `übersetzungen.tex` ausgewählt, die ähnlichen zuerst. Mit Region: jedes Kürzel darin |
+| `C-l r a` | Kürzel einer Übersetzung wird zu `<version key="…"/>`, auch Spezialfälle wie `einh` → `EÜ` (`bibel-version-aliases`); ein unbekanntes Kürzel wird aus `übersetzungen.tex` ausgewählt, die ähnlichen zuerst. Mit Region: jedes Kürzel darin, in jeder Schreibweise (`alb, ngü`) |
 
 **Einfügen** – `TAB` ist auch `C-i`:
 
