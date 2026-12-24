@@ -121,7 +121,7 @@
 <row><cell><code>\printbibliography[…]</code></cell><cell><code>&lt;bibliography/&gt;</code></cell><cell>mit <code>keys</code> und <code>title</code> getrennte Verzeichnisse, mit <code>also</code> wie \nocite</cell></row>
 <row><cell><code>\idx{Wort}</code></cell><cell><code>&lt;index&gt;Wort&lt;/index&gt;</code></cell><cell></cell></row>
 <row><cell><code>\idx{Ae@Ä}</code></cell><cell><code>&lt;index sort="Ae"&gt;Ä&lt;/index&gt;</code></cell><cell>einsortiert wie „Ae“</cell></row>
-<row><cell><code>\printindex{general}{…}</code></cell><cell><code>&lt;printindex/&gt;</code></cell><cell>weitere Register mit <code>name</code></cell></row>
+<row><cell><code>\printindex{general}{…}</code></cell><cell><code>&lt;printindex/&gt;</code></cell><cell>weitere Register mit <code>name</code>: <code>scripture</code> (Bibelstellen), <code>hebrew</code>, <code>greek</code> (Wortregister) oder ein eigener Name</cell></row>
 </table>
 </heading>
 
@@ -160,7 +160,7 @@
 <row><cell/><cell><code>&lt;versions/&gt;</code></cell><cell>Tabelle aller verwendeten Übersetzungen, je Sprache die aus ihrer Fassung; <code>align="left"</code> linksbündig, sonst mittig</cell></row>
 <row><cell><code>\quotehebrew{…}{…}{bereschit}</code></cell><cell><code>&lt;hebrew translit="bereschit"&gt;</code><hebrew show="original">בְּרֵאשִׁית</hebrew><code>&lt;/hebrew&gt;</code></cell><cell><code>show</code>: original, translit, both</cell></row>
 <row><cell><code>\hdhebrew{b:re'Si/yt}</code></cell><cell><code>&lt;hebrew cj="b:re'Si/yt"&gt;</code><hebrew show="original">בְּרֵאשִׁית</hebrew><code>&lt;/hebrew&gt;</code></cell><cell>eigene cjhebrew-Schreibung</cell></row>
-<row><cell><code>\quotegreek{</code><greek show="original">λόγος</greek><code>}</code></cell><cell><code>&lt;greek translit="logos"&gt;</code><greek show="original">λόγος</greek><code>&lt;/greek&gt;</code></cell><cell>kommt wie <code>&lt;hebrew&gt;</code> von selbst ins Register; <code>index="no"</code>: kein Eintrag, <code>index="</code><greek index="no">λόγος</greek><code>"</code>: dieses Wort statt des Textes</cell></row>
+<row><cell><code>\quotegreek{</code><greek show="original">λόγος</greek><code>}</code></cell><cell><code>&lt;greek translit="logos"&gt;</code><greek show="original">λόγος</greek><code>&lt;/greek&gt;</code></cell><cell>kommt wie <code>&lt;hebrew&gt;</code> von selbst ins Wortregister; <code>index="no"</code>: kein Eintrag, <code>index="</code><greek index="no">λόγος</greek><code>"</code>: dieses Wort statt des Textes</cell></row>
 <row><cell><code>\transliteration{logos}</code></cell><cell><code>&lt;translit&gt;logos&lt;/translit&gt;</code></cell><cell></cell></row>
 <row><cell><code>{\jhwhNL}<br/>{\jhwhGL}</code></cell><cell><code>&lt;yhwh/&gt;<br/>&lt;yhwh case="gen"/&gt;</code></cell><cell>Darstellung mit <code>[bible] yhwh</code></cell></row>
 <row><cell><code>{\strongno}~H1330</code></cell><cell><code>&lt;strongno&gt;H1330&lt;/strongno&gt;</code></cell><cell></cell></row>

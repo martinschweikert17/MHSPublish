@@ -145,7 +145,7 @@ ATTRIBUTES = {
     "bibliography.title": "Überschrift des Verzeichnisses",
     "bibliography.keys": "nur diese Werke, durch Leerzeichen getrennt",
     "bibliography.also": "nimmt weitere, nicht zitierte Werke auf",
-    "printindex.name": "welches Register: scripture für Bibelstellen, sonst der name aus <index>",
+    "printindex.name": "welches Register: scripture für Bibelstellen, hebrew und greek für die Wortregister, sonst der name aus <index>",
     "printindex.title": "Überschrift des Registers",
     "color.name": "die Farbe",
     "ref.to": "id des Ziels",

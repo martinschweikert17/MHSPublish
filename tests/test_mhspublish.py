@@ -538,7 +538,7 @@ class Bible(Base):
                 ('<hebrew cj="dbr" index="no">דָּבָר</hebrew>', r"\hdhebrew{dbr}"),
                 ('<hebrew translit="x" show="translit" index="no">דָּבָר</hebrew>', r"\transliteration{x}"),
                 ('<greek translit="logos" index="no">λόγος</greek>', r"\quotegreek{λόγος} \transliteration{logos}"),
-                ('<index><greek>λόγος</greek></index>', r"\idx{logos@\quotegreek{λόγος}}")]:
+                ('<index><greek>λόγος</greek></index>', r"\idxin{greek}{kocor@\quotegreek{λόγος}}")]:
             self.assertTrue(self.tex(xml).rstrip().endswith(tex + "\n\n\\end{document}"), (xml, self.tex(xml)[-300:]))
 
     def test_verse(self):
@@ -556,14 +556,14 @@ class Bible(Base):
             by_hand = self.body(f"<index><{tag}>{word}</{tag}></index>").strip()
             for attrs in ("", ' translit="x"', ' translit="y" show="translit"', ' index="yes"'):
                 self.assertTrue(self.body(f"<{tag}{attrs}>{word}</{tag}>").strip().endswith(by_hand), (tag, attrs))
-            self.assertNotIn("\\idx", self.body(f'<{tag} index="no">{word}</{tag}>'))
-            self.assertIn("\\makeindex{general}", self.tex(f"<{tag}>{word}</{tag}>"))
-            self.assertNotIn("\\makeindex{general}", self.tex(f'<{tag} index="no">{word}</{tag}>'))
-            self.assertEqual(by_hand.count("\\idx"), 1)
+            self.assertNotIn("\\idxin{", self.body(f'<{tag} index="no">{word}</{tag}>'))
+            self.assertIn("\\makeindex{" + tag + "}", self.tex(f"<{tag}>{word}</{tag}>"))
+            self.assertNotIn("\\makeindex{" + tag + "}", self.tex(f'<{tag} index="no">{word}</{tag}>'))
+            self.assertEqual(by_hand.count("\\idxin{"), 1)
         title = self.tex("<heading><title>Zu <greek>λόγος</greek></title></heading>")
-        self.assertIn(r"\section[Zu \quotegreek{λόγος}]{Zu \quotegreek{λόγος}\idx{logos@\quotegreek{λόγος}}}", title)
+        self.assertIn(r"\section[Zu \quotegreek{λόγος}]{Zu \quotegreek{λόγος}\idxin{greek}{kocor@\quotegreek{λόγος}}}", title)
         define = self.tex('<use name="wort"/>', meta='<title>T</title><define name="wort"><greek>λόγος</greek></define>')
-        self.assertNotIn("\\idx", define)
+        self.assertNotIn("\\idxin{greek}", define)
         for tag, text, word in (("greek", "νομικοί", "νομικός"), ("hebrew", "לְעוֹלָם", "עוֹלָם")):
             by_hand = f"<index><{tag}>{word}</{tag}></index>"
             self.assertEqual(self.body(f'<{tag} translit="x" index="{word}">{text}</{tag}>'),
@@ -571,7 +571,21 @@ class Bible(Base):
             for wrong in ("", "nein", "x" + word, word + "!a"):
                 self.assertIn("erlaubt ist no oder ein Wort", self.errors(f'<{tag} index="{wrong}">{text}</{tag}>')[0])
         self.assertIn(self.body("<index><hebrew>מלך</hebrew></index>"), self.body('<hebrew cj="x" index="מלך"/>'))
-        self.assertNotIn("!", self.body('<hebrew cj="mlk!">מלך</hebrew>').split("\\idx")[1])
+        self.assertNotIn("!", self.body('<hebrew cj="mlk!">מלך</hebrew>').split("\\idxin{")[1])
+
+    def test_word_registers(self):
+        """Eigene Register für Hebräisch und Griechisch, nach dem Alphabet der Sprache sortiert."""
+        for words in ("אָב בֵּן מֶלֶךְ מִן רוּחַ שָׁלוֹם תּוֹרָה", "ἀγάπη Βίβλος ζωή ἡμέρα θεός ξένος πνεῦμα φῶς χάρις ψυχή ὥρα"):
+            keys = [bible.alphabetical(w) for w in words.split()]
+            self.assertEqual(keys, sorted(keys))
+        self.assertEqual(bible.alphabetical("Ἄγγελος"), bible.alphabetical("ἄγγελος"))      # groß wie klein
+        tex = self.body("a<index><greek>λόγος</greek>!Joh</index><index>Wort!<greek>λόγος</greek></index>"
+                        '<index name="general"><greek>λόγος</greek></index>')
+        self.assertIn(r"\idxin{greek}{kocor@\quotegreek{λόγος}!Joh}\idx{Wort!logos@\quotegreek{λόγος}}"
+                      r"\idx{logos@\quotegreek{λόγος}}", tex)
+        tex = self.tex('a<back><printindex name="hebrew"/><printindex name="greek" title="G"/></back>')
+        self.assertIn("\\printindex{hebrew}{\\hebrewwordsname}", tex)
+        self.assertIn("\\printindex{greek}{G}", tex)
 
     def test_module_only_when_needed(self):
         self.assertNotIn("bibleref", self.tex("a"))

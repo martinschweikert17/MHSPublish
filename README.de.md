@@ -126,8 +126,11 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 Hat man keine hebräischen Zeichen zur Hand, genügt `<hebrew cj="b*:tUlAh"/>` in der Schreibweise des
 LaTeX-Pakets `cjhebrew`; die Zeichen für EPUB und HTML entstehen daraus.
 
-Jedes `<hebrew>` und `<greek>` kommt von selbst ins allgemeine Register (`<printindex/>`), mit den
-hebräischen bzw. griechischen Zeichen und ohne die Umschrift; ein eigenes `<index>` ist nicht nötig.
+Jedes `<hebrew>` und `<greek>` kommt von selbst ins Wortregister seiner Sprache, mit den hebräischen bzw.
+griechischen Zeichen und ohne die Umschrift; ein eigenes `<index>` ist nicht nötig. Gedruckt werden die
+beiden mit `<printindex name="hebrew"/>` und `<printindex name="greek"/>`, sortiert nach dem hebräischen
+bzw. griechischen Alphabet. Auch `<index><greek>λόγος</greek></index>` gehört dorthin; mit
+`name="general"` kommt es ins allgemeine Register.
 `index="no"` lässt den Eintrag weg, etwa bei ganzen Sätzen. Jeder andere Inhalt kommt statt des Textes
 ins Register, z. B. die Grundform: `<greek index="νομικός">νομικοί</greek>`.
 

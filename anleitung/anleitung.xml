@@ -637,8 +637,16 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
         <hebrew>דְּבָרִים</hebrew><br/>
         <greek translit="logos">λόγος</greek><br/>
         <translit>logos</translit></blockquote>
-      Jedes dieser Wörter kommt von selbst ins allgemeine Register (<code>&lt;printindex/></code>), ohne die
-      Umschrift. <code>index="no"</code> lässt den Eintrag weg, etwa bei ganzen Sätzen. Steht dort etwas
+      Jedes dieser Wörter kommt von selbst ins Wortregister seiner Sprache, ohne die Umschrift. Gedruckt
+      werden die beiden Register, sortiert nach dem hebräischen bzw. griechischen Alphabet, mit:
+      <verbatim><![CDATA[
+<printindex name="hebrew"/>
+<printindex name="greek"/>
+]]></verbatim>
+      Ohne <code>title</code> heißen sie „Wortregister Hebräisch“ und „Wortregister Griechisch“. Auch ein
+      <code>&lt;index></code>, das nur ein <code>&lt;hebrew></code> oder <code>&lt;greek></code> enthält, gehört
+      dorthin; mit <code>name="general"</code> kommt es ins allgemeine Register.
+      <code>index="no"</code> lässt den Eintrag weg, etwa bei ganzen Sätzen. Steht dort etwas
       anderes, kommt es statt des Textes ins Register, z.<thin/>B. die Grundform statt der gebeugten:
       <blockquote><code>&lt;greek index="</code><greek index="no">νομικός</greek><code>"></code><greek index="no">νομικοί</greek><code>&lt;/greek></code></blockquote>
 

@@ -278,6 +278,19 @@ def from_cjhebrew(code: str) -> str:
     return unicodedata.normalize("NFC", "".join(out))
 
 
+# Eigene Wortregister: <printindex name="hebrew"/>, <printindex name="greek"/>
+WORD_REGISTERS = ("hebrew", "greek")
+_ALPHABETS = "אבגדהוזחטיכלמנסעפצקרשת", "αβγδεζηθικλμνξοπρστυφχψω"
+_ORDER = {ord(letter): chr(ord("a") + i) for alphabet in _ALPHABETS for i, letter in enumerate(alphabet)}
+_ORDER |= {ord(final): _ORDER[ord(letter)] for letter, final in (*_FINAL.items(), ("σ", "ς"))} | {0x5be: " "}
+
+
+def alphabetical(text: str) -> str:
+    """Sortierschlüssel nach dem hebräischen bzw. griechischen Alphabet: א und α werden zu a, ב und β zu b usw."""
+    text = unicodedata.normalize("NFKD", text.lower())
+    return "".join(c for c in text if not unicodedata.combining(c)).translate(_ORDER)
+
+
 def complete_hebrew(root) -> None:
     """Fehlen in <hebrew> die Zeichen, entstehen sie aus dem Attribut cj. Fehler darin meldet der Prüfer."""
     for el in root.iter("hebrew"):

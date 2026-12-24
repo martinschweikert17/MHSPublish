@@ -583,7 +583,8 @@ class _Writer:
 
     def _el_printindex(self, el, ctx):
         title = escape.text(el.get("title")) if el.get("title") else (
-            "\\scripturename" if el.get("name") == "scripture" else "\\registername")
+            {"scripture": "\\scripturename", "hebrew": "\\hebrewwordsname",
+             "greek": "\\greekwordsname"}.get(el.get("name"), "\\registername"))
         # In einer Überschrift steht das Register im Inhaltsverzeichnis eine Ebene tiefer
         depth = ctx.level + 1 - spec.top_level(self.root, ctx.region)
         level = self._index_level(min(depth, len(spec.LEVELS) - 1 - spec.top_level(self.root, "back")))
@@ -700,6 +701,7 @@ class _Writer:
     def _el_index(self, el, ctx):
         if ctx.plain:
             return ""
+        name = _register(el)
         # Teile zwischen ! sind Haupt- und Unterbegriff: je (Druckform, Klartext)
         levels = [["", ""]]
 
@@ -714,16 +716,17 @@ class _Writer:
         add_text(el.text)
         for child in el:
             levels[-1][0] += _MARKS.sub("", self.element(child, replace(ctx, quoted=False, title=True, plain=True)))
-            levels[-1][1] += _plain_text(child)
+            words = name in bible.WORD_REGISTERS and child.tag in bible.WORD_REGISTERS
+            levels[-1][1] += bible.alphabetical(child.text) if words else _plain_text(child)
             add_text(child.tail)
         sort = [s.strip() for s in (el.get("sort") or "").split("!")]
         entries = []
         for i, (printed, plain) in enumerate(levels):
             entries.append(_index_entry(printed, sort[i] if i < len(sort) and sort[i] else plain))
-        name, entry = el.get("name", "general"), "!".join(entries)
+        entry = "!".join(entries)
         if name == "general":
             return f"\\idx{{{entry}}}"
-        return f"\\index{{{name}}}{{{entry}}}"
+        return f"\\idxin{{{name}}}{{{entry}}}"
 
     # ------------------------------------------------------------------- Bibel
 
@@ -807,7 +810,7 @@ class _Writer:
     def _word_index(self, el, ctx) -> str:
         """Registereintrag für <hebrew> und <greek>, derselbe wie von Hand mit <index><greek>…</greek></index>.
 
-        Ohne die Umschrift: Sie ist je nach Sprache verschieden, das Wort soll nur einmal im Register stehen.
+        Er steht im Wortregister der Sprache. Ohne die Umschrift: Sie ist je nach Sprache verschieden, das Wort soll nur einmal im Register stehen.
         """
         if ctx.plain or not _indexed(el):
             return ""
@@ -818,7 +821,7 @@ class _Writer:
         if own == "yes" and cj and not re.search("[|!]", cj):        # die beiden haben für makeindex eine eigene Bedeutung
             word.set("cj", cj)
         printed = (self._hebrew if el.tag == "hebrew" else self._greek)(word, replace(ctx, title=True))
-        return f"\\idx{{{_index_entry(printed, _plain_text(word))}}}"
+        return f"\\idxin{{{el.tag}}}{{{_index_entry(printed, bible.alphabetical(word.text))}}}"
 
     def _hebrew(self, el, ctx):
         original = " ".join(el.text.split())
@@ -878,12 +881,22 @@ class _Writer:
 
 def registers(root, config: Config) -> list[str]:
     """Namen aller verwendeten Register."""
-    names = {el.get("name", "general") for el in root.iter("index", "printindex")}
-    if any(map(_indexed, root.iter("hebrew", "greek"))):
-        names.add("general")
+    names = {el.get("name", "general") for el in root.iter("printindex")} | {_register(el) for el in root.iter("index")}
+    names |= {el.tag for el in root.iter(*bible.WORD_REGISTERS) if _indexed(el)}
     if bible.used(root, config):
         names.add("scripture")
     return sorted(names)
+
+
+def _register(el) -> str:
+    """Register eines <index>. Ohne name kommt ein hebräisches oder griechisches Hauptwort ins Wortregister."""
+    if el.get("name"):
+        return el.get("name")
+    if len(el) and el[0].tag in bible.WORD_REGISTERS and not (el.text or "").strip():
+        rest, sub, _ = (el[0].tail or "").partition("!")
+        if not rest.strip() and (sub or len(el) == 1):
+            return el[0].tag
+    return "general"
 
 
 def _indexed(el) -> bool:

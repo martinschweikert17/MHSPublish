@@ -140,8 +140,10 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 If you have no Hebrew characters at hand, `<hebrew cj="b*:tUlAh"/>` takes the input format of the LaTeX
 package `cjhebrew` instead; the characters for EPUB and HTML are derived from it.
 
-Every `<hebrew>` and `<greek>` is entered in the general index (`<printindex/>`) automatically, in the
-original script and without the transliteration. `index="no"` leaves the entry out, for example for whole
+Every `<hebrew>` and `<greek>` is entered automatically in the word index of its language, in the original
+script and without the transliteration. `<printindex name="hebrew"/>` and `<printindex name="greek"/>` print
+these two, sorted by the Hebrew and Greek alphabet. `<index><greek>λόγος</greek></index>` belongs there as well;
+`name="general"` puts it in the general index. `index="no"` leaves the entry out, for example for whole
 sentences. Any other value is entered instead of the text, for example the base form:
 `<greek index="νομικός">νομικοί</greek>`.
 

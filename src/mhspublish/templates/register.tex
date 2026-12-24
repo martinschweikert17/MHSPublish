@@ -2,4 +2,9 @@
 \usepackage{multind}
 @@MAKEINDEX@@
 @@SCRIPTURE@@\newcommand{\indexlevel}{@@LEVEL@@}        % Ebene im Inhaltsverzeichnis
+%% wie \idx, für die übrigen Register. Nicht \index selbst: Das schreibt in Fußnoten Leerzeichen
+%% hinter die Befehle und sonst nicht, makeindex hielte dasselbe Wort dann für zwei
+\newcommand{\idxin}[2]{\index{#1}{#2}}
+\newcommand{\hebrewwordsname}{\ifbool{LANG_DE}{Wortregister Hebräisch}{Index of Hebrew Words}}
+\newcommand{\greekwordsname}{\ifbool{LANG_DE}{Wortregister Griechisch}{Index of Greek Words}}
 
