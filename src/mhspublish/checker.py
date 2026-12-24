@@ -213,6 +213,8 @@ class _Checker:
             if el.tag == "greek" and re.search(r"[A-Za-z]", text):
                 self.error(el, f"Lateinische Buchstaben in <greek>{text.strip()}</greek> "
                                "würden als griechische gedruckt.")
+            if el.get("index", "yes") not in ("yes", "no"):
+                self._index_word(el, el.get("index"))
         if el.tag == "hebrew" and re.search(r"[{}\\%#$&^_~]", el.get("cj") or ""):
             self.error(el, "cj enthält Zeichen, die in cjhebrew nicht vorkommen.")
         if el.tag == "yhwh" and el.get("article") == "yes" and el.get("case") != "dat":
@@ -321,6 +323,18 @@ class _Checker:
                     self.error(el, f"{el.get('src')} und {names[name]} ergäben dieselbe .tex-Datei. "
                                    "Jeder Teil braucht einen eigenen Namen.")
                 names[name] = el.get("src")
+
+    def _index_word(self, el, word):
+        """index="…" bei <hebrew> und <greek>: das Wort, das statt des Textes ins Register kommt."""
+        name, letters = ("hebräischen", _HEBREW) if el.tag == "hebrew" else ("griechischen", _GREEK)
+        if not letters.search(word) or re.search(r'[A-Za-z!"@|]', word):
+            self.error(el, f"index=\"{word}\": erlaubt ist no oder ein Wort in {name} Buchstaben. "
+                           "Für Unterbegriffe und anderes gibt es <index>.")
+        elif el.tag == "hebrew":
+            try:
+                bible.to_cjhebrew(word)
+            except ValueError as err:
+                self.error(el, f"index=\"{word}\": {err}.")
 
     def literature(self):
         wanted = [(el, key) for el in self.root.iter("cite", "bibliography")

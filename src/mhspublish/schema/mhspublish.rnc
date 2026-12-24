@@ -440,7 +440,7 @@ e.hebrew =
     attribute translit { text }?,
     attribute cj { text }?,
     attribute show { "both" | "original" | "translit" }?,
-    attribute index { "yes" | "no" }?,
+    attribute index { "yes" | "no" | text }?,
     limits,
     text
   }
@@ -449,7 +449,7 @@ e.greek =
   element greek {
     attribute translit { text }?,
     attribute show { "both" | "original" | "translit" }?,
-    attribute index { "yes" | "no" }?,
+    attribute index { "yes" | "no" | text }?,
     limits,
     text
   }

@@ -126,6 +126,7 @@ ELEMENTS: dict[str, Element] = {
     "foreign": _e(INLINE, attrs={"language": tuple(FOREIGN)}, required=("language",)),
 }
 _SHOW = ("both", "original", "translit")
+# index bei hebrew und greek: yes, no oder das Wort, das statt des Textes ins Register kommt
 ELEMENTS |= {
     "bible": _e(text=False, required=("ref",),
                 attrs={"ref": None, "index": YESNO, "show": ("full", "chvs", "ch", "vs", "none"),
@@ -133,8 +134,8 @@ ELEMENTS |= {
     "verse": _e(INLINE | {"p"}, attrs={"ref": None, "bible": None, "index": YESNO, "quotes": YESNO}),
     "version": _e(text=False, attrs={"key": None, "long": YESNO, "italic": YESNO}, required=("key",)),
     "versions": _e(text=False, attrs={"align": ("left", "center")}),
-    "hebrew": _e(attrs={"translit": None, "cj": None, "show": _SHOW, "index": YESNO}),
-    "greek": _e(attrs={"translit": None, "show": _SHOW, "index": YESNO}),
+    "hebrew": _e(attrs={"translit": None, "cj": None, "show": _SHOW, "index": None}),
+    "greek": _e(attrs={"translit": None, "show": _SHOW, "index": None}),
     "yhwh": _e(text=False, attrs={"case": ("nom", "gen", "dat", "acc"), "cap": YESNO, "article": YESNO}),
 }
 for _name in "vn hl translit em strong sc sup sub code person span num".split():

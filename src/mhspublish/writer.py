@@ -812,9 +812,10 @@ class _Writer:
         if ctx.plain or not _indexed(el):
             return ""
         word = etree.Element(el.tag)
-        word.text = el.text
+        own = el.get("index", "yes")        # ein eigenes Wort, meist die Grundform
+        word.text = el.text if own == "yes" else own
         cj = el.get("cj")
-        if cj and not re.search("[|!]", cj):        # die beiden haben für makeindex eine eigene Bedeutung
+        if own == "yes" and cj and not re.search("[|!]", cj):        # die beiden haben für makeindex eine eigene Bedeutung
             word.set("cj", cj)
         printed = (self._hebrew if el.tag == "hebrew" else self._greek)(word, replace(ctx, title=True))
         return f"\\idx{{{_index_entry(printed, _plain_text(word))}}}"

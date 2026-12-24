@@ -128,8 +128,8 @@ LaTeX-Pakets `cjhebrew`; die Zeichen für EPUB und HTML entstehen daraus.
 
 Jedes `<hebrew>` und `<greek>` kommt von selbst ins allgemeine Register (`<printindex/>`), mit den
 hebräischen bzw. griechischen Zeichen und ohne die Umschrift; ein eigenes `<index>` ist nicht nötig.
-`index="no"` lässt den Eintrag weg, etwa bei ganzen Sätzen oder wenn statt der gebeugten Form die
-Grundform ins Register soll: `<greek index="no">νομικοί</greek><index><greek>νομικός</greek></index>`.
+`index="no"` lässt den Eintrag weg, etwa bei ganzen Sätzen. Jeder andere Inhalt kommt statt des Textes
+ins Register, z. B. die Grundform: `<greek index="νομικός">νομικοί</greek>`.
 
 `lang="de"` oder `lang="en"` beschränkt jedes Element auf eine Sprache, `only="pdf"` oder
 `only="epub"` auf eine Ausgabeart. Bei `<document>` ist `lang` die Hauptsprache. `<span>`

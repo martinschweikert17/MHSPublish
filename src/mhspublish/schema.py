@@ -21,6 +21,7 @@ LOCATE = DIRECTORY / "schemas.xml"      # sagt Emacs, für welche Dokumente das 
 
 _NAME = 'xsd:string { pattern = "[A-Za-z]+" }'
 _REGISTER = 'xsd:string { pattern = "[a-z]+" }'
+_WORD = '"yes" | "no" | text'
 _ID = 'xsd:string { pattern = "[A-Za-z0-9_.:\\-]+" }'
 _NUMBER = 'xsd:string { pattern = "[0-9]+" }'
 _LENGTH = r"[0-9]+(\.[0-9]+)?(cm|mm|em|pt{})"
@@ -34,6 +35,8 @@ _VALUES = {
     ("printindex", "name"): _REGISTER,
     ("figure", "width"): f'xsd:string {{ pattern = "{_LENGTH.format("|%")}" }}',
     ("figure", "height"): f'xsd:string {{ pattern = "{_LENGTH.format("")}" }}',
+    ("hebrew", "index"): _WORD,
+    ("greek", "index"): _WORD,
     (None, "id"): _ID,
     (None, "span"): _NUMBER,
     (None, "start"): _NUMBER,

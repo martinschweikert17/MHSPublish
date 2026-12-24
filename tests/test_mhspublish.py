@@ -564,6 +564,13 @@ class Bible(Base):
         self.assertIn(r"\section[Zu \quotegreek{λόγος}]{Zu \quotegreek{λόγος}\idx{logos@\quotegreek{λόγος}}}", title)
         define = self.tex('<use name="wort"/>', meta='<title>T</title><define name="wort"><greek>λόγος</greek></define>')
         self.assertNotIn("\\idx", define)
+        for tag, text, word in (("greek", "νομικοί", "νομικός"), ("hebrew", "לְעוֹלָם", "עוֹלָם")):
+            by_hand = f"<index><{tag}>{word}</{tag}></index>"
+            self.assertEqual(self.body(f'<{tag} translit="x" index="{word}">{text}</{tag}>'),
+                             self.body(f'<{tag} translit="x" index="no">{text}</{tag}>{by_hand}'))
+            for wrong in ("", "nein", "x" + word, word + "!a"):
+                self.assertIn("erlaubt ist no oder ein Wort", self.errors(f'<{tag} index="{wrong}">{text}</{tag}>')[0])
+        self.assertIn(self.body("<index><hebrew>מלך</hebrew></index>"), self.body('<hebrew cj="x" index="מלך"/>'))
         self.assertNotIn("!", self.body('<hebrew cj="mlk!">מלך</hebrew>').split("\\idx")[1])
 
     def test_module_only_when_needed(self):
@@ -715,7 +722,7 @@ class Schema(Base):
         counts = self.emacs(*[f for f in files if not f.name.endswith(".run.xml")])
         self.assertEqual(set(counts.values()), {0}, counts)
 
-    FILL = {"id": "a1", "name": "abc", "span": "1", "start": "2", "top": "section", "type": "article",
+    FILL = {"index": "no", "id": "a1", "name": "abc", "span": "1", "start": "2", "top": "section", "type": "article",
             "width": "80%", "height": "3cm", "cols": "l X 3cm", "spacing": "1.5"}
     MINIMAL = {"meta": "<title>T</title>", "heading": "<title>T</title>", "list": "<item/>", "table": "<row/>"}
 
