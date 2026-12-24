@@ -74,6 +74,9 @@ mhspublish text.xml --force      replace a .tex file edited by hand (keeps a bac
 Next to `text.xml` you get `text.tex`, `go` and `latexmkrc`. An existing `go` or `latexmkrc` is
 left unchanged. Spaces and umlauts in the file name are replaced.
 
+A long run shows what it is doing (in German), such as the LaTeX pass and the page: in a terminal on one line
+that disappears at the end, in Emacs with one line per pass. Nothing is shown if standard error is redirected.
+
 ### Fine-tuning
 
 `text.tex` is complete and contains all languages (`\ifbool{LANG_DE}{…}%LANG_DE`). You can edit it

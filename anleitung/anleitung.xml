@@ -70,6 +70,14 @@
         <row><cell><code>mhspublish --emacs</code></cell><cell>Zeilen für <code>~/.emacs</code> anzeigen (<ref to="emacs"/>)</cell></row>
         <row><cell><code>mhspublish --explain bible@show</code></cell><cell>Hilfe zu einem Element und, nach <code>@</code>, einem Attribut: Werte, Einstellungen, Abschnitt der Anleitung</cell></row>
       </table>
+      Bei großen Dokumenten dauert das Setzen Minuten, denn LaTeX braucht mehrere Durchgänge, bis Verweise und
+      Register stimmen. Währenddessen steht im Terminal, was gerade geschieht:
+      <verbatim><![CDATA[
+LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
+]]></verbatim>
+      Am Ende steht die bisher vergangene Zeit. Die gesamte Seitenzahl stammt vom vorigen Durchgang und fehlt beim
+      ersten Mal. Bei mehreren Dateien (<ref to="teile"/>) wird auch der Teil genannt. Beim E-Book dauert vor
+      allem die Umwandlung von PDF-Seiten in Bilder. In Emacs (<ref to="emacs"/>) steht eine Zeile je Durchgang.
     </heading>
   </heading>
 

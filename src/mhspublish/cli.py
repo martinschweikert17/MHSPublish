@@ -5,7 +5,7 @@ import configparser
 import sys
 from pathlib import Path
 
-from mhspublish import __version__, bible, build, checker, config, hilfe, htmlwriter, reader, schema, spec, writer
+from mhspublish import __version__, bible, build, checker, config, hilfe, htmlwriter, progress, reader, schema, spec, writer
 from mhspublish.latex2ebook import app
 
 
@@ -48,6 +48,7 @@ def main(argv=None) -> int:
     p.add_argument("--version", action="version", version=__version__, help="Version anzeigen")
     p.add_argument("-h", "--help", action="help", help="diese Hilfe anzeigen")
     args = p.parse_args(argv)
+    progress.current = progress.Progress()
     try:
         return _from_latex(args) if args.datei.suffix.lower() in (".tex", ".ini") else _from_xml(args)
     except reader.XmlError as err:
@@ -87,10 +88,11 @@ def _from_latex(args) -> int:
 
 def _from_xml(args) -> int:
     path = args.datei
-    root = reader.read(path)
     directory, name = path.resolve().parent, build.base_name(path)
-    conf = config.Config.load(directory)
-    errors = checker.check(root, path.name, conf)
+    with progress.step("XML wird gelesen und geprüft", brief=True):
+        root = reader.read(path)
+        conf = config.Config.load(directory)
+        errors = checker.check(root, path.name, conf)
     if errors:
         raise reader.XmlError(errors)
     langs = spec.doc_langs(root)
@@ -104,12 +106,14 @@ def _from_xml(args) -> int:
     notes = []
     for target in ("html", "epub"):
         if getattr(args, target):
-            out = htmlwriter.write(root, conf, lang, target, path.name)
             file = directory / f"{name}_{lang.upper()}.{target}"
-            if target == "html":
-                file.write_text(htmlwriter.page(out, conf, lang), encoding="utf-8")
-            else:
-                htmlwriter.write_epub(out, conf, lang, file)
+            with progress.step({"html": "Webseite", "epub": "E-Book"}[target]):
+                out = htmlwriter.write(root, conf, lang, target, path.name)
+                progress.current.detail(f"{file.name} wird geschrieben")
+                if target == "html":
+                    file.write_text(htmlwriter.page(out, conf, lang), encoding="utf-8")
+                else:
+                    htmlwriter.write_epub(out, conf, lang, file)
             print(f"{file.name} geschrieben.")
             notes += [n for n in out.notes if n not in notes]
     for note in notes:
@@ -117,7 +121,8 @@ def _from_xml(args) -> int:
     if (args.html or args.epub) and not args.tex:
         return 0
 
-    output = writer.write(root, conf, name, path.name)
+    with progress.step("LaTeX wird erzeugt", brief=True):
+        output = writer.write(root, conf, name, path.name)
     offsets = build.write_files(directory, output.files, args.force)
     parts = [f.name for f in output.files[1:]]
     created = build.write_scripts(directory, name, langs[0])

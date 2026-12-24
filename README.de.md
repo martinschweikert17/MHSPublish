@@ -60,6 +60,10 @@ mhspublish text.xml --force      von Hand geänderte .tex ersetzen (mit Sicherun
 Neben `text.xml` entstehen `text.tex`, `go` und `latexmkrc`. Vorhandene `go` und
 `latexmkrc` bleiben unverändert. Leerzeichen und Umlaute im Dateinamen werden ersetzt.
 
+Ein langer Lauf zeigt, was er gerade macht, z. B. `LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23`: im
+Terminal in einer Zeile, die am Ende verschwindet, in Emacs mit einer Zeile je Durchgang. Wird die
+Fehlerausgabe umgeleitet, erscheint nichts.
+
 ### Feinschliff
 
 `text.tex` ist vollständig und enthält alle Sprachen (`\ifbool{LANG_DE}{…}%LANG_DE`).

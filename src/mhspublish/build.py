@@ -9,6 +9,8 @@ from datetime import datetime
 from importlib import resources
 from pathlib import Path
 
+from mhspublish import progress
+
 _HEADER = "%% Erzeugt von mhspublish aus "
 _OLD_HEADER = "%% Erzeugt von xml2latex aus "        # früherer Name des Programms
 _CHECKSUM = re.compile(r"^%% Prüfsumme: ([0-9a-f]{64})\n", re.M)
@@ -120,12 +122,13 @@ def make_pdf(directory: Path, name: str, lang: str, registers: list[str] = (), p
     rc = directory / "latexmkrc"
     own_rc = rc.exists() and re.search(rf"\b{re.escape(name)}\b", rc.read_text(encoding="utf-8", errors="replace"))
     # Dieselben Einstellungen wie go; nur wenn latexmkrc zu einem anderen Dokument gehört, eigene
-    latexmk = ["latexmk", "-silent", f"-jobname={out}", f"{name}.tex"] if own_rc else [
-               "latexmk", "-norc", "-pdf", "-silent",
+    latexmk = ["latexmk", f"-jobname={out}", f"{name}.tex"] if own_rc else [
+               "latexmk", "-norc", "-pdf",
                "-e", "$max_repeat=6; $bibtex_use=2; $makeindex='makeindex -s mhs.ist %O -o %D %S';",
                "-e", f"$pre_tex_code='{command}';",
                "-e", "$pdflatex='pdflatex -interaction=nonstopmode -file-line-error %O %P';", f"-jobname={out}",
                f"{name}.tex"]
+    pages = _page_count(directory / f"{out}.log")
     previous = lang_file.read_text().strip() if lang_file.exists() else None
     if previous != lang:
         # Verweise und Verzeichnisse hängen von der Sprache ab
@@ -138,12 +141,27 @@ def make_pdf(directory: Path, name: str, lang: str, registers: list[str] = (), p
                 (directory / f"{register}.{ending}").unlink(missing_ok=True)
     if partial.exists():
         pdf.unlink(missing_ok=True)
-    run = subprocess.run(latexmk, cwd=directory, env={**os.environ, "GO_LANG": lang},
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    watch = progress.Latexmk({part: part.removeprefix(f"{name}_") for part in parts}, pages)
+    with progress.step("latexmk", brief=True), subprocess.Popen(
+            latexmk, cwd=directory, env={**os.environ, "GO_LANG": lang},
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as run:
+        try:
+            while data := run.stdout.read1(65536):
+                watch.feed(data)
+        except BaseException:
+            run.kill()
+            raise
     if run.returncode == 0:
         partial.unlink(missing_ok=True)
         lang_file.write_text(lang + "\n")
     return run.returncode == 0
+
+
+def _page_count(log: Path) -> int:
+    """Seitenzahl des letzten Laufs, 0 wenn unbekannt."""
+    text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+    m = re.search(r"^Output written on .*\((\d+) pages?", text, re.M)
+    return int(m[1]) if m else 0
 
 
 def latex_errors(log: Path, files: list, offsets: dict[str, int]) -> list[str]:

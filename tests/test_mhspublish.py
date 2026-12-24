@@ -1,5 +1,6 @@
 import contextlib
 import io
+import itertools
 import os
 import re
 import shutil
@@ -13,7 +14,7 @@ from unittest import mock
 
 from lxml import etree
 
-from mhspublish import bible, build, checker, cli, config, escape, formula, hilfe, htmlwriter, reader, schema, spec, writer
+from mhspublish import bible, build, checker, cli, config, escape, formula, hilfe, htmlwriter, progress, reader, schema, spec, writer
 
 SAMPLE = Path(__file__).parent.parent / "beispiele" / "beispiel_buch.xml"
 
@@ -444,6 +445,40 @@ class Stage2(Base):
 
 
 @unittest.skipUnless(shutil.which("latexmk") and shutil.which("pdftotext"), "LaTeX fehlt")
+class ProgressTest(unittest.TestCase):
+    OUTPUT = (b"Run number 1 of rule 'pdflatex'\n(./buch.tex [1] [2] (./buch_eins.tex [1] Overfull [77] [2{x.map}\n] [3 <./b.png>]) "
+              b"(./buch_zwei.tex [4]) )\nOutput written on buch_DE.pdf (6 pages, 1 bytes).\n"
+              b"Run number 1 of rule 'makeindex greek.idx'\nRun number 1 of rule 'biber buch_DE'\n"
+              b"Run number 2 of rule 'pdflatex'\n(./buch.tex [1] [2] ")
+
+    def shown(self, mode, size):
+        out = io.StringIO()
+        with mock.patch.object(progress, "current", progress.Progress(out, mode)), \
+                mock.patch.object(progress.time, "monotonic", side_effect=itertools.count(0, 1).__next__):
+            watch = progress.Latexmk({"buch_eins": "eins", "buch_zwei": "zwei"})
+            for i in range(0, len(self.OUTPUT), size):
+                watch.feed(self.OUTPUT[i:i + size])
+            progress.current.stop()
+        return out.getvalue()
+
+    def test_lines(self):
+        for size in (1, 7, 10000):          # die Ausgabe kommt in beliebigen Stücken
+            text = re.sub(r"nach [0-9:]+", "nach", self.shown("lines", size))
+            self.assertEqual(text, "LaTeX, 1. Durchgang … eins … zwei … fertig nach\nLiteraturverzeichnis (biber) … fertig nach\n"
+                                   "LaTeX, 2. Durchgang … fertig nach\n")
+
+    def test_live(self):
+        text = self.shown("live", 5)
+        for part in ("1. Durchgang … eins … Seite 5 ", "zwei … Seite 6 ", "Register greek", "Seite 2 von 6"):
+            self.assertIn(part, text)
+        self.assertNotIn("Seite 7", text)       # [77] ist keine Seite
+        self.assertTrue(text.endswith("\r\x1b[K"))
+
+    def test_silent_when_redirected(self):
+        self.assertEqual(progress.Progress(io.StringIO()).mode, "lines" if "compile" in os.environ.get("INSIDE_EMACS", "") else "")
+        self.assertEqual(self.shown("", 100), "")
+
+
 class Bible(Base):
     def test_references(self):
         def refs(s):

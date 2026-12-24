@@ -16,7 +16,7 @@ from importlib import resources
 from pathlib import Path
 from urllib.parse import quote
 
-from mhspublish import bible, epub, formula, spec
+from mhspublish import bible, epub, formula, progress, spec
 from mhspublish.config import Config
 from mhspublish.latex2ebook import bib, literature
 from mhspublish.latex2ebook.personal_settings import _JHWH_COMMANDS as YHWH
@@ -132,6 +132,7 @@ class _Writer:
         self.waiting = []           # Fußnoten aus Überschriften, die hinter den Block gehören
         self.toc = {"contents": [], "figures": [], "tables": []}    # (Ebene, HTML, id)
         self.images, self.image_names = {}, {}
+        self.converted = 0          # aus PDF umgewandelte Bilder
         self.list_ends = {}         # Verschachtelung -> letzte Nummer
         self.numbers, self.ids, self.targets, self.home = {}, {}, {}, {}
         self.cited = []
@@ -530,6 +531,9 @@ class _Writer:
         path, suffix = self.config.directory / src, Path(src).suffix.lower()
         name = quote(src)
         if suffix == ".pdf":                # kann kein Lesegerät anzeigen
+            self.converted += 1             # das dauert, mehr als alles andere zusammen
+            progress.current.detail(f"PDF-Bild {self.converted} ({src}, Seite {page})",
+                                    "" if self.converted % 10 else f"PDF-Bild {self.converted}")
             data = _pdf_to_png(path, page)
             if data is None:
                 self._note(el, f"Seite {page} von {src} fehlt im E-Book: Sie lässt sich nicht umwandeln."
