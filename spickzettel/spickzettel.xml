@@ -160,7 +160,7 @@
 <row><cell/><cell><code>&lt;versions/&gt;</code></cell><cell>Tabelle aller verwendeten Übersetzungen, je Sprache die aus ihrer Fassung; <code>align="left"</code> linksbündig, sonst mittig</cell></row>
 <row><cell><code>\quotehebrew{…}{…}{bereschit}</code></cell><cell><code>&lt;hebrew translit="bereschit"&gt;</code><hebrew show="original">בְּרֵאשִׁית</hebrew><code>&lt;/hebrew&gt;</code></cell><cell><code>show</code>: original, translit, both</cell></row>
 <row><cell><code>\hdhebrew{b:re'Si/yt}</code></cell><cell><code>&lt;hebrew cj="b:re'Si/yt"&gt;</code><hebrew show="original">בְּרֵאשִׁית</hebrew><code>&lt;/hebrew&gt;</code></cell><cell>eigene cjhebrew-Schreibung</cell></row>
-<row><cell><code>\quotegreek{</code><greek show="original">λόγος</greek><code>}</code></cell><cell><code>&lt;greek translit="logos"&gt;</code><greek show="original">λόγος</greek><code>&lt;/greek&gt;</code></cell><cell></cell></row>
+<row><cell><code>\quotegreek{</code><greek show="original">λόγος</greek><code>}</code></cell><cell><code>&lt;greek translit="logos"&gt;</code><greek show="original">λόγος</greek><code>&lt;/greek&gt;</code></cell><cell>kommt wie <code>&lt;hebrew&gt;</code> von selbst ins Register; <code>index="no"</code>: kein Eintrag</cell></row>
 <row><cell><code>\transliteration{logos}</code></cell><cell><code>&lt;translit&gt;logos&lt;/translit&gt;</code></cell><cell></cell></row>
 <row><cell><code>{\jhwhNL}<br/>{\jhwhGL}</code></cell><cell><code>&lt;yhwh/&gt;<br/>&lt;yhwh case="gen"/&gt;</code></cell><cell>Darstellung mit <code>[bible] yhwh</code></cell></row>
 <row><cell><code>{\strongno}~H1330</code></cell><cell><code>&lt;strongno&gt;H1330&lt;/strongno&gt;</code></cell><cell></cell></row>

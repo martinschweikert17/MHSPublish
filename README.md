@@ -140,6 +140,11 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 If you have no Hebrew characters at hand, `<hebrew cj="b*:tUlAh"/>` takes the input format of the LaTeX
 package `cjhebrew` instead; the characters for EPUB and HTML are derived from it.
 
+Every `<hebrew>` and `<greek>` is entered in the general index (`<printindex/>`) automatically, in the
+original script and without the transliteration. `index="no"` leaves the entry out, for example for whole
+sentences or to enter the base form instead:
+`<greek index="no">νομικοί</greek><index><greek>νομικός</greek></index>`.
+
 `lang="de"` or `lang="en"` limits any element to one language, `only="pdf"` or `only="epub"` to one
 kind of output. On `<document>`, `lang` is the main language. `<span>` groups pieces of text.
 

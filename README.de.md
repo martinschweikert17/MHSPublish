@@ -126,6 +126,11 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 Hat man keine hebräischen Zeichen zur Hand, genügt `<hebrew cj="b*:tUlAh"/>` in der Schreibweise des
 LaTeX-Pakets `cjhebrew`; die Zeichen für EPUB und HTML entstehen daraus.
 
+Jedes `<hebrew>` und `<greek>` kommt von selbst ins allgemeine Register (`<printindex/>`), mit den
+hebräischen bzw. griechischen Zeichen und ohne die Umschrift; ein eigenes `<index>` ist nicht nötig.
+`index="no"` lässt den Eintrag weg, etwa bei ganzen Sätzen oder wenn statt der gebeugten Form die
+Grundform ins Register soll: `<greek index="no">νομικοί</greek><index><greek>νομικός</greek></index>`.
+
 `lang="de"` oder `lang="en"` beschränkt jedes Element auf eine Sprache, `only="pdf"` oder
 `only="epub"` auf eine Ausgabeart. Bei `<document>` ist `lang` die Hauptsprache. `<span>`
 fasst Textstücke zusammen.

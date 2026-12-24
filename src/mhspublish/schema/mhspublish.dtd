@@ -311,12 +311,14 @@
   translit CDATA #IMPLIED
   cj CDATA #IMPLIED
   show (both | original | translit) #IMPLIED
+  index (yes | no) #IMPLIED
   %limits;>
 
 <!ELEMENT greek (#PCDATA)>
 <!ATTLIST greek
   translit CDATA #IMPLIED
   show (both | original | translit) #IMPLIED
+  index (yes | no) #IMPLIED
   %limits;>
 
 <!ELEMENT yhwh EMPTY>

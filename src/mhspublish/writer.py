@@ -12,6 +12,8 @@ from dataclasses import dataclass, field, replace
 from importlib import resources
 from pathlib import Path
 
+from lxml import etree
+
 from mhspublish import bible, build, escape, spec
 from mhspublish.config import Config
 
@@ -354,7 +356,7 @@ class _Writer:
         short = None
         if title.get("short"):
             short = self._esc(" ".join(title.get("short").split()))
-        elif any(True for _ in title.iter(*_NOT_IN_TOC)):
+        elif any(True for _ in title.iter(*_NOT_IN_TOC)) or any(map(_indexed, title.iter("hebrew", "greek"))):
             short = self._inline(title, replace(ctx, plain=True))
         label = f"\n\\label{{{el.get('id')}}}" if el.get("id") else ""
 
@@ -717,9 +719,7 @@ class _Writer:
         sort = [s.strip() for s in (el.get("sort") or "").split("!")]
         entries = []
         for i, (printed, plain) in enumerate(levels):
-            printed = printed.strip().replace("@", "{\\char64}").replace("|", "{\\char124}")
-            key = _sort_key(sort[i] if i < len(sort) and sort[i] else plain)
-            entries.append(printed if key == printed or not key else f"{key}@{printed}")
+            entries.append(_index_entry(printed, sort[i] if i < len(sort) and sort[i] else plain))
         name, entry = el.get("name", "general"), "!".join(entries)
         if name == "general":
             return f"\\idx{{{entry}}}"
@@ -799,6 +799,27 @@ class _Writer:
         return "\n".join(["\\begingroup", "\\setlength{\\LTleft}{0pt}\\setlength{\\LTright}{\\fill}", text, "\\endgroup"])
 
     def _el_hebrew(self, el, ctx):
+        return self._hebrew(el, ctx) + self._word_index(el, ctx)
+
+    def _el_greek(self, el, ctx):
+        return self._greek(el, ctx) + self._word_index(el, ctx)
+
+    def _word_index(self, el, ctx) -> str:
+        """Registereintrag für <hebrew> und <greek>, derselbe wie von Hand mit <index><greek>…</greek></index>.
+
+        Ohne die Umschrift: Sie ist je nach Sprache verschieden, das Wort soll nur einmal im Register stehen.
+        """
+        if ctx.plain or not _indexed(el):
+            return ""
+        word = etree.Element(el.tag)
+        word.text = el.text
+        cj = el.get("cj")
+        if cj and not re.search("[|!]", cj):        # die beiden haben für makeindex eine eigene Bedeutung
+            word.set("cj", cj)
+        printed = (self._hebrew if el.tag == "hebrew" else self._greek)(word, replace(ctx, title=True))
+        return f"\\idx{{{_index_entry(printed, _plain_text(word))}}}"
+
+    def _hebrew(self, el, ctx):
         original = " ".join(el.text.split())
         cj = " ".join((el.get("cj") or "").split()) or " ".join(bible.to_cjhebrew(el.text).split())
         translit = self._esc(el.get("translit") or "")
@@ -809,7 +830,7 @@ class _Writer:
             return f"\\quotehebrew{{{{\\larger[1]\\cjRL{{{cj}}}}}}}{{{original}}}{{{translit}}}"
         return f"\\hdquotehebrew{{{cj}}}{{{translit}}}" if show == "both" else f"\\hdhebrew{{{cj}}}"
 
-    def _el_greek(self, el, ctx):
+    def _greek(self, el, ctx):
         translit = self._esc(el.get("translit") or "")
         show = el.get("show") or ("both" if translit else "original")
         parts = []
@@ -857,9 +878,22 @@ class _Writer:
 def registers(root, config: Config) -> list[str]:
     """Namen aller verwendeten Register."""
     names = {el.get("name", "general") for el in root.iter("index", "printindex")}
+    if any(map(_indexed, root.iter("hebrew", "greek"))):
+        names.add("general")
     if bible.used(root, config):
         names.add("scripture")
     return sorted(names)
+
+
+def _indexed(el) -> bool:
+    """Kommt <hebrew> oder <greek> von selbst ins Register? In <index> steht es schon, in <define> darf keines sein."""
+    return el.get("index") != "no" and next(el.iterancestors("index", "define", "meta"), None) is None
+
+
+def _index_entry(printed: str, sort: str) -> str:
+    """Eine Ebene eines Registereintrags für makeindex: Sortierschlüssel@Druckform."""
+    printed, key = printed.strip().replace("@", "{\\char64}").replace("|", "{\\char124}"), _sort_key(sort)
+    return printed if key == printed or not key else f"{key}@{printed}"
 
 
 def _plain_text(el) -> str:

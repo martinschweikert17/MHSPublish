@@ -133,8 +133,8 @@ ELEMENTS |= {
     "verse": _e(INLINE | {"p"}, attrs={"ref": None, "bible": None, "index": YESNO, "quotes": YESNO}),
     "version": _e(text=False, attrs={"key": None, "long": YESNO, "italic": YESNO}, required=("key",)),
     "versions": _e(text=False, attrs={"align": ("left", "center")}),
-    "hebrew": _e(attrs={"translit": None, "cj": None, "show": _SHOW}),
-    "greek": _e(attrs={"translit": None, "show": _SHOW}),
+    "hebrew": _e(attrs={"translit": None, "cj": None, "show": _SHOW, "index": YESNO}),
+    "greek": _e(attrs={"translit": None, "show": _SHOW, "index": YESNO}),
     "yhwh": _e(text=False, attrs={"case": ("nom", "gen", "dat", "acc"), "cap": YESNO, "article": YESNO}),
 }
 for _name in "vn hl translit em strong sc sup sub code person span num".split():

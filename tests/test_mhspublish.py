@@ -534,10 +534,10 @@ class Bible(Base):
                  r"{\ifbool{LANG_DE}{\biblerefformat{kurz}}{\brabbrvname}\bibleverse{Gn}(3:17)}"),
                 ('<yhwh case="dat" article="yes"/><yhwh cap="yes"/>', r"{\jhwhDLA}{\jhwhNU}"),
                 ('<version key="ELB" long="yes"/>', r"\mhslongbiblename{ELB}"),
-                ('<hebrew translit="x">דָּבָר</hebrew>', r"\quotehebrew{{\larger[1]\cjRL{d*AbAr}}}{דָּבָר}{x}"),
-                ('<hebrew cj="dbr">דָּבָר</hebrew>', r"\hdhebrew{dbr}"),
-                ('<hebrew translit="x" show="translit">דָּבָר</hebrew>', r"\transliteration{x}"),
-                ('<greek translit="logos">λόγος</greek>', r"\quotegreek{λόγος} \transliteration{logos}"),
+                ('<hebrew translit="x" index="no">דָּבָר</hebrew>', r"\quotehebrew{{\larger[1]\cjRL{d*AbAr}}}{דָּבָר}{x}"),
+                ('<hebrew cj="dbr" index="no">דָּבָר</hebrew>', r"\hdhebrew{dbr}"),
+                ('<hebrew translit="x" show="translit" index="no">דָּבָר</hebrew>', r"\transliteration{x}"),
+                ('<greek translit="logos" index="no">λόγος</greek>', r"\quotegreek{λόγος} \transliteration{logos}"),
                 ('<index><greek>λόγος</greek></index>', r"\idx{logos@\quotegreek{λόγος}}")]:
             self.assertTrue(self.tex(xml).rstrip().endswith(tex + "\n\n\\end{document}"), (xml, self.tex(xml)[-300:]))
 
@@ -549,6 +549,22 @@ class Bible(Base):
     def test_no_index_entry_from_table_of_contents(self):
         tex = self.tex('<heading><title>Zu <bible ref="Gn 1:1"/></title></heading>')
         self.assertIn(r"\section[Zu \bibleverse{Gn}(1:1)]{Zu \ibibleverse{Gn}(1:1)}", tex)
+
+    def test_words_in_index(self):
+        """<hebrew> und <greek> kommen von selbst ins Register, wie mit <index> von Hand und ohne die Umschrift."""
+        for tag, word in (("greek", "λόγος"), ("hebrew", "דָּבָר")):
+            by_hand = self.body(f"<index><{tag}>{word}</{tag}></index>").strip()
+            for attrs in ("", ' translit="x"', ' translit="y" show="translit"', ' index="yes"'):
+                self.assertTrue(self.body(f"<{tag}{attrs}>{word}</{tag}>").strip().endswith(by_hand), (tag, attrs))
+            self.assertNotIn("\\idx", self.body(f'<{tag} index="no">{word}</{tag}>'))
+            self.assertIn("\\makeindex{general}", self.tex(f"<{tag}>{word}</{tag}>"))
+            self.assertNotIn("\\makeindex{general}", self.tex(f'<{tag} index="no">{word}</{tag}>'))
+            self.assertEqual(by_hand.count("\\idx"), 1)
+        title = self.tex("<heading><title>Zu <greek>λόγος</greek></title></heading>")
+        self.assertIn(r"\section[Zu \quotegreek{λόγος}]{Zu \quotegreek{λόγος}\idx{logos@\quotegreek{λόγος}}}", title)
+        define = self.tex('<use name="wort"/>', meta='<title>T</title><define name="wort"><greek>λόγος</greek></define>')
+        self.assertNotIn("\\idx", define)
+        self.assertNotIn("!", self.body('<hebrew cj="mlk!">מלך</hebrew>').split("\\idx")[1])
 
     def test_module_only_when_needed(self):
         self.assertNotIn("bibleref", self.tex("a"))

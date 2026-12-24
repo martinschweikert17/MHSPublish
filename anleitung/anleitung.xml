@@ -637,6 +637,12 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
         <hebrew>דְּבָרִים</hebrew><br/>
         <greek translit="logos">λόγος</greek><br/>
         <translit>logos</translit></blockquote>
+      Jedes dieser Wörter kommt von selbst ins allgemeine Register (<code>&lt;printindex/></code>), ohne die
+      Umschrift. <code>index="no"</code> lässt den Eintrag weg, etwa bei ganzen Sätzen oder wenn statt der
+      gebeugten Form die Grundform ins Register soll:
+      <blockquote><code>&lt;greek index="no"></code><greek index="no">νομικοί</greek><code>&lt;/greek></code><br/>
+        <code>&lt;index>&lt;greek></code><greek index="no">νομικός</greek><code>&lt;/greek>&lt;/index></code></blockquote>
+
       Mit <code>show="original"</code> oder <code>show="translit"</code> wird nur ein Teil gedruckt. Das
       Hebräische wird für das Paket <code>cjhebrew</code> umgesetzt; <code>cj="…"</code> gibt dessen
       Schreibweise selbst an, falls die Umsetzung einmal nicht passt oder die hebräischen Zeichen gerade nicht
