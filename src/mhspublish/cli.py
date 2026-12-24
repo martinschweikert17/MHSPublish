@@ -38,6 +38,7 @@ def main(argv=None) -> int:
     p.add_argument("--html", action="store_true", help="Webseite erzeugen, kein PDF")
     p.add_argument("--tex", action="store_true", help="nur LaTeX erzeugen, kein PDF")
     p.add_argument("--check", action="store_true", help="nur prüfen, nichts schreiben")
+    p.add_argument("--nowarnings", action="store_true", help="keine Warnungen, etwa zu leeren Angaben in <meta>")
     p.add_argument("--force", action="store_true", help="von Hand geänderte .tex-Datei ersetzen (mit Sicherung)")
     p.add_argument("--emacs", action=_Print, nargs=0, const=schema.emacs,
                    help="Zeilen für ~/.emacs anzeigen (Vervollständigung beim Schreiben)")
@@ -95,6 +96,9 @@ def _from_xml(args) -> int:
         errors = checker.check(root, path.name, conf)
     if errors:
         raise reader.XmlError(errors)
+    if not args.nowarnings:
+        for message in checker.warnings(root, path.name):
+            print(message, file=sys.stderr)
     langs = spec.doc_langs(root)
     lang = args.lang or langs[0]
     if lang not in langs:

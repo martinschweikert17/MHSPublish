@@ -389,6 +389,11 @@ def versions_heading(versions):
     return heading
 
 
+def is_empty(el) -> bool:
+    """Weder Text noch Elemente, etwa <subtitle></subtitle>?"""
+    return not len(el) and not (el.text or "").strip()
+
+
 def source(el, main: str) -> str:
     """Datei, aus der ein Element stammt (der Leser setzt src relativ zum Hauptdokument)."""
     include = next(el.iterancestors("include"), None)

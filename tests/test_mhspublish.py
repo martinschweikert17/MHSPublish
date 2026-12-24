@@ -1351,6 +1351,26 @@ class Pdf(Base):
         return subprocess.run(["pdftotext", "-layout", self.dir / f"{name}_{lang.upper()}.pdf", "-"],
                               capture_output=True, text=True, check=True).stdout
 
+    def test_empty_metadata(self):
+        """Leere Angaben: Warnung mit Zeile, kein Abbruch; --nowarnings unterdrückt sie."""
+        xml = self.dir / "leer.xml"
+        xml.write_text('<document type="report"><meta>\n<title lang="de">T</title>\n<title lang="en"></title>\n'
+                       '<author/><year> </year><dedication><!-- fehlt --></dedication>\n'
+                       '<legal><tex>x</tex></legal></meta>a</document>')
+        code, out = self.run_cli(xml, "--tex")
+        self.assertEqual(code, 0, out)
+        self.assertEqual([line for line in out.splitlines() if "Warnung" in line], [
+            'leer.xml:3: Warnung: <title lang="en"> ist leer.', "leer.xml:4: Warnung: <author> ist leer.",
+            "leer.xml:4: Warnung: <year> ist leer.", "leer.xml:4: Warnung: <dedication> ist leer."])
+        tex = (self.dir / "leer.tex").read_text()
+        self.assertIn("\\newcommand{\\fmyear}{\\the\\year}", tex)
+        self.assertNotIn("%% Widmung", tex)         # sonst entstünde eine leere Seite
+        code, out = self.run_cli(xml, "--check", "--nowarnings")
+        self.assertEqual((code, out.strip()), (0, "Keine Fehler gefunden."))
+        article = writer.write(self.root('<document type="article"><meta><title>T</title><author/></meta>a</document>'),
+                               self.config()).text
+        self.assertNotIn("{Von}", article)
+
     def test_tilde_stays_a_tilde(self):
         (self.dir / "t.xml").write_text(doc(
             "<heading><title>K ~/k</title>A ~/a <code>~/b</code> <link href=\"http://x.de/~c\"/><index>~/i</index>\n\n"

@@ -166,11 +166,11 @@ class _Writer:
             "\\counterwithout{footnote}{chapter} % Fußnoten durchgehend nummerieren\n",
         )]
         if article:
-            has_author = root.find("meta/author") is not None
+            has_author = any(not spec.is_empty(el) for el in root.iterfind("meta/author"))
             parts.append(_template("titel_artikel.tex", AUTHOR=(
                 "{\\Large\\ifbool{LANG_DE}{Von}{By} \\fmauthor\\par}" if has_author else "")))
         else:
-            dedication = root.find("meta/dedication") is not None
+            dedication = any(not spec.is_empty(el) for el in root.iterfind("meta/dedication"))
             parts.append(_template(
                 "titel_buch.tex",
                 FRONTMATTER="\\frontmatter\n" if book else "",
@@ -255,7 +255,7 @@ class _Writer:
             default = "\\the\\year" if tag == "year" else ""
 
             def line(el):
-                return f"\\newcommand{{\\{macro}}}{{{default if el is None else self._inline(el, Context(title=True, plain=True))}}}"
+                return f"\\newcommand{{\\{macro}}}{{{default if el is None or spec.is_empty(el) else self._inline(el, Context(title=True, plain=True))}}}"
 
             if any(spec.only_tokens(el)[0] for el in found) and used != [None]:
                 for lang in used:

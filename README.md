@@ -61,6 +61,7 @@ mhspublish text.xml              create LaTeX and the PDF text_DE.pdf
 mhspublish text.xml --lang en    PDF of the English version
 mhspublish text.xml --tex        LaTeX only
 mhspublish text.xml --check      check only
+mhspublish text.xml --nowarnings no warnings (empty elements in <meta>)
 mhspublish text.xml --epub       e-book text_DE.epub
 mhspublish text.xml --html       web page text_DE.html
 mhspublish old.tex --epub        e-book from an existing LaTeX document (also --html)

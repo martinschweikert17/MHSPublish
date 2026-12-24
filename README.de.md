@@ -47,6 +47,7 @@ mhspublish text.xml              LaTeX und PDF text_DE.pdf erzeugen
 mhspublish text.xml --lang en    PDF der englischen Fassung text_EN.pdf
 mhspublish text.xml --tex        nur LaTeX
 mhspublish text.xml --check      nur prüfen
+mhspublish text.xml --nowarnings ohne Warnungen (leere Angaben in <meta>)
 mhspublish text.xml --epub       E-Book text_DE.epub
 mhspublish text.xml --html       Webseite text_DE.html
 mhspublish altes.tex --epub      E-Book aus einem vorhandenen LaTeX-Dokument (auch --html)
@@ -240,8 +241,12 @@ auch `mhs-latex-functions.el`, `bibel.el` und `tnach.el`. Für `~/.emacs`, nachd
 ```
 
 Er schaltet sich von selbst ein, wenn das äußerste Element `<document type="…">`, `<heading>` oder
-`<block>` ist; die Statuszeile zeigt dann `MPub`. Andere XML-Dateien bleiben unberührt. In eine
-leere `.xml`-Datei schreibt `M-x mhspublish-new-document` das Gerüst eines Dokuments.
+`<block>` ist; die Statuszeile zeigt dann `MPub`. Andere XML-Dateien bleiben unberührt. 
+
+Der Menüpunkt **MHSPublish → Neues Dokument …** (`M-x mhspublish-new-document`) ist immer da. Er fragt nach
+Art, Hauptsprache und den Angaben für `<meta>`, die sprachabhängigen auf Deutsch und auf Englisch. `RET` lässt
+eine Angabe leer; bei Autor und Jahr holt `M-n` den eigenen Namen und das laufende Jahr. Das Gerüst kommt in die
+aktuelle Datei, wenn sie eine leere `.xml`-Datei ist, sonst in einen neuen Puffer.
 
 **Auszeichnen** – gilt für die Region, sonst für das Wort am Cursor:
 

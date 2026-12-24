@@ -62,6 +62,8 @@
         <row><cell><code>mhspublish text.xml</code></cell><cell>LaTeX und PDF erzeugen</cell></row>
         <row><cell><code>… --lang en</code></cell><cell>PDF, E-Book oder Webseite der englischen Fassung</cell></row>
         <row><cell><code>… --check</code></cell><cell>nur prüfen, nichts schreiben</cell></row>
+        <row><cell><code>… --nowarnings</code></cell><cell>keine Warnungen; sonst wird jede leere Angabe in
+          <code>&lt;meta></code> gemeldet, etwa <code>&lt;subtitle>&lt;/subtitle></code>. Das Dokument entsteht trotzdem.</cell></row>
         <row><cell><code>… --tex</code></cell><cell>nur LaTeX, kein PDF</cell></row>
         <row><cell><code>… --force</code></cell><cell>von Hand geänderte <code>.tex</code> ersetzen; die alte
           Fassung kommt nach <code>Backup/</code></cell></row>
@@ -945,6 +947,11 @@ mhspublish BuZ.ini</verbatim>
       <row><cell><code>C-c C-n</code></cell><cell>zum nächsten Fehler; die Meldung steht unten</cell></row>
       <row><cell><code>M-x compile</code></cell><cell><code>mhspublish text.xml</code> ausführen; <code>C-x `</code> springt zu den gemeldeten Zeilen</cell></row>
     </table>
+    Ein neues Dokument beginnt mit dem Menüpunkt <strong>MHSPublish → Neues Dokument …</strong> (mit
+    <code>mhspublish-mode.el</code>). Er fragt nach Art, Hauptsprache und den Angaben für <code>&lt;meta></code>,
+    die sprachabhängigen auf Deutsch und auf Englisch. RET lässt eine Angabe leer; bei Autor und Jahr holt
+    <code>M-n</code> den eigenen Namen und das laufende Jahr.
+
     Bei <code>(setq tab-always-indent 'complete)</code> vervollständigt auch die Tabulatortaste. Emacs
     prüft nur den Aufbau. Fehlende Verweisziele, Bilder oder Literaturschlüssel findet
     <code>mhspublish --check</code>.
@@ -959,6 +966,7 @@ mhspublish BuZ.ini</verbatim>
       <row><cell>Leerzeile innerhalb von <code>&lt;em></code></cell><cell>Auszeichnung in jedem Absatz schließen und neu beginnen</cell></row>
       <row><cell>Hebräische Zeichen in …</cell><cell>in <code>&lt;hebrew></code> einschließen</cell></row>
       <row><cell>… wurde von Hand geändert</cell><cell><code>./go</code> setzt die geänderte Fassung, <code>--force</code> ersetzt sie</cell></row>
+      <row><cell>Warnung: … ist leer</cell><cell>Angabe in <code>&lt;meta></code> ausfüllen oder das Element löschen; <code>--nowarnings</code> unterdrückt die Warnungen</cell></row>
       <row><cell>LaTeX meldet Fehler</cell><cell>die genannte Zeile prüfen, vor allem <code>&lt;tex></code> und <code>&lt;math></code></cell></row>
     </table>
   </heading>

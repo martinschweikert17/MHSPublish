@@ -38,6 +38,16 @@ def check(root, filename: str, config: Config | None = None) -> list[str]:
     return c.messages
 
 
+def warnings(root, filename: str) -> list[str]:
+    """Was auffällt, aber nichts verhindert: leere Angaben in <meta>."""
+    out = []
+    for el in root.iterfind("meta/*"):
+        if el.tag in spec.META and spec.is_empty(el):
+            attrs = "".join(f' {name}="{value}"' for name, value in el.attrib.items())
+            out.append(f"{filename}:{el.sourceline}: Warnung: <{el.tag}{attrs}> ist leer.")
+    return out
+
+
 class _Checker:
     def __init__(self, root, filename, config):
         self.root, self.filename, self.config, self.messages = root, filename, config, []
