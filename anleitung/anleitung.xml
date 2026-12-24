@@ -711,11 +711,19 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       <code>italic="yes"</code> setzt sie im Einzelfall kursiv (<version key="ELB" long="yes" italic="yes"/>),
       <code>italic="no"</code> aufrecht.
 
-      <code>&lt;versions/></code> setzt eine Tabelle aller Übersetzungen, die im Dokument vorkommen, ob mit
+      <code>&lt;printversions/></code> setzt eine Tabelle aller Übersetzungen, die im Dokument vorkommen, ob mit
       <code>&lt;version/></code> oder <code>&lt;verse bible="…"></code>, nach Kürzel sortiert. In jeder Sprache
       stehen nur die Übersetzungen, die in ihrer Fassung vorkommen. Die Tabelle darf über mehrere Seiten gehen.
       Sie steht mittig; <code>align="left"</code> setzt sie an den linken Rand. Für dieses Dokument:
-      <versions/>
+      <printversions/>
+
+      Mit <code>title</code> bekommt die Tabelle eine Überschrift, wie bei <code>&lt;printindex></code> ohne
+      Nummer und mit Eintrag im Inhaltsverzeichnis; ein eigenes <code>&lt;heading></code> ist nicht nötig:
+      <verbatim><![CDATA[
+<printversions align="left" lang="de" title="Zitierte Bibelübersetzungen"/>
+]]></verbatim>
+      Die Überschrift steht eine Ebene unter der, in der das Element steht. Kommt in einer Sprache keine
+      Übersetzung vor, entfällt sie dort mit der Tabelle.
 
       <code>&lt;yhwh/></code> druckt den Gottesnamen so, wie es die Einstellung <code>yhwh</code> vorgibt.
       <code>case</code> ist der Fall (<code>nom</code>, <code>gen</code>, <code>dat</code>, <code>acc</code>),

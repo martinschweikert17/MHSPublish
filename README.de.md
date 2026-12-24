@@ -124,7 +124,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Register | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
 | Textbausteine | `define` in `meta`, `use` (`name`); eingebaut: `strongno`, `adloc`, `heiden`, `frohbotschaftnominativ`, `frohbotschaftdativ`, englisch `epistle`, `Epistle` |
 | Fremdsprache | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
-| Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `versions`, `yhwh`, `hebrew`, `greek`, `translit` |
+| Bibel | `bible`, `verse`, `vn`, `hl`, `version`, `printversions` (`title`, `align="left"`), `yhwh`, `hebrew`, `greek`, `translit` |
 | 1:1 | `verbatim` (wird gedruckt), `tex` (wird an LaTeX durchgereicht), `math` (`display="yes"`) |
 
 Hat man keine hebräischen Zeichen zur Hand, genügt `<hebrew cj="b*:tUlAh"/>` in der Schreibweise des
@@ -321,7 +321,7 @@ eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elemen
 `<person>`, `<index>`, `<sc>`, `<code>` und `<cell>` werden gleich geschlossen. Die übrigen Tags ergänzt
 das Schema, wenn es nötig ist: Pflichtattribute kommen gleich mit, der Cursor steht im ersten
 (`<version key="|"/>`, `<link href="|"></link>`); leere Elemente werden geschlossen, ohne Attribute
-ganz (`<br/>`), sonst bleibt der Cursor vor `/>` für weitere Attribute (`<versions |/>`, `<yhwh |/>`).
+ganz (`<br/>`), sonst bleibt der Cursor vor `/>` für weitere Attribute (`<printversions |/>`, `<yhwh |/>`).
 Das gilt auch nach dem Vervollständigen mit `C-SPC`. In `<version key="` und `<verse bible="` bietet
 `C-SPC` die Kürzel aus `übersetzungen.tex` an, mit vollem Namen daneben. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
 `<heading>` mit Titel, `<qu` zu `<quote>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert

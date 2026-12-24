@@ -26,12 +26,12 @@ INLINE = frozenset(
     "bible vn hl version hebrew greek translit yhwh".split()
 ) | set(PHRASE_TAGS)
 BLOCKS = frozenset(
-    "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse versions".split()
+    "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse printversions".split()
 )
 FLOW = INLINE | BLOCKS          # in Listenpunkten, Zitaten, Fußnoten ...
 SECTION = FLOW | {"heading", "bibliography", "printindex", "include", "pdfpages", "paragraphs"}    # in Abschnitten
-CELL = FLOW - {"table", "toc", "versions", "pagebreak", "rule", "minihead"}
-NOTE = FLOW - {"fn", "table", "figure", "toc", "versions", "pagebreak", "minihead"}
+CELL = FLOW - {"table", "toc", "printversions", "pagebreak", "rule", "minihead"}
+NOTE = FLOW - {"fn", "table", "figure", "toc", "printversions", "pagebreak", "minihead"}
 # Sprachen für <foreign>: Kürzel -> babel-Name
 FOREIGN = {"de": "ngerman", "en": "english", "fr": "french", "la": "latin", "it": "italian",
            "es": "spanish", "nl": "dutch"}
@@ -133,7 +133,7 @@ ELEMENTS |= {
                        "name": ("short", "long")}),
     "verse": _e(INLINE | {"p"}, attrs={"ref": None, "bible": None, "index": YESNO, "quotes": YESNO}),
     "version": _e(text=False, attrs={"key": None, "long": YESNO, "italic": YESNO}, required=("key",)),
-    "versions": _e(text=False, attrs={"align": ("left", "center")}),
+    "printversions": _e(text=False, attrs={"title": None, "align": ("left", "center")}),
     "hebrew": _e(attrs={"translit": None, "cj": None, "show": _SHOW, "index": None}),
     "greek": _e(attrs={"translit": None, "show": _SHOW, "index": None}),
     "yhwh": _e(text=False, attrs={"case": ("nom", "gen", "dat", "acc"), "cap": YESNO, "article": YESNO}),
@@ -346,7 +346,7 @@ _VERSIONS_HEAD = {"de": ("Kürzel", "Übersetzung"), "en": ("Abbreviation", "Tra
 
 
 def versions_table(versions, names: dict, target: str, langs=None):
-    """<versions/> als <table>: die Übersetzungen, die im Dokument vorkommen, nach Kürzel sortiert.
+    """<printversions/> als <table>: die Übersetzungen, die im Dokument vorkommen, nach Kürzel sortiert.
 
     Jede Zeile gilt nur für die Sprachen, in deren Fassung die Übersetzung vorkommt (langs: alle
     Sprachen des Dokuments; ohne Angabe nur die Hauptsprache, wie im schon gefilterten E-Book).
@@ -380,6 +380,13 @@ def versions_table(versions, names: dict, target: str, langs=None):
         if used[key]:
             row((key, names.get(key, key)), sorted(used[key]))
     return table
+
+
+def versions_heading(versions):
+    """<printversions title="…"> als <heading>, wie die Register ohne Nummer."""
+    heading = etree.Element("heading", numbered="no")
+    etree.SubElement(heading, "title").text = versions.get("title")
+    return heading
 
 
 def source(el, main: str) -> str:

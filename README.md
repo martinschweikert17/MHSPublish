@@ -137,7 +137,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Index | `index` (`name`, `sort`), `printindex` (`name`, `title`) |
 | Reusable text | `define` inside `meta`, `use` (`name`); built in: `strongno`, `adloc`, `heiden`, in English `epistle`, `Epistle`, in German `frohbotschaftnominativ`, `frohbotschaftdativ` |
 | Other languages | `foreign` (`language="de\|en\|fr\|la\|it\|es\|nl"`) |
-| Bible | `bible`, `verse`, `vn`, `hl`, `version`, `versions`, `yhwh`, `hebrew`, `greek`, `translit` |
+| Bible | `bible`, `verse`, `vn`, `hl`, `version`, `printversions` (`title`, `align="left"`), `yhwh`, `hebrew`, `greek`, `translit` |
 | Verbatim | `verbatim` (is printed), `tex` (passed through to LaTeX), `math` (`display="yes"`) |
 
 If you have no Hebrew characters at hand, `<hebrew cj="b*:tUlAh"/>` takes the input format of the LaTeX

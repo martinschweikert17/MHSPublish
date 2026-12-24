@@ -697,9 +697,9 @@ class Praxis(Base):
         self.assertIn("<em>ELB</em>|<em>", html)
 
     def test_versions(self):
-        """<versions/>: die verwendeten Übersetzungen, je Sprache nur die aus ihrer Fassung."""
+        """<printversions/>: die verwendeten Übersetzungen, je Sprache nur die aus ihrer Fassung."""
         xml = ('<p><version key="ELB"/></p><p lang="en"><version key="KJV"/></p>'
-               '<verse bible="L" lang="de">a</verse><versions/><versions align="left"/>')
+               '<verse bible="L" lang="de">a</verse><printversions/><printversions align="left"/>')
         root = self.root(doc(xml))
         tex = writer.write(root, self.config()).text
         table = tex[tex.index("\\begin{longtable}"):tex.index("\\end{longtable}")]
@@ -714,7 +714,34 @@ class Praxis(Base):
             html = "\n".join(htmlwriter.write(root, self.config(), lang, "html", "x.xml").chapters)
             self.assertEqual(re.findall(r"<tr><td>(\w+)</td>", html), rows * 2, lang)
             self.assertIn('<table style="margin-left: 0"', html)
-        self.assertNotIn("longtable", writer.write(self.root(doc("<versions/>")), self.config()).text)
+        self.assertNotIn("longtable", writer.write(self.root(doc("<printversions/>")), self.config()).text)
+
+    def test_versions_title(self):
+        """title setzt die Überschrift dazu, eine Ebene unter der umgebenden, ohne Nummer."""
+        xml = ('<heading><title>A</title><version key="ELB"/>'
+               '<printversions align="left" title="Bibeln &amp; mehr"/></heading>')
+        root = self.root(doc(xml))
+        self.assertEqual(checker.check(root, "x.xml", self.config()), [])
+        tex = writer.write(root, self.config()).text
+        self.assertIn("\\subsection*{Bibeln \\& mehr}", tex)
+        self.assertIn("\\addcontentsline{toc}{subsection}{Bibeln \\& mehr}", tex)
+        self.assertLess(tex.index("\\subsection*"), tex.index("\\begin{longtable}"))
+        html = "\n".join(htmlwriter.write(root, self.config(), "de", "html", "x.xml").chapters)
+        self.assertRegex(html, r'<h3 class="subsection" id="[^"]+">Bibeln &amp; mehr</h3>\s*<div class="wide"><table style="margin-left: 0"')
+
+        # Nur auf Englisch kommt eine Übersetzung vor: auf Deutsch auch keine Überschrift
+        root = self.root(doc('<p lang="en"><version key="KJV"/></p><printversions title="Bibeln"/>'))
+        self.assertRegex(writer.write(root, self.config()).text, r"\\ifbool\{LANG_EN\}\{\s*\\section\*\{Bibeln\}")
+        for lang, found in (("de", False), ("en", True)):
+            html = "\n".join(htmlwriter.write(root, self.config(), lang, "html", "x.xml").chapters)
+            self.assertEqual("Bibeln" in html, found, lang)
+        self.assertNotIn("Bibeln", writer.write(self.root(doc('<printversions title="Bibeln"/>')), self.config()).text)
+
+        for xml, message in [
+                ('<list><item><printversions title="B"/></item></list>', "Hier darf keine Überschrift stehen"),
+                ('<printversions title="B"/>Text', "„B“"),
+                ("<versions/>", "Es heißt jetzt <printversions>")]:
+            self.assertIn(message, "\n".join(map(str, checker.check(self.root(doc(xml)), "x.xml", self.config()))))
 
 
 class Schema(Base):

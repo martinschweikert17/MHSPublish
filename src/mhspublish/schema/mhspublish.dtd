@@ -8,7 +8,7 @@
 <!ENTITY % limits "lang NMTOKENS #IMPLIED
   only NMTOKENS #IMPLIED">
 
-<!ELEMENT document (#PCDATA | Epistle | adloc | anchor | back | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | front | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | meta | minihead | num | p | pagebreak | paragraphs | pdfpages | person | preamble | printindex | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT document (#PCDATA | Epistle | adloc | anchor | back | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | front | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | meta | minihead | num | p | pagebreak | paragraphs | pdfpages | person | preamble | printindex | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST document
   type (book | scrbook | report | scrreprt | article | scrartcl | scrarticle) #REQUIRED
   lang (de | en) #IMPLIED
@@ -20,15 +20,15 @@
 
 <!ELEMENT preamble (#PCDATA)>
 
-<!ELEMENT front (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT front (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST front
   %limits;>
 
-<!ELEMENT back (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT back (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST back
   %limits;>
 
-<!ELEMENT heading (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | title | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT heading (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | title | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST heading
   id NMTOKEN #IMPLIED
   numbered (yes | no) #IMPLIED
@@ -44,11 +44,11 @@
 <!ATTLIST p
   %limits;>
 
-<!ELEMENT block (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT block (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST block
   %limits;>
 
-<!ELEMENT paragraphs (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT paragraphs (#PCDATA | Epistle | adloc | anchor | bible | bibliography | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | heading | hebrew | heiden | hl | hyphen | include | index | link | list | math | minihead | num | p | pagebreak | paragraphs | pdfpages | person | printindex | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST paragraphs
   style (spaced | indented) #IMPLIED
   %limits;>
@@ -67,20 +67,20 @@
   start NMTOKEN #IMPLIED
   %limits;>
 
-<!ELEMENT item (#PCDATA | Epistle | adloc | anchor | bible | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT item (#PCDATA | Epistle | adloc | anchor | bible | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST item
   term CDATA #IMPLIED
   %limits;>
 
-<!ELEMENT blockquote (#PCDATA | Epistle | adloc | anchor | bible | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT blockquote (#PCDATA | Epistle | adloc | anchor | bible | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST blockquote
   %limits;>
 
-<!ELEMENT center (#PCDATA | Epistle | adloc | anchor | bible | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT center (#PCDATA | Epistle | adloc | anchor | bible | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST center
   %limits;>
 
-<!ELEMENT right (#PCDATA | Epistle | adloc | anchor | bible | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | versions | vn | yhwh)*>
+<!ELEMENT right (#PCDATA | Epistle | adloc | anchor | bible | blockquote | br | center | cite | code | color | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | math | minihead | num | p | pagebreak | person | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST right
   %limits;>
 
@@ -301,8 +301,9 @@
   italic (yes | no) #IMPLIED
   %limits;>
 
-<!ELEMENT versions EMPTY>
-<!ATTLIST versions
+<!ELEMENT printversions EMPTY>
+<!ATTLIST printversions
+  title CDATA #IMPLIED
   align (left | center) #IMPLIED
   %limits;>
 

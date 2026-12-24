@@ -263,7 +263,8 @@ class _Writer:
                 html = handler(child, ctx)
                 if child.tag in spec.INLINE:
                     out.append(html)
-                elif child.tag in ("p", "block", "include", "heading", "paragraphs"):
+                elif child.tag in ("p", "block", "include", "heading", "paragraphs") or (
+                        child.tag == "printversions" and child.get("title")):
                     out.append(_PAR + html + _PAR)      # noch nicht in Absätze geteilt
                 elif html:
                     out.append(self._block(html))
@@ -847,13 +848,15 @@ class _Writer:
         text = self._version(el.get("key"), long, italic=False)
         return f"<em>{text}</em>" if (el.get("italic") or self.config("bible", "version_italic")) == "yes" else text
 
-    def _el_versions(self, el, ctx):
-        """Tabelle der Übersetzungen, die in dieser Fassung vorkommen."""
+    def _el_printversions(self, el, ctx):
+        """Tabelle der Übersetzungen, die in dieser Fassung vorkommen; title: mit Überschrift."""
         table = spec.versions_table(el, bible.version_names(), "epub", [self.lang])
         if not spec.rows(table):
             return ""
         text = self._el_table(table, ctx)
-        return text.replace("<table ", '<table style="margin-left: 0" ', 1) if el.get("align") == "left" else text
+        if el.get("align") == "left":
+            text = text.replace("<table ", '<table style="margin-left: 0" ', 1)
+        return self._el_heading(spec.versions_heading(el), ctx) + self._block(text) if el.get("title") else text
 
     def _foreign_script(self, el, lang, kind) -> str:
         translit = self._text(el.get("translit") or "", Context())

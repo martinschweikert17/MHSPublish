@@ -15,7 +15,8 @@ _ID = re.compile(r"[A-Za-z0-9_.:-]+\Z")
 _RENAMED = {"q": " Anführungszeichen heißen jetzt <quote>, ein eingerücktes Zitat <blockquote>.",
             "tr": " Eine Tabellenzeile heißt jetzt <row>, eine Kopfzeile <row heading=\"yes\">.",
             "td": " Eine Tabellenzelle heißt jetzt <cell>.",
-            "th": " Überschriften stehen jetzt als <cell> in einer Kopfzeile <row heading=\"yes\">."}
+            "th": " Überschriften stehen jetzt als <cell> in einer Kopfzeile <row heading=\"yes\">.",
+            "versions": " Es heißt jetzt <printversions>, mit title=\"…\" samt Überschrift."}
 _MAX_QUOTES = 4     # wie \usepackage[maxlevel=4]{csquotes}
 
 
@@ -160,6 +161,8 @@ class _Checker:
             self.error(el, f"name=\"{el.get('name')}\": erlaubt sind nur die Buchstaben A-Z und a-z.")
         if el.tag in ("index", "printindex") and not re.match(r"[a-z]+\Z", el.get("name", "general")):
             self.error(el, f"name=\"{el.get('name')}\": erlaubt sind nur die Buchstaben a-z.")
+        if el.tag == "printversions" and el.get("title") and "heading" not in spec.ELEMENTS[el.getparent().tag].children:
+            self.error(el, f"title ist in <{el.getparent().tag}> nicht möglich: Hier darf keine Überschrift stehen.")
         if el.tag == "index" and not "".join(el.itertext()).strip() and not any(
                 child.tag in ("yhwh", "use", "version", *spec.PHRASE_TAGS) for child in el.iterdescendants()):
             self.error(el, "<index> ist leer.")
@@ -406,7 +409,8 @@ class _Checker:
         def content(what):
             if state["after"] is not None and not state["reported"]:
                 state["reported"] = True
-                title = " ".join("".join(state["after"].find("title").itertext()).split())
+                after = state["after"]
+                title = " ".join((after.get("title") or "".join(after.find("title").itertext())).split())
                 self.error(what, "Text nach der Unterüberschrift "
                                  f"„{title}“ (Zeile {state['after'].sourceline}). Der Leser würde ihn dem "
                                  "Unterabschnitt zuordnen. Bitte davor stellen oder eine eigene "
@@ -420,6 +424,10 @@ class _Checker:
                     self._heading(child, level + 1)
                     if child.find("title") is not None:
                         state["after"] = child
+                elif child.tag == "printversions" and child.get("title"):
+                    if level + 1 >= len(spec.LEVELS):
+                        self._too_deep(child)
+                    state["after"] = child
                 elif child.tag in ("block", "include", "paragraphs"):
                     self._walk(child, level, state)
                 elif child.tag in ("front", "back"):
@@ -436,9 +444,12 @@ class _Checker:
             self.error(el, f"<heading> braucht genau einen <title> (Fassung {self.lang}, {self.target}), "
                            f"gefunden: {len(titles)}.")
         if level >= len(spec.LEVELS):
-            self.error(el, f"Überschrift zu tief verschachtelt: Unter „{spec.LEVELS[-1]}“ gibt es keine Ebene mehr.")
+            self._too_deep(el)
             return
         self._section(el, level)
+
+    def _too_deep(self, el):
+        self.error(el, f"Überschrift zu tief verschachtelt: Unter „{spec.LEVELS[-1]}“ gibt es keine Ebene mehr.")
 
 
 def _similar(word, known) -> str:

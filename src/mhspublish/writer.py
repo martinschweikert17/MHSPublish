@@ -791,15 +791,22 @@ class _Writer:
         italic = el.get("italic") or self.config("bible", "version_italic")
         return f"\\textit{{{text}}}" if italic == "yes" else text
 
-    def _el_versions(self, el, ctx):
-        """Tabelle der Übersetzungen, je Sprache die, die in ihrer Fassung vorkommen."""
+    def _el_printversions(self, el, ctx):
+        """Tabelle der Übersetzungen, je Sprache die, die in ihrer Fassung vorkommen; title: mit Überschrift."""
         table = spec.versions_table(el, bible.version_names(), "pdf", spec.doc_langs(self.root))
         if not spec.rows(table):
             return ""
         text = self._el_table(table, ctx)
-        if el.get("align") != "left":
+        if el.get("align") == "left":
+            text = "\n".join(["\\begingroup", "\\setlength{\\LTleft}{0pt}\\setlength{\\LTright}{\\fill}", text,
+                              "\\endgroup"])
+        if not el.get("title"):
             return text
-        return "\n".join(["\\begingroup", "\\setlength{\\LTleft}{0pt}\\setlength{\\LTright}{\\fill}", text, "\\endgroup"])
+        heading = spec.versions_heading(el)
+        text = self._title(heading, heading[0], replace(ctx, level=ctx.level + 1)) + _PAR + text
+        # Ohne Übersetzungen in einer Sprache entfällt dort auch die Überschrift
+        heads = [r.get("lang") for r in spec.rows(table) if spec.is_head(r)]
+        return text if None in heads or len(heads) == len(self.langs) else _lang_block(heads[0], _finish(text))
 
     def _el_hebrew(self, el, ctx):
         return self._hebrew(el, ctx) + self._word_index(el, ctx)
