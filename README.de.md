@@ -246,7 +246,8 @@ Er schaltet sich von selbst ein, wenn das äußerste Element `<document type="�
 Der Menüpunkt **MHSPublish → Neues Dokument …** (`M-x mhspublish-new-document`) ist immer da. Er fragt nach
 Art, Hauptsprache und den Angaben für `<meta>`, die sprachabhängigen auf Deutsch und auf Englisch. `RET` lässt
 eine Angabe leer; bei Autor und Jahr holt `M-n` den eigenen Namen und das laufende Jahr. Das Gerüst kommt in die
-aktuelle Datei, wenn sie eine leere `.xml`-Datei ist, sonst in einen neuen Puffer.
+aktuelle Datei, wenn sie eine leere `.xml`-Datei ist. Sonst fragt er zuletzt nach dem Dateinamen und schlägt den
+Titel vor (`_` statt Leerzeichen); gespeichert wird mit `C-x C-s`.
 
 **Auszeichnen** – gilt für die Region, sonst für das Wort am Cursor:
 

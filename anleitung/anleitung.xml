@@ -950,7 +950,8 @@ mhspublish BuZ.ini</verbatim>
     Ein neues Dokument beginnt mit dem Menüpunkt <strong>MHSPublish → Neues Dokument …</strong> (mit
     <code>mhspublish-mode.el</code>). Er fragt nach Art, Hauptsprache und den Angaben für <code>&lt;meta></code>,
     die sprachabhängigen auf Deutsch und auf Englisch. RET lässt eine Angabe leer; bei Autor und Jahr holt
-    <code>M-n</code> den eigenen Namen und das laufende Jahr.
+    <code>M-n</code> den eigenen Namen und das laufende Jahr. Zuletzt fragt er nach dem Dateinamen und schlägt den
+    Titel vor; ist er zu lang, kürzt man ihn gleich dort. Gespeichert wird wie immer mit <code>C-x C-s</code>.
 
     Bei <code>(setq tab-always-indent 'complete)</code> vervollständigt auch die Tabulatortaste. Emacs
     prüft nur den Aufbau. Fehlende Verweisziele, Bilder oder Literaturschlüssel findet
