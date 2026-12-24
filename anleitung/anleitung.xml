@@ -525,13 +525,101 @@ Die Amsel<index>Amsel</index> singt.<index>Vögel!singende</index>
 <index name="orte">Zürich</index>
 ]]></verbatim>
       Das Ausrufezeichen trennt Haupt- und Unterbegriff. Umlaute werden richtig einsortiert;
-      <code>sort="…"</code> legt die Stelle selbst fest. Mit <code>name</code> führt man mehrere Register.
-      Gedruckt werden sie im Anhang:
+      <code>sort="…"</code> legt die Stelle selbst fest. <code>name</code> nennt das Register, ohne
+      <code>name</code> ist es das allgemeine. Gedruckt werden sie im Anhang:
       <verbatim><![CDATA[
 <back>
   <printindex/>
   <printindex name="orte" title="Orte"/>
 </back>
+]]></verbatim>
+    </heading>
+
+    <heading id="mehrere-register">
+      <title>Mehrere getrennte Register</title>
+      Ein Dokument kann beliebig viele Register haben. Zu jedem gehört zweierlei: Einträge im Text und
+      genau ein <code>&lt;printindex></code> an der Stelle, an der es gedruckt werden soll. Beide verbindet
+      der Name. Anzumelden ist nichts, ein neues Register entsteht mit seinem ersten Eintrag.
+
+      Vier Namen haben eine feste Bedeutung, und nur ins allgemeine Register kommt nichts von selbst:
+      <table cols="l X l">
+        <row heading="yes"><cell>Register</cell><cell>Was hineinkommt</cell><cell>Titel ohne <code>title</code></cell></row>
+        <row><cell>ohne Namen (<code>general</code>)</cell><cell>jedes <code>&lt;index></code> ohne <code>name</code></cell><cell>Register</cell></row>
+        <row><cell><code>scripture</code></cell><cell>jedes <code>&lt;bible></code> und <code>&lt;verse ref="…"></code></cell><cell>Schriftstellen</cell></row>
+        <row><cell><code>hebrew</code></cell><cell>jedes <code>&lt;hebrew></code></cell><cell>Wortregister Hebräisch</cell></row>
+        <row><cell><code>greek</code></cell><cell>jedes <code>&lt;greek></code></cell><cell>Wortregister Griechisch</cell></row>
+        <row><cell>eigener Name, z.<thin/>B. <code>orte</code></cell><cell>jedes <code>&lt;index name="orte"></code></cell><cell>Register</cell></row>
+      </table>
+      Einen eigenen Namen wählt man frei, er besteht nur aus den Kleinbuchstaben a<hyphen/>z. Gedruckt wird er
+      nirgends; die Überschrift des Registers ist <code>title</code>, und die sollte man bei eigenen Registern
+      immer angeben.
+
+      <minihead>Ein vollständiges Beispiel</minihead>
+      <verbatim><![CDATA[
+<heading>
+  <title>Die Reise</title>
+  Paulus<index name="personen">Paulus</index> kam nach
+  Athen<index name="orte">Athen</index> (<bible ref="Acts 17:15"/>).
+  <index>Reise!zweite</index>
+</heading>
+
+<back>
+  <heading>
+    <title>Register</title>
+    <printindex name="scripture"/>
+    <printindex name="hebrew"/>
+    <printindex name="greek"/>
+    <printindex name="personen" title="Personen"/>
+    <printindex name="orte" title="Orte"/>
+    <printindex title="Sachen"/>
+  </heading>
+</back>
+]]></verbatim>
+      Die Register erscheinen in der Reihenfolge der <code>&lt;printindex></code>, jedes beginnt auf einer
+      neuen Seite und steht im Inhaltsverzeichnis. Die Überschrift „Register“ darüber ist entbehrlich; mit ihr
+      stehen die einzelnen Register im Inhaltsverzeichnis eine Ebene tiefer. Bei mehreren Dateien
+      (<ref to="teile"/>) dürfen die Einträge in jeder Datei stehen, die <code>&lt;printindex></code> stehen
+      am besten im Hauptdokument.
+
+      <minihead>Worauf zu achten ist</minihead>
+      <list>
+        <item>Ein Eintrag ohne passendes <code>&lt;printindex></code> wird nicht gedruckt, und es kommt keine
+          Meldung. Das trifft auch Schreibfehler: <code>&lt;index name="ort"></code> landet nicht im Register
+          <code>orte</code>.</item>
+        <item>Hebräische und griechische Wörter stehen nicht im allgemeinen Register. Wer sie gedruckt haben
+          will, braucht <code>&lt;printindex name="hebrew"/></code> und
+          <code>&lt;printindex name="greek"/></code>.</item>
+        <item>Umgekehrt ergibt ein <code>&lt;printindex></code>, zu dem es keine Einträge gibt, eine Seite, auf
+          der nur die Überschrift steht.</item>
+        <item>Nach dem Setzen einzelner Teile mit <code>./go</code> stimmen die Register erst wieder, wenn das
+          ganze Dokument gesetzt ist.</item>
+        <item>E-Book und Webseite haben keine Register (<ref to="ebook"/>).</item>
+      </list>
+
+      <minihead>Von selbst entstehende Einträge steuern</minihead>
+      <code>index="no"</code> an <code>&lt;bible></code>, <code>&lt;verse></code>, <code>&lt;hebrew></code> und
+      <code>&lt;greek></code> lässt den Eintrag weg. Bei Hebräisch und Griechisch kann dort auch das Wort
+      stehen, das statt des Textes ins Register soll (<ref to="grundtext"/>).
+
+      <minihead>Dasselbe Wort in mehreren Registern</minihead>
+      Dafür schreibt man mehrere <code>&lt;index></code> hintereinander:
+      <verbatim><![CDATA[
+Athen<index name="orte">Athen</index><index>Philosophie!Athen</index>
+]]></verbatim>
+      Bei <code>&lt;greek></code> und <code>&lt;hebrew></code> genügt einer, der Eintrag im Wortregister entsteht
+      ja von selbst:
+      <blockquote><code>&lt;greek></code><greek index="no">λόγος</greek><code>&lt;/greek>&lt;index>Wort (Logos)&lt;/index></code></blockquote>
+      Ein <code>&lt;index></code> ohne <code>name</code>, dessen Hauptbegriff nur aus <code>&lt;hebrew></code> oder
+      <code>&lt;greek></code> besteht, gehört ebenfalls ins Wortregister. Soll das Wort in griechischen Buchstaben
+      auch im allgemeinen Register stehen, nennt man dieses beim Namen:
+      <blockquote><code>&lt;index name="general">&lt;greek></code><greek index="no">λόγος</greek><code>&lt;/greek>&lt;/index></code></blockquote>
+
+      <minihead>Zwei Sprachen</minihead>
+      In zweisprachigen Dokumenten (<ref to="fassungen"/>) richten sich die Titel ohne <code>title</code> nach der
+      Sprache. Eigene Titel gibt man für jede an:
+      <verbatim><![CDATA[
+<printindex name="orte" title="Orte" lang="de"/>
+<printindex name="orte" title="Places" lang="en"/>
 ]]></verbatim>
     </heading>
   </heading>
@@ -626,7 +714,7 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       <code>cap="yes"</code> steht am Satzanfang, <code>article="yes"</code> setzt im Dativ den Artikel.
     </heading>
 
-    <heading>
+    <heading id="grundtext">
       <title>Hebräisch und Griechisch</title>
       <blockquote><code>&lt;hebrew translit="dabar"></code><hebrew>דָּבָר</hebrew><code>&lt;/hebrew></code><br/>
         <code>&lt;hebrew></code><hebrew>דְּבָרִים</hebrew><code>&lt;/hebrew></code><br/>
@@ -637,15 +725,10 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
         <hebrew>דְּבָרִים</hebrew><br/>
         <greek translit="logos">λόγος</greek><br/>
         <translit>logos</translit></blockquote>
-      Jedes dieser Wörter kommt von selbst ins Wortregister seiner Sprache, ohne die Umschrift. Gedruckt
-      werden die beiden Register, sortiert nach dem hebräischen bzw. griechischen Alphabet, mit:
-      <verbatim><![CDATA[
-<printindex name="hebrew"/>
-<printindex name="greek"/>
-]]></verbatim>
-      Ohne <code>title</code> heißen sie „Wortregister Hebräisch“ und „Wortregister Griechisch“. Auch ein
-      <code>&lt;index></code>, das nur ein <code>&lt;hebrew></code> oder <code>&lt;greek></code> enthält, gehört
-      dorthin; mit <code>name="general"</code> kommt es ins allgemeine Register.
+      Jedes dieser Wörter kommt von selbst ins Wortregister seiner Sprache, ohne die Umschrift und sortiert
+      nach dem hebräischen bzw. griechischen Alphabet; Akzente, Vokalzeichen und Großschreibung zählen dabei
+      nicht. Gedruckt werden die beiden mit <code>&lt;printindex name="hebrew"/></code> und
+      <code>&lt;printindex name="greek"/></code> (<ref to="mehrere-register"/>).
       <code>index="no"</code> lässt den Eintrag weg, etwa bei ganzen Sätzen. Steht dort etwas
       anderes, kommt es statt des Textes ins Register, z.<thin/>B. die Grundform statt der gebeugten:
       <blockquote><code>&lt;greek index="</code><greek index="no">νομικός</greek><code>"></code><greek index="no">νομικοί</greek><code>&lt;/greek></code></blockquote>
