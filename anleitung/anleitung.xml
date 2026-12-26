@@ -222,6 +222,26 @@ Eine Leerzeile beginnt einen neuen Absatz.
       <code>&lt;verbatim></code> und <code>&lt;tex></code>.
     </heading>
 
+    <heading id="lebensdaten">
+      <title>Geboren, gestorben, verheiratet</title>
+      Für Lebensdaten gibt es Elemente mit leicht zu merkenden Namen. Sie wirken im PDF, im E-Book und auf der
+      Webseite gleich:
+      <table cols="l l l">
+        <row heading="yes"><cell>Element</cell><cell>Zeichen</cell><cell>Bedeutung</cell></row>
+        <row><cell><code>&lt;born/></code></cell><cell><born/></cell><cell>geboren</cell></row>
+        <row><cell><code>&lt;died/></code></cell><cell><died/></cell><cell>gestorben</cell></row>
+        <row><cell><code>&lt;married/></code></cell><cell><married/></cell><cell>verheiratet</cell></row>
+        <row><cell><code>&lt;divorced/></code></cell><cell><divorced/></cell><cell>geschieden</cell></row>
+      </table>
+      Mit <code>&lt;thin/></code> dahinter bleiben Zeichen und Datum in einer Zeile:
+      <verbatim><![CDATA[
+Luther (<born/><thin/>1483, <married/><thin/>1525, <died/><thin/>1546)
+]]></verbatim>
+      ergibt: Luther (<born/><thin/>1483, <married/><thin/>1525, <died/><thin/>1546).
+      Die Elemente gehen auch in Überschriften, Fußnoten, Tabellen und Registereinträgen. Wer die Zeichen
+      lieber direkt eingibt (* † ⚭ ⚮, dazu den Stern ⋆), erhält dasselbe.
+    </heading>
+
     <heading>
       <title>Zitate</title>
       <verbatim><![CDATA[

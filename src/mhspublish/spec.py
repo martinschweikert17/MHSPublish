@@ -20,11 +20,14 @@ PHRASES = {
 }
 PHRASE_TAGS = tuple(dict.fromkeys(name for phrases in PHRASES.values() for name in phrases))
 
+# Genealogische Zeichen: <born/> usw.
+SYMBOLS = {"born": "*", "died": "†", "married": "⚭", "divorced": "⚮"}
+
 INLINE = frozenset(
     "em strong sc sup sub code color quote fn ref anchor link math num person br hyphen thin ellipsis span tex "
     "cite index use foreign "
     "bible vn hl version hebrew greek translit yhwh".split()
-) | set(PHRASE_TAGS)
+) | set(PHRASE_TAGS) | set(SYMBOLS)
 BLOCKS = frozenset(
     "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse printversions".split()
 )
@@ -115,6 +118,7 @@ ELEMENTS: dict[str, Element] = {
     "hyphen": _e(**_EMPTY),             # - auch dort, wo sonst ein Gedankenstrich entstünde
     "thin": _e(**_EMPTY),               # schmales festes Leerzeichen: z.<thin/>B.
     "ellipsis": _e(**_EMPTY),           # Auslassungspunkte: \ldots{}, sonst …
+    **{name: _e(**_EMPTY) for name in SYMBOLS},
     "cite": _e(text=False, required=("key",),
                attrs={"key": None, "at": None, "note": YESNO, "show": ("short", "title", "full")}),
     "index": _e(INLINE - {"fn", "index", "anchor", "ref", "cite", "br", "tex", "bible", "vn"},

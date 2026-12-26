@@ -75,6 +75,15 @@ numbers=noenddot       % Nummerierungen ohne abschliessenden Punkt
 \pdfstringdefDisableCommands{\def\setquotestyle#1{}} % Anführungszeichen in <foreign>
 \pdfstringdefDisableCommands{\def\,{\space}}         % <thin/> in den Lesezeichen
 
+%% Verheiratet und geschieden: die Zeichen aus textcomp stoßen sonst an ihre Nachbarn
+\DeclareRobustCommand{\mhsmarried}{\leavevmode\hbox{\kern.15em\textmarried\kern.15em}}
+\DeclareRobustCommand{\mhsdivorced}{\leavevmode\hbox{\kern.25em\textdivorced\kern.25em}}
+\pdfstringdefDisableCommands{\let\mhsmarried\textmarried \let\mhsdivorced\textdivorced \def\textborn{*}}
+%% beim Kopieren und Suchen im PDF das richtige Zeichen, nicht m, c und b
+\pdfglyphtounicode{married}{26AD}
+\pdfglyphtounicode{divorced}{26AE}
+\pdfglyphtounicode{born}{22C6}
+
 %% Tilde auf halber Höhe (\lowtilde, siehe mhsdefault.tex) auch in \url und verbatim
 \makeatletter
 \def\UrlTildeSpecial{\do\~{\hbox{\lowtilde}}}     % in \url

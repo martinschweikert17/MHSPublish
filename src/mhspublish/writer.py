@@ -654,6 +654,12 @@ class _Writer:
     def _el_ellipsis(self, el, ctx):
         return "\\ldots{}"
 
+    def _symbol(self, el, ctx):
+        # {*}: nach \\ wäre der Stern sonst ein Teil des Befehls
+        return "{*}" if el.tag == "born" else self._esc(spec.SYMBOLS[el.tag], ctx)
+
+    _el_born = _el_died = _el_married = _el_divorced = _symbol
+
     def _el_tex(self, el, ctx):
         text = el.text or ""
         # Ein Kommentar in der letzten Zeile würde den folgenden Text verschlucken
@@ -930,6 +936,8 @@ def _plain_text(el) -> str:
     if el.tag in spec.PHRASE_TAGS:
         phrase = spec.PHRASES[el.getroottree().getroot().get("lang", "de")].get(el.tag, el.tag)
         return f"{phrase} {el.text or ''}".strip()
+    if el.tag in spec.SYMBOLS:
+        return spec.SYMBOLS[el.tag]
     if el.tag in ("hyphen", "thin", "ellipsis"):
         return {"hyphen": "-", "thin": " ", "ellipsis": "…"}[el.tag]
     return (el.text or "") + "".join(_plain_text(child) + (child.tail or "") for child in el)

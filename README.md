@@ -131,7 +131,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Structure | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
 | Blocks | `p`, `paragraphs` (`style="indented\|spaced"`: paragraphs inside are indented or spaced; without `style` as in the setting `paragraphs`), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Lists | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
-| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (narrow no-break space: `z.<thin/>B.`), `ellipsis` (ellipsis, `\ldots{}`; three typed dots as well), `span` |
+| Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (narrow no-break space: `z.<thin/>B.`), `born`, `died`, `married`, `divorced` (`<born/>` \*, `<died/>` †, `<married/>` ⚭, `<divorced/>` ⚮), `ellipsis` (ellipsis, `\ldots{}`; three typed dots as well), `span` |
 | References | `fn`, `ref` (`to`, `show="full\|number\|title\|page"`), `anchor` (`id`, `title`), `link` (`href`) |
 | Tables, figures | `table` (`cols`, `id`, `style`, `width`, `justify`, `valign`, `spacing`, `split`, `float`), `column` (`justify="left\|center\|right\|full"`, `width`, `heading`), `row` (`heading="yes"`: heading row), `cell` (`span`), `figure` (`src`, `width`, `height`), `caption`, `pdfpages` (pages of another PDF: `src`, `pages="1-3,5"`, `rotate`) |
 | Bibliography | `cite` (`key`, `at`, `note="yes"`, `show="title\|full"`), `bibliography` (`title`, `also`, `keys`) |

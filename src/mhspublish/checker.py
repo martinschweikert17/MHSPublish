@@ -174,7 +174,7 @@ class _Checker:
         if el.tag == "printversions" and el.get("title") and "heading" not in spec.ELEMENTS[el.getparent().tag].children:
             self.error(el, f"title ist in <{el.getparent().tag}> nicht möglich: Hier darf keine Überschrift stehen.")
         if el.tag == "index" and not "".join(el.itertext()).strip() and not any(
-                child.tag in ("yhwh", "use", "version", *spec.PHRASE_TAGS) for child in el.iterdescendants()):
+                child.tag in ("yhwh", "use", "version", *spec.SYMBOLS, *spec.PHRASE_TAGS) for child in el.iterdescendants()):
             self.error(el, "<index> ist leer.")
         if el.tag == "cite":
             if el.get("note") == "yes" and (any(True for _ in el.iterancestors("fn", "caption", "index"))

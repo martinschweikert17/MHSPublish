@@ -666,6 +666,11 @@ class _Writer:
     def _el_ellipsis(self, el, ctx):
         return "…"
 
+    def _symbol(self, el, ctx):
+        return spec.SYMBOLS[el.tag]
+
+    _el_born = _el_died = _el_married = _el_divorced = _symbol
+
     def _el_foreign(self, el, ctx):
         lang = el.get("language")
         # Anführungszeichen der Sprache; Latein behält die der Umgebung

@@ -125,6 +125,15 @@ class Text(Base):
         self.assertEqual(self.body("z.<thin/>B. <em>d.<thin/>h.</em>"), r"z.\,B. \textit{d.\,h.}")
         self.assertIn(r"\idx{v. Chr.@v.\,Chr.}", self.body("a<index>v.<thin/>Chr.</index>"))
 
+    def test_symbols(self):
+        """<born/> usw. in PDF, Register und HTML; ⚭ ⚮ ⋆ gehen auch getippt."""
+        self.assertEqual(self.body("<born/><thin/>1 <died/> <married/> <divorced/> * † ⚭ ⚮ ⋆"),
+                         r"{*}\,1 † \mhsmarried{} \mhsdivorced{} * † \mhsmarried{} \mhsdivorced{} \textborn{}")
+        root = self.root(doc("<born/> <died/> <married/> <divorced/> ⋆<index><died/></index>"))
+        self.assertEqual(checker.check(root, "x.xml", self.config()), [])
+        for target in ("html", "epub"):
+            self.assertIn("<p>* † ⚭ ⚮ ⋆</p>", "".join(htmlwriter.write(root, self.config(), "de", target, "x.xml").chapters))
+
     def test_ellipsis(self):
         self.assertEqual(self.body("a<ellipsis/> b <em>c<ellipsis/></em>"), r"a\ldots{} b \textit{c\ldots{}}")
         # drei Punkte werden zum Zeichen …, außer wo der Text wörtlich bleibt

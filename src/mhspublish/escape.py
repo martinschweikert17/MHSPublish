@@ -21,6 +21,8 @@ _TEXT = {
     "⇔": r"\ensuremath{\Leftrightarrow}",
     "≤": r"\ensuremath{\leq}", "≥": r"\ensuremath{\geq}", "≠": r"\ensuremath{\neq}",
     "≈": r"\ensuremath{\approx}", "∞": r"\ensuremath{\infty}",
+    # genealogische Zeichen, aus textcomp († kennt LaTeX selbst)
+    "⚭": r"\mhsmarried{}", "⚮": r"\mhsdivorced{}", "⋆": r"\textborn{}",
     # intern verwendete Marken
     "": "", "": "", "": "", "": "",
 }
