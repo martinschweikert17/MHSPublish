@@ -929,10 +929,17 @@ mhspublish BuZ.ini</verbatim>
       <row><cell><code>C-SPC</code></cell><cell>ebenso, mit Auswahl: Klick oder RET übernimmt sofort, beim Wert samt Anführungszeichen; ein Element kommt mit seinen Pflichtattributen (<code>&lt;version key=""/></code>); im Text wie gewohnt Markierung setzen (mit <code>mhspublish-mode.el</code>)</cell></row>
       <row><cell><code>F1</code></cell><cell>Hilfe zum Element am Cursor: Attribute und Werte, Einstellungen, Abschnitt der Anleitung (mit <code>mhspublish-mode.el</code>)</cell></row>
       <row><cell><code>C-l r a</code></cell><cell><code>mhspublish-version</code>: das Kürzel am Cursor wird zu <code>&lt;version key="…"/></code>, auch Spezialfälle wie <code>einh</code> → <code>EÜ</code>; ein unbekanntes Kürzel wird aus <code>übersetzungen.tex</code> ausgewählt; mit Region jedes Kürzel darin (mit <code>mhspublish-mode.el</code>)</cell></row>
+      <row><cell><code>C-l j</code></cell><cell>vom öffnenden Tag zum schließenden springen und zurück, von jeder Stelle im Tag aus; im Text zum öffnenden Tag des umgebenden Elements (mit <code>mhspublish-mode.el</code>)</cell></row>
       <row><cell><code>C-c C-f</code></cell><cell>offenes Element schließen</cell></row>
       <row><cell><code>C-c C-n</code></cell><cell>zum nächsten Fehler; die Meldung steht unten</cell></row>
       <row><cell><code>M-x compile</code></cell><cell><code>mhspublish text.xml</code> ausführen; <code>C-x `</code> springt zu den gemeldeten Zeilen</cell></row>
     </table>
+    Mit <code>C-l j</code> findet man das Ende langer Abschnitte: Steht der Cursor im Text, führt die Taste zum
+    <code>&lt;textunit title="…"></code> darüber, nochmals gedrückt zum zugehörigen <code>&lt;/textunit></code>. Steht
+    der Text gerade in einem inneren Element wie <code>&lt;p></code>, geht es zuerst zu diesem. Zurück an die alte
+    Stelle im Text kommt man so nicht; dafür setzt man vorher mit <code>C-SPC C-SPC</code> eine Marke und kehrt mit
+    <code>C-u C-SPC</code> zurück.
+
     Ein neues Dokument beginnt mit dem Menüpunkt <strong>MHSPublish → Neues Dokument …</strong> (mit
     <code>mhspublish-mode.el</code>). Er fragt nach Art, Hauptsprache und den Angaben für <code>&lt;meta></code>,
     die sprachabhängigen auf Deutsch und auf Englisch. RET lässt eine Angabe leer; bei Autor und Jahr holt
