@@ -123,7 +123,7 @@ ATTRIBUTES = {
     "paragraphs.style": "spaced: Abstand, indented: Einzug; ohne: wie [document] paragraphs",
     "include.src": "die Datei, Pfad ab der einbindenden Datei",
     "include.part": "yes: eigene .tex-Datei auch unterhalb der Kapitelebene, no: keine",
-    "list.type": "bullet Punkte, number 1. 2., alpha a) b), roman i. ii., plain ohne Zeichen, "
+    "list.type": "bullet Punkte, number 1. 2., alpha a) b), roman i) ii), plain ohne Zeichen, "
                  "terms Begriffe mit <item term=\"…\">",
     "list.continue": "yes: zählt die vorige Liste weiter",
     "list.compact": "yes: ohne Abstand zwischen den Einträgen",
@@ -238,7 +238,7 @@ SECTIONS = {
     **dict.fromkeys(("center", "right", "rule", "pagebreak"), "Ausrichtung, Linien, Seitenwechsel"),
     **dict.fromkeys(("define", "use", "strongno", "adloc", "heiden", "frohbotschaftnominativ", "frohbotschaftdativ",
                      "epistle", "Epistle", "foreign"), "Fremdsprachen und Textbausteine"),
-    "list": "Listen", "item": "Listen",
+    "list": "Aufzählungen und Listen", "item": "Aufzählungen und Listen",
     **dict.fromkeys(("table", "column", "caption", "row", "cell"), "Tabellen"),
     "figure": "Bilder", "pdfpages": "Bilder",
     "bibliography": "Literatur", "cite": "Literatur", "printindex": "Register", "index": "Register",

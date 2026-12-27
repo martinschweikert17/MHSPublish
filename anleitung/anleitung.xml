@@ -333,7 +333,19 @@ Die Franzosen sagen <foreign language="fr">c’est la vie</foreign>.
     </textunit>
   </textunit>
 
-  <textunit title="Listen" id="listen">
+  <textunit title="Aufzählungen und Listen" id="listen">
+    Jede Aufzählung ist eine <code>&lt;list></code>, jeder Punkt darin ein <code>&lt;item></code>. Die Art
+    legt <code>type</code> fest:
+    <table cols="l l X">
+      <row heading="yes"><cell>type</cell><cell>Zeichen</cell><cell>Bemerkung</cell></row>
+      <row><cell><code>bullet</code></cell><cell>Punkt</cell><cell>gilt auch ohne <code>type</code></cell></row>
+      <row><cell><code>number</code></cell><cell>1. 2. 3.</cell><cell>nummeriert</cell></row>
+      <row><cell><code>alpha</code></cell><cell>a) b) c)</cell><cell>im E-Book und auf der Webseite a. b. c.</cell></row>
+      <row><cell><code>roman</code></cell><cell>i) ii) iii)</cell><cell>im E-Book und auf der Webseite i. ii. iii.</cell></row>
+      <row><cell><code>plain</code></cell><cell>keines</cell><cell>Folgezeilen sind eingerückt</cell></row>
+      <row><cell><code>terms</code></cell><cell>der Begriff</cell><cell>Begriffe mit Erklärung; der Begriff steht in <code>&lt;item term="…"></code></cell></row>
+    </table>
+    Ein Beispiel:
     <verbatim><![CDATA[
 <list>
   <item>ein Punkt</item>
@@ -385,8 +397,18 @@ Text dazwischen.
         <item term="Star">schillernd</item>
       </list>
     </blockquote>
-    Außerdem gibt es <code>type="roman"</code>, <code>type="plain"</code> (ohne Zeichen) und
-    <code>start="5"</code>.
+    Eine Liste in einem <code>&lt;item></code> ist eine Stufe tiefer eingerückt. Weitere Angaben bei
+    <code>&lt;list></code>:
+    <list>
+      <item><code>compact="yes"</code> lässt den Abstand zwischen den Punkten weg.</item>
+      <item><code>start="5"</code> beginnt bei 5; nur bei <code>number</code>, <code>alpha</code> und
+        <code>roman</code>.</item>
+      <item><code>continue="yes"</code> zählt die vorige Liste weiter, auch wenn Text dazwischen steht;
+        ebenfalls nur bei diesen drei.</item>
+    </list>
+    In Emacs legt <code>C-l TAB e</code> eine Liste an. Steht der Cursor in einer getippten Aufzählung
+    (<code>- a</code>, <code>1. a</code>, <code>a) a</code>, <code>i) a</code>), wandelt die Taste sie in
+    eine <code>&lt;list></code> um; tiefer eingerückte Punkte werden zu einer Liste im Punkt davor.
   </textunit>
 
   <textunit title="Tabellen und Bilder" id="tabellen">
