@@ -796,6 +796,19 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
     Ohne <code>style</code> gilt <code>paragraphs</code> aus den Einstellungen; dann sieht der Text aus wie
     der Rest. Ein einsprachiges Dokument braucht das nicht: Dort darf Text mit
     Leerzeilen direkt in <code>&lt;document></code> vor der ersten Überschrift stehen.
+
+    <code>&lt;p></code> ist genau ein Absatz und enthält nur Fließtext und Listen. Was abgesetzt wird, etwa
+    <code>&lt;verse></code>, <code>&lt;blockquote></code>, <code>&lt;table></code> oder
+    <code>&lt;figure></code>, steht daneben und nicht darin; sonst färbt Emacs das Element rot, und
+    <code>--check</code> meldet <quote><code>&lt;verse> ist in &lt;p> nicht erlaubt</code></quote>. Gehört ein
+    Bibelzitat nur zu einer Sprache, bekommt es sein eigenes <code>lang</code>:
+    <verbatim><![CDATA[
+<p lang="de">Im Deutschen klingt das seltsam:</p>
+<verse ref="Mt 13:13" bible="ELB1905" lang="de">Darum rede ich …</verse>
+<verse ref="Mt 13:13" bible="WEB" lang="en">Therefore I speak …</verse>
+]]></verbatim>
+    Sollen Einleitung und Zitat unter einem einzigen <code>lang</code> stehen, nimmt man
+    <code>&lt;paragraphs lang="de"></code> statt <code>&lt;p></code>; darin ist beides erlaubt.
   </textunit>
 
   <textunit title="Mehrere Dateien" id="teile">
