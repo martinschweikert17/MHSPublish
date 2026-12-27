@@ -279,22 +279,22 @@ Titel vor (`_` statt Leerzeichen); gespeichert wird mit `C-x C-s`.
 | `C-l TAB C-b` | Banner aus großen Buchstaben als Kommentar über die Überschrift am Cursor (braucht `latexbanner`); mit `C-u` davor wird nach der Ebene gefragt |
 
 **Zweisprachig schreiben:** `C-l TAB b` fragt nach dem Element (Eingabetaste: `<textunit>`) und legt es
-deutsch und englisch an. Über und unter beiden steht dieselbe Nummer, damit man in geteilter Ansicht die
+deutsch und englisch an. Über und unter beiden steht dieselbe Nummer mit der Sprache, damit man in geteilter Ansicht die
 zusammengehörenden Stellen findet:
 
 ```xml
-<!-- BLOCK 4 -->
+<!-- BLOCK 4 DE -->
 <textunit title="" lang="de">
 
 </textunit>
-<!-- BLOCK 4 -->
+<!-- BLOCK 4 DE -->
 
-<!-- BLOCK 4 -->
+<!-- BLOCK 4 EN -->
 <textunit title="" lang="en">
 
-  <!-- TO BE TRANSLATED (BLOCK 4) -->
+  <!-- TO BE TRANSLATED (BLOCK 4 EN) -->
 </textunit>
-<!-- BLOCK 4 -->
+<!-- BLOCK 4 EN -->
 ```
 
 Die letzte Nummer steht am Ende der Datei in `<!-- TEXTBLOCK=4 -->`. Eine Region wird zur deutschen
@@ -304,7 +304,7 @@ kommen nur die Nummern dazu. Mitten in der Zeile entsteht `<span>`, ohne Nummer.
 Mit `ESC 1` davor entstehen nur die Kommentare, um die Region oder auf einer leeren Zeile. So lassen
 sich lange Abschnitte unabhängig von Überschriften aufteilen. Die Kommentare für die andere Sprache
 liegen dann bereit und werden dort mit `C-y` eingefügt. Im englischen Teil steht dazwischen
-`<!-- TO BE TRANSLATED (BLOCK 4) -->`, gleich in welcher Sprache man beginnt; nur um eine englische
+`<!-- TO BE TRANSLATED (BLOCK 4 EN) -->`, gleich in welcher Sprache man beginnt; nur um eine englische
 Region nicht, denn dort ist der Text schon da.
 
 **Hilfe:** `F1` erklärt das Element am Cursor: Attribute mit ihren Werten (das Attribut am Cursor ist mit → markiert),
