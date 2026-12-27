@@ -247,6 +247,11 @@ eine Angabe leer; bei Autor und Jahr holt `M-n` den eigenen Namen und das laufen
 aktuelle Datei, wenn sie eine leere `.xml`-Datei ist. Sonst fragt er zuletzt nach dem Dateinamen und schlägt den
 Titel vor (`_` statt Leerzeichen); gespeichert wird mit `C-x C-s`.
 
+**MHSPublish → Environment einfügen** legt abgesetzte Elemente an: Aufzählungen aller Arten, Tabelle, Bild,
+Bibeltext, längeres Zitat, zentriert, rechtsbündig, Absätze mit Einzug oder Abstand, wörtlichen Text und
+abgesetzte Formel. Sind ganze Zeilen markiert, kommen sie bei Zitat, Ausrichtung, Absätzen und wörtlichem Text
+in das Element hinein. Das Untermenü ist nur in MHSPublish-Dokumenten wählbar. Das Menü steht hinter `XML`, direkt vor `Help`.
+
 **Auszeichnen** – gilt für die Region, sonst für das Wort am Cursor:
 
 | Taste | Wirkung |

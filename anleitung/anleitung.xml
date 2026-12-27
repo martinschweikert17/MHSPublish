@@ -981,6 +981,11 @@ mhspublish BuZ.ini</verbatim>
     <code>M-n</code> den eigenen Namen und das laufende Jahr. Zuletzt fragt er nach dem Dateinamen und schlägt den
     Titel vor; ist er zu lang, kürzt man ihn gleich dort. Gespeichert wird wie immer mit <code>C-x C-s</code>.
 
+    <strong>MHSPublish → Environment einfügen</strong> legt an, was in LaTeX eine Umgebung wäre: Aufzählungen
+    aller Arten, Tabelle, Bild, Bibeltext, längeres Zitat, zentrierten oder rechtsbündigen Text, Absätze mit
+    Einzug oder Abstand, wörtlichen Text und abgesetzte Formeln. Sind ganze Zeilen markiert, kommen sie bei
+    Zitat, Ausrichtung, Absätzen und wörtlichem Text in das Element hinein.
+
     Bei <code>(setq tab-always-indent 'complete)</code> vervollständigt auch die Tabulatortaste. Emacs
     prüft nur den Aufbau. Fehlende Verweisziele, Bilder oder Literaturschlüssel findet
     <code>mhspublish --check</code>.
