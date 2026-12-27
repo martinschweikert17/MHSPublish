@@ -53,9 +53,10 @@ def _include(root, shown, base, chain, errors) -> None:
         except XmlError as err:
             errors += err.messages
             continue
-        if part.tag not in ("heading", "block"):
-            errors.append(f"{name}:{part.sourceline}: Eine eingebundene Datei muss aus einem <heading> oder "
-                          f"einem <block> (für mehrere) bestehen, nicht aus <{part.tag}>.")
+        if part.tag not in ("textunit", "block"):
+            errors.append(f"{name}:{part.sourceline}: Eine eingebundene Datei muss aus einer <textunit> oder "
+                          f"einem <block> (für mehrere) bestehen, nicht aus <{part.tag}>."
+                          + (" Statt <heading> heißt es jetzt <textunit title=\"…\">." if part.tag == "heading" else ""))
             continue
         _include(part, name, base, [*chain, path.resolve()], errors)
         part.tail = None
@@ -72,7 +73,18 @@ def _parse(path: Path, shown: str):
     except OSError as err:
         raise XmlError([f"{path}: nicht lesbar ({err})"]) from None
     _drop_comments(root)
+    _titles(root)
     return root
+
+
+def _titles(root) -> None:
+    """Aus <textunit title="…" short="…"> auch ein <title> machen; alles Weitere kennt nur dieses."""
+    for el in root.iter("textunit"):
+        if "title" in el.attrib:
+            title = el.makeelement("title", {"short": el.get("short")} if "short" in el.attrib else {})
+            title.text, title.tail, el.text = el.get("title"), el.text, None
+            el.insert(0, title)
+            title.sourceline = el.sourceline
 
 
 def _explain(err) -> str:

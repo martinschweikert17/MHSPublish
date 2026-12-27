@@ -112,7 +112,7 @@ class _Writer:
 
     def _collect(self, el, ctx):
         for child in el:
-            if child.tag == "heading":
+            if child.tag == "textunit":
                 below = replace(ctx, level=ctx.level + 1)
                 if child.get("id"):
                     kind = "heading" if spec.is_numbered(self.root, child, below.level, below.region, self.numbering) else "plain"
@@ -330,7 +330,7 @@ class _Writer:
         body = mark + getattr(self, "_el_" + el.tag)(el, inner)
         if langs:
             return _PAR + self._wrap_block(el, _finish(body)) + _PAR
-        if el.tag in ("heading", "p", "block", "paragraphs", "minihead", "toc", "pagebreak", "rule", "table", "figure", "pdfpages",
+        if el.tag in ("textunit", "p", "block", "paragraphs", "minihead", "toc", "pagebreak", "rule", "table", "figure", "pdfpages",
                       "bibliography", "printindex", "include"):
             return _PAR + body + _PAR
         return _BRK + body + _BRK
@@ -342,7 +342,7 @@ class _Writer:
 
     # ------------------------------------------------------------ Überschriften
 
-    def _el_heading(self, el, ctx) -> str:
+    def _el_textunit(self, el, ctx) -> str:
         ctx = replace(ctx, level=ctx.level + 1)
         titles = []
         for title in el.findall("title"):

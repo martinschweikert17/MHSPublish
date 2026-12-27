@@ -17,9 +17,10 @@ ELEMENTS = {
     "preamble": "Eigenes LaTeX für die Präambel, wörtlich übernommen, etwa \\usepackage{…}. Nur im PDF.",
     "front": "Vorspann eines Buchs: Vorwort und Ähnliches, Seitenzahlen i, ii, iii, Kapitel ohne Nummer.",
     "back": "Anhang eines Buchs: Kapitel ohne Nummer, Verzeichnisse und Register.",
-    "heading": "Abschnitt mit <title>. Die Ebene (Teil, Kapitel, Abschnitt …) ergibt sich aus der "
+    "textunit": "Abschnitt samt Text und Unterabschnitten, mit dem Titel im Attribut title. Die Ebene (Teil, Kapitel, Abschnitt …) ergibt sich aus der "
                "Verschachtelung; Text darin wird zu Absätzen, Leerzeilen trennen sie.",
-    "title": "Titel eines Abschnitts oder, in <meta>, des Dokuments.",
+    "title": "Titel des Dokuments in <meta>. In <textunit> nur für Titel mit Auszeichnungen (<hebrew>, <fn> …) "
+             "oder in mehreren Sprachen, sonst genügt dort das Attribut title.",
     "subtitle": "Untertitel auf der Titelseite.",
     "author": "Autor auf der Titelseite; im E-Book und auf der Webseite auch Autor der Datei.",
     "year": "Jahr für Titelseite und Impressum.",
@@ -34,7 +35,7 @@ ELEMENTS = {
     "block": "Fasst mehrere Abschnitte in einer Datei für <include> zusammen; nur als äußerstes Element.",
     "paragraphs": "Mehrere Absätze, getrennt durch Leerzeilen, mit eigener Art: Abstand oder Einzug. "
                   "Mit lang auch für eine Einleitung in jeder Sprache.",
-    "include": "Bindet eine andere Datei ein (Pfad ab der einbindenden Datei). Sie enthält ein <heading> "
+    "include": "Bindet eine andere Datei ein (Pfad ab der einbindenden Datei). Sie enthält eine <textunit> "
                "oder einen <block>.",
     "list": "Aufzählung mit <item>-Einträgen.",
     "item": "Ein Eintrag einer <list>.",
@@ -114,8 +115,10 @@ ATTRIBUTES = {
     "id": "Name, auf den <ref to=\"…\"> verweist",
     "document.type": "article (Artikel), report (Bericht), book (Buch)",
     "document.top": "oberste Ebene, z. B. chapter: Buch ohne Teile",
-    "heading.numbered": "no: ohne Nummer",
-    "heading.toc": "no: nicht im Inhaltsverzeichnis",
+    "textunit.title": "Titel, reiner Text; mit Auszeichnungen stattdessen <title>…</title> darin",
+    "textunit.short": "kürzerer Titel für Inhaltsverzeichnis und Kopfzeile",
+    "textunit.numbered": "no: ohne Nummer",
+    "textunit.toc": "no: nicht im Inhaltsverzeichnis",
     "title.short": "kürzerer Titel für Inhaltsverzeichnis und Kopfzeile",
     "paragraphs.style": "spaced: Abstand, indented: Einzug; ohne: wie [document] paragraphs",
     "include.src": "die Datei, Pfad ab der einbindenden Datei",
@@ -198,7 +201,7 @@ SETTINGS = {
     "document": [("document", "paper"), ("document", "fontsize"), ("document", "twoside"),
                  ("document", "numbering"), ("pdf", "numbering"), ("epub", "numbering"), ("html", "numbering"),
                  ("ebook", "cover"), ("ebook", "css"), ("latex", "preamble")],
-    "heading": [("document", "tocdepth"), ("document", "numbering"), ("pdf", "numbering"), ("epub", "numbering"), ("html", "numbering")],
+    "textunit": [("document", "tocdepth"), ("document", "numbering"), ("pdf", "numbering"), ("epub", "numbering"), ("html", "numbering")],
     "toc": [("document", "tocdepth")],
     "p": [("document", "paragraphs")],
     "paragraphs": [("document", "paragraphs")],
@@ -221,7 +224,7 @@ SETTINGS = {
 
 # Element -> Abschnitt der Anleitung, in dem es erklärt ist (ein Test prüft das)
 SECTIONS = {
-    "document": "Das erste Dokument", "meta": "Das erste Dokument", "heading": "Das erste Dokument",
+    "document": "Das erste Dokument", "meta": "Das erste Dokument", "textunit": "Das erste Dokument",
     "title": "Das erste Dokument", "author": "Das erste Dokument", "br": "XML in fünf Regeln",
     "em": "XML in fünf Regeln", "minihead": "Besondere Überschriften",
     **dict.fromkeys(("front", "back", "toc", "subtitle", "year", "publisher", "legal", "contact", "dedication",

@@ -8,7 +8,7 @@
 
   <toc/>
 
-  <heading lang="de">
+  <textunit lang="de">
     <title>Bibelstellen wie <bible ref="Is 7:14"/></title>
 
     Eine Stelle: <bible ref="Gn 3:17-19"/>. Ohne Registereintrag: <bible ref="Jn 1:1" index="no"/>.
@@ -22,9 +22,9 @@
 
     <version key="ELB"/> steht für <version key="ELB" long="yes"/>.
     Der Wille <yhwh case="gen"/>, gehört <yhwh case="dat" article="yes"/>.
-  </heading>
+  </textunit>
 
-  <heading lang="de">
+  <textunit lang="de">
     <title>Hebräisch <hebrew translit="al:mah">עַלְמָה</hebrew> und Griechisch <greek>λόγος</greek></title>
 
     Mit Umschrift: <hebrew translit="b:tulah">בְּתוּלָה</hebrew>, ohne: <hebrew>דְּבָרִים</hebrew>,
@@ -35,14 +35,13 @@
     <greek translit="logos">λόγος</greek>, <greek>τί ἐστιν; ἀρχῇ, ῥῆμα· τέλος.</greek>
     <index><greek translit="logos">λόγος</greek></index><index><hebrew translit="b:tulah">בְּתוּלָה</hebrew></index>
     <index>Bündnis</index>
-  </heading>
+  </textunit>
 
-  <heading lang="en">
-    <title>References</title>
+  <textunit title="References" lang="en">
     See <bible ref="Gn 3:17.19; 4:1"/> and <greek translit="logos">λόγος</greek>.
 
     <verse ref="1S 16:1" bible="WEB">Yahweh said to Samuel <hebrew translit="liy">לִי</hebrew>.</verse>
-  </heading>
+  </textunit>
 
   <back>
     <printindex name="scripture"/>

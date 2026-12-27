@@ -16,6 +16,7 @@ _RENAMED = {"q": " Anführungszeichen heißen jetzt <quote>, ein eingerücktes Z
             "tr": " Eine Tabellenzeile heißt jetzt <row>, eine Kopfzeile <row heading=\"yes\">.",
             "td": " Eine Tabellenzelle heißt jetzt <cell>.",
             "th": " Überschriften stehen jetzt als <cell> in einer Kopfzeile <row heading=\"yes\">.",
+            "heading": " Ein Abschnitt heißt jetzt <textunit title=\"…\">, geschlossen mit </textunit>.",
             "versions": " Es heißt jetzt <printversions>, mit title=\"…\" samt Überschrift."}
 _MAX_QUOTES = 4     # wie \usepackage[maxlevel=4]{csquotes}
 
@@ -24,7 +25,7 @@ def check(root, filename: str, config: Config | None = None) -> list[str]:
     c = _Checker(root, filename, config or Config())
     if root.tag != "document":
         hint = " Ist das ein Teil für <include>? Dann bitte das Hauptdokument angeben." if root.tag in (
-            "heading", "block") else ""
+            "textunit", "block") else ""
         return [f"{filename}:{root.sourceline}: Das äußerste Element muss <document> sein, nicht <{root.tag}>.{hint}"]
     c.structure(root)
     if not c.messages:              # die inhaltlichen Prüfungen setzen gültige Struktur voraus
@@ -151,6 +152,9 @@ class _Checker:
         if el.tag == "quote" and sum(1 for a in el.iterancestors("quote", "verse")) >= _MAX_QUOTES:
             self.error(el, f"<quote> ist tiefer als {_MAX_QUOTES}-fach verschachtelt.")
 
+        if el.tag == "textunit" and "short" in el.attrib and "title" not in el.attrib:
+            self.error(el, "„short“ gehört zum Attribut „title“; mit <title> heißt es <title short=\"…\">.")
+
         if el.tag in ("cell", "column"):
             if el.get("lang") or el.get("only"):
                 self.error(el, "„lang“ und „only“ sind bei <column> nicht möglich; Überschriften in mehreren "
@@ -171,7 +175,7 @@ class _Checker:
             self.error(el, f"name=\"{el.get('name')}\": erlaubt sind nur die Buchstaben A-Z und a-z.")
         if el.tag in ("index", "printindex") and not re.match(r"[a-z]+\Z", el.get("name", "general")):
             self.error(el, f"name=\"{el.get('name')}\": erlaubt sind nur die Buchstaben a-z.")
-        if el.tag == "printversions" and el.get("title") and "heading" not in spec.ELEMENTS[el.getparent().tag].children:
+        if el.tag == "printversions" and el.get("title") and "textunit" not in spec.ELEMENTS[el.getparent().tag].children:
             self.error(el, f"title ist in <{el.getparent().tag}> nicht möglich: Hier darf keine Überschrift stehen.")
         if el.tag == "index" and not "".join(el.itertext()).strip() and not any(
                 child.tag in ("yhwh", "use", "version", *spec.SYMBOLS, *spec.PHRASE_TAGS) for child in el.iterdescendants()):
@@ -361,6 +365,8 @@ class _Checker:
                                f"{', '.join(self.config.bib_files())}.{_similar(key, known)}")
 
     def _characters(self, el, texts):
+        if el.tag == "title" and "title" in el.getparent().attrib:
+            return                      # steht im Attribut und ist dort schon geprüft
         values = [*texts, el.get("short"), el.get("term"), el.get("title"), el.get("at")]
         for value in values:
             for tag, name, pattern in (("hebrew", "Hebräische", _HEBREW), ("greek", "Griechische", _GREEK)):
@@ -369,6 +375,8 @@ class _Checker:
                     continue
                 inline = value in texts and tag in spec.ELEMENTS[el.tag].children
                 advice = f"bitte in <{tag}> einschließen." if inline else "sind hier nicht möglich."
+                if el.tag == "textunit" and value == el.get("title"):
+                    advice = f"Im Attribut „title“ ist <{tag}> nicht möglich, bitte stattdessen <title>…</title> verwenden."
                 self.error(el, f"{name} Zeichen („{m[0]}“) in <{el.tag}>: {advice}")
 
     # ---------------------------------- Inhalt, je Sprache und Ausgabeart
@@ -430,8 +438,8 @@ class _Checker:
             content(el)
         for child in el:
             if spec.visible(child, self.lang, self.target):
-                if child.tag == "heading":
-                    self._heading(child, level + 1)
+                if child.tag == "textunit":
+                    self._textunit(child, level + 1)
                     if child.find("title") is not None:
                         state["after"] = child
                 elif child.tag == "printversions" and child.get("title"):
@@ -448,11 +456,11 @@ class _Checker:
             if (child.tail or "").strip(_WS):
                 content(child)
 
-    def _heading(self, el, level):
+    def _textunit(self, el, level):
         titles = [t for t in el.findall("title") if spec.visible(t, self.lang, self.target)]
         if len(titles) != 1:
-            self.error(el, f"<heading> braucht genau einen <title> (Fassung {self.lang}, {self.target}), "
-                           f"gefunden: {len(titles)}.")
+            self.error(el, "<textunit> braucht genau einen Titel, im Attribut „title“ oder als <title> "
+                           f"(Fassung {self.lang}, {self.target}), gefunden: {len(titles)}.")
         if level >= len(spec.LEVELS):
             self._too_deep(el)
             return

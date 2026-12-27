@@ -6,10 +6,9 @@
   </meta>
 
   <front>
-    <heading>
-      <title>Vorwort</title>
+    <textunit title="Vorwort">
       Das erste Kapitel ist <ref to="anfang"/>.
-    </heading>
+    </textunit>
   </front>
 
   <!-- Jede Datei wird eine eigene .tex; einzeln setzen: ./go anfang -->

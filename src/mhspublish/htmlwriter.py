@@ -161,7 +161,7 @@ class _Writer:
                 if child.tag in ("meta", "preamble", "front", "back"):
                     continue
                 here, below = heading, level
-                if child.tag == "heading":
+                if child.tag == "textunit":
                     here, below = child, level + 1
                     if spec.is_numbered(self.root, child, below, region, self.config.numbered(self.target)):
                         counters[spec.LEVELS[below]] += 1
@@ -263,7 +263,7 @@ class _Writer:
                 html = handler(child, ctx)
                 if child.tag in spec.INLINE:
                     out.append(html)
-                elif child.tag in ("p", "block", "include", "heading", "paragraphs") or (
+                elif child.tag in ("p", "block", "include", "textunit", "paragraphs") or (
                         child.tag == "printversions" and child.get("title")):
                     out.append(_PAR + html + _PAR)      # noch nicht in Absätze geteilt
                 elif html:
@@ -332,7 +332,7 @@ class _Writer:
         """<h1> ist der Titel des Dokuments."""
         return f"h{min(6, 2 + max(0, level - min(self._top(), self._top('back'))))}"
 
-    def _el_heading(self, el, ctx):
+    def _el_textunit(self, el, ctx):
         ctx = replace(ctx, level=ctx.level + 1)
         children = [c for c in el if c.tag != "title"]
         if children and all(c.tag == "printindex" for c in children) and not "".join(
@@ -785,11 +785,11 @@ class _Writer:
             if target is None:
                 return "→"
         number = self.numbers.get(target)
-        title = target.find("title" if target.tag == "heading" else "caption")
+        title = target.find("title" if target.tag == "textunit" else "caption")
         title = "" if title is None else f"<em>{self._inline(title, replace(ctx, plain=True)).strip()}</em>"
         if show == "title" or not number:
             return title or "→"
-        if target.tag != "heading":
+        if target.tag != "textunit":
             return number if show == "number" else f"{self.words[target.tag]}\u00a0{number}"
         return number if show == "number" else f"{number} {title}"
 
@@ -861,7 +861,7 @@ class _Writer:
         text = self._el_table(table, ctx)
         if el.get("align") == "left":
             text = text.replace("<table ", '<table style="margin-left: 0" ', 1)
-        return self._el_heading(spec.versions_heading(el), ctx) + self._block(text) if el.get("title") else text
+        return self._el_textunit(spec.versions_heading(el), ctx) + self._block(text) if el.get("title") else text
 
     def _foreign_script(self, el, lang, kind) -> str:
         translit = self._text(el.get("translit") or "", Context())

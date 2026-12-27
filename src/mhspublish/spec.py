@@ -32,7 +32,7 @@ BLOCKS = frozenset(
     "p list blockquote verbatim center right rule pagebreak minihead toc table figure verse printversions".split()
 )
 FLOW = INLINE | BLOCKS          # in Listenpunkten, Zitaten, Fußnoten ...
-SECTION = FLOW | {"heading", "bibliography", "printindex", "include", "pdfpages", "paragraphs"}    # in Abschnitten
+SECTION = FLOW | {"textunit", "bibliography", "printindex", "include", "pdfpages", "paragraphs"}    # in Abschnitten
 CELL = FLOW - {"table", "toc", "printversions", "pagebreak", "rule", "minihead"}
 NOTE = FLOW - {"fn", "table", "figure", "toc", "printversions", "pagebreak", "minihead"}
 # Sprachen für <foreign>: Kürzel -> babel-Name
@@ -71,14 +71,15 @@ ELEMENTS: dict[str, Element] = {
     "preamble": _e(raw=True),
     "front": _e(SECTION),
     "back": _e(SECTION),
-    "heading": _e(SECTION | {"title"},
-                  attrs={"id": None, "numbered": YESNO, "toc": YESNO}),
+    # Der Titel steht im Attribut; <title> ist für Auszeichnungen und mehrere Sprachen (siehe reader)
+    "textunit": _e(SECTION | {"title"},
+                   attrs={"title": None, "short": None, "id": None, "numbered": YESNO, "toc": YESNO}),
     "title": _e(INLINE, attrs={"short": None}),
     # Blöcke
     "p": _e(INLINE | {"list"}),
     "block": _e(SECTION),                  # nur als äußerstes Element einer Datei für <include>
     "paragraphs": _e(SECTION, attrs={"style": ("spaced", "indented")}),     # ohne style: [document] paragraphs
-    "include": _e({"heading", "block"}, text=False, attrs={"src": None, "part": YESNO}, required=("src",)),
+    "include": _e({"textunit", "block"}, text=False, attrs={"src": None, "part": YESNO}, required=("src",)),
     "list": _e({"item"}, text=False,
                attrs={"type": ("bullet", "plain", "number", "alpha", "roman", "terms"),
                       "continue": YESNO, "compact": YESNO, "start": None}),
@@ -387,8 +388,8 @@ def versions_table(versions, names: dict, target: str, langs=None):
 
 
 def versions_heading(versions):
-    """<printversions title="…"> als <heading>, wie die Register ohne Nummer."""
-    heading = etree.Element("heading", numbered="no")
+    """<printversions title="…"> als <textunit>, wie die Register ohne Nummer."""
+    heading = etree.Element("textunit", numbered="no")
     etree.SubElement(heading, "title").text = versions.get("title")
     return heading
 
@@ -415,7 +416,7 @@ def is_part(el) -> bool:
     root = above[-1]
     if el.get("part") == "no" or any(x.get("lang") or x.get("only") for x in [el, *above[:-1]]):
         return False
-    if any(x.tag not in ("front", "back", "heading", "block", "include") or x.tag == "include" and is_part(x)
+    if any(x.tag not in ("front", "back", "textunit", "block", "include") or x.tag == "include" and is_part(x)
            for x in above[:-1]):
         return False
     if el.get("part") == "yes":
@@ -423,5 +424,5 @@ def is_part(el) -> bool:
     if doc_class(root) == "scrartcl":
         return False
     region = next((x.tag for x in above if x.tag in ("front", "back")), None)
-    level = (top_level(root, region) if region else top_level(root)) + sum(x.tag == "heading" for x in above)
+    level = (top_level(root, region) if region else top_level(root)) + sum(x.tag == "textunit" for x in above)
     return level <= LEVELS.index("chapter")

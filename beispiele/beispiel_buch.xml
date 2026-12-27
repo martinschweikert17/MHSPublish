@@ -11,16 +11,16 @@
   </meta>
 
   <front>
-    <heading>
+    <textunit>
       <title lang="de">Vorwort</title>
       <title lang="en">Preface</title>
       <p lang="de">Der Vorspann bekommt römische Seitenzahlen.</p>
       <p lang="en">The front matter has roman page numbers.</p>
-    </heading>
+    </textunit>
   </front>
 
   <!-- Deutsch und Englisch als getrennte Blöcke mit gleicher id -->
-  <heading id="text" lang="de">
+  <textunit id="text" lang="de">
     <title short="Text">Text und Sonderzeichen<fn>Fußnote in einer Überschrift.</fn></title>
 
     Alle Zeichen sind erlaubt: 100 % # $ _ { } ~ ^ \ "gerade" und &amp; sowie &lt;.
@@ -35,8 +35,7 @@
 
     <blockquote>Ein abgesetztes Zitat, das Maß aller Dinge.</blockquote>
 
-    <heading id="listen">
-      <title>Listen</title>
+    <textunit title="Listen" id="listen">
       Es gibt:
       <list>
         <item>Punkte</item>
@@ -52,22 +51,20 @@
         <item term="[MT]">Masoretischer Text.</item>
       </list>
 
-      <heading numbered="no" id="ohne">
-        <title>Ohne Nummer</title>
+      <textunit title="Ohne Nummer" numbered="no" id="ohne">
         Text mit <em>kursiv</em>, <strong>fett</strong>, <person>Luther</person>,
         H<sub>2</sub>O, <code>--option "x"</code>, <num>12345</num>,
         <math>a^2+b^2=c^2</math>.<br/>[Neue Zeile] mit
         <link href="https://example.org/a%20b?x=1&amp;y=2#z_1">Verweis</link>.
-      </heading>
-    </heading>
-  </heading>
+      </textunit>
+    </textunit>
+  </textunit>
 
-  <heading id="text" lang="en">
-    <title>Text</title>
+  <textunit title="Text" id="text" lang="en">
     The English version, see <ref to="woertlich"/>.
-  </heading>
+  </textunit>
 
-  <heading id="woertlich">
+  <textunit id="woertlich">
     <title lang="de">Wörtlicher Text</title>
     <title lang="en">Verbatim Text</title>
 
@@ -79,13 +76,13 @@ def f(x):
     <tex>\begin{center}\fbox{\LaTeX{} direkt}\end{center}</tex>
 
     <span lang="de">Nur deutsch.</span><span lang="en">English only.</span>
-  </heading>
+  </textunit>
 
   <back>
-    <heading>
+    <textunit>
       <title lang="de">Glossar</title>
       <title lang="en">Glossary</title>
       <span lang="de">Anhang.</span><span lang="en">Back matter.</span>
-    </heading>
+    </textunit>
   </back>
 </document>

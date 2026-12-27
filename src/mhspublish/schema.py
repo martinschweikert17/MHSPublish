@@ -94,9 +94,13 @@ def _element(tag, rule) -> str:
         single = {"meta": "", "preamble": "?", "front": "?", "back": "?"}
         rest = _mixed(_refs(rule.children - set(single)))
         body = "(" + " & ".join([*(_ref(c) + n for c, n in single.items()), rest]) + ")"
-    elif tag in ("heading", "meta"):
-        rest = _refs(rule.children - {"title"})
-        body = f"(e.title+ & {_mixed(rest) if rule.text else '(' + ' | '.join(rest) + ')*'})"
+    elif tag == "textunit":     # der Titel als Attribut oder als <title>
+        rest = _mixed(_refs(rule.children - {"title"}))
+        body = (f"((attribute title {{ text }}, attribute short {{ text }}?, {rest})\n"
+                f"     | (e.title+ & {rest}))")
+        return _define(_ref(tag), tag, [*attributes(("title", "short")), *limits, body])
+    elif tag == "meta":
+        body = f"(e.title+ & ({' | '.join(_refs(rule.children - {'title'}))})*)"
     elif tag == "table":
         body = "(e.caption* & e.column* & e.row+)"
     elif tag == "include" or not children:
@@ -115,8 +119,8 @@ def _mixed(children) -> str:
 def rnc() -> str:
     return "\n".join([
         "# Erzeugt aus spec.py mit: python -m mhspublish.schema\n",
-        "# heading und block: Dateien für <include>",
-        "start = e.document | e.heading | e.block\n",
+        "# textunit und block: Dateien für <include>",
+        "start = e.document | e.textunit | e.block\n",
         "limits =\n"
         f"  attribute lang {{ list {{ ({_choice(spec.LANGS)})+ }} }}?,\n"
         f"  attribute only {{ list {{ ({_choice(spec.TARGETS)})+ }} }}?\n",
@@ -148,7 +152,7 @@ def dtd() -> str:
         '<?xml version="1.0" encoding="UTF-8"?>',
         "<!-- Erzeugt aus spec.py mit: python -m mhspublish.schema\n",
         '     <!DOCTYPE document SYSTEM "mhspublish.dtd">',
-        "     In Dateien für <include> steht heading oder block statt document. -->\n",
+        "     In Dateien für <include> steht textunit oder block statt document. -->\n",
         f"<!-- lang: {', '.join(spec.LANGS)}; only: {', '.join(spec.TARGETS)}; mehrere durch Leerzeichen getrennt -->",
         '<!ENTITY % limits "lang NMTOKENS #IMPLIED\n  only NMTOKENS #IMPLIED">\n',
         *(_dtd_element(tag, rule) for tag, rule in spec.ELEMENTS.items())])

@@ -10,7 +10,7 @@
 
   <toc/>
 
-  <heading id="tab">
+  <textunit id="tab">
     <title lang="de">Tabellen</title>
     <title lang="en">Tables</title>
 
@@ -35,18 +35,18 @@
       <row><cell>eins</cell><cell>feste Breite mit Umbruch</cell><cell><list><item>Punkt</item><item>Punkt</item></list></cell></row>
       <row><cell><strong>Summe</strong></cell><cell span="2">gemischt</cell></row>
     </table>
-  </heading>
+  </textunit>
 
-  <heading>
+  <textunit>
     <title lang="de">Bilder</title>
     <title lang="en">Figures</title>
     <figure src="bild.png" width="60%" id="b1">
       <caption>Ein <em>Verlauf</em></caption>
     </figure>
     Text.
-  </heading>
+  </textunit>
 
-  <heading>
+  <textunit>
     <title lang="de">Literatur und Register</title>
     <title lang="en">Literature and Index</title>
     Im Text: <cite key="MUSTER" at="188"/>. Als Fußnote:<cite key="GRAMMATIK" at="Kapitel 2 [neu]" note="yes"/>
@@ -54,7 +54,7 @@
     <index>Ägypten</index><index>Zebra</index><index>Straße</index><index>Apfel</index>
     <index><em>kursiv</em> @ und | Zeichen</index>
     Die <use name="heiden"/> sagen <foreign language="fr">« c’est la vie ! »</foreign>.
-  </heading>
+  </textunit>
 
   <back>
     <printindex title="Sach- und Personenregister" lang="de"/>

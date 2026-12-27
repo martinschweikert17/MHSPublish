@@ -2,7 +2,7 @@
 <!-- Emacs (nxml-mode) erkennt MHSPublish-Dokumente am äußersten Element -->
 <locatingRules xmlns="http://thaiopensource.com/ns/locating-rules/1.0">
   <documentElement prefix="" localName="document" typeId="MHSPublish"/>
-  <documentElement prefix="" localName="heading" typeId="MHSPublish"/>
+  <documentElement prefix="" localName="textunit" typeId="MHSPublish"/>
   <documentElement prefix="" localName="block" typeId="MHSPublish"/>
   <typeId id="MHSPublish" uri="mhspublish.rnc"/>
 </locatingRules>

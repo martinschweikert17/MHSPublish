@@ -101,18 +101,16 @@ used to be the separate program LaTeX2Ebook.
     <author>Name</author>
   </meta>
 
-  <heading id="one">
-    <title>Heading</title>
+  <textunit title="Heading" id="one">
 
     A paragraph.<fn>Footnote</fn>
 
     A blank line starts the next one. See <ref to="two"/>.
 
-    <heading id="two">
-      <title>One level down</title>
+    <textunit title="One level down" id="two">
       Text
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 </document>
 ```
 
@@ -128,7 +126,7 @@ figures, bibliography, index), `beispiele/bibel/beispiel_bibel.xml` (Bible modul
 | Document | `meta`, `preamble` (your own LaTeX), `front`, `back` |
 | Inside `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
 | Several files | `include` (`src`, `part="yes"`: `./go` can typeset it alone, also below chapter level; starts a new page), `block` (outermost element of an included file with several headings) |
-| Structure | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
+| Structure | `textunit` (`title`, `short`, `id`, `numbered="no"`, `toc="no"`), `title` (`short`; instead of the attribute when the title contains markup or exists in two languages), `minihead` |
 | Blocks | `p`, `paragraphs` (`style="indented\|spaced"`: paragraphs inside are indented or spaced; without `style` as in the setting `paragraphs`), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Lists | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
 | Inline | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (narrow no-break space: `z.<thin/>B.`), `born`, `died`, `married`, `divorced` (`<born/>` \*, `<died/>` †, `<married/>` ⚭, `<divorced/>` ⚮), `ellipsis` (ellipsis, `\ldots{}`; three typed dots as well), `span` |
@@ -255,7 +253,7 @@ from `spec.py`. Refer to it after the first line of the document, with the path 
 <!DOCTYPE document SYSTEM "/path/to/mhspublish.dtd">
 ```
 
-In files for `<include>`, write `heading` or `block` instead of `document`. `mhspublish` itself does
+In files for `<include>`, write `textunit` or `block` instead of `document`. `mhspublish` itself does
 not need this line. To validate without it:
 `xmllint --noout --dtdvalid src/mhspublish/schema/mhspublish.dtd text.xml`. A DTD can express less than
 the schema; only `mhspublish --check` checks everything.

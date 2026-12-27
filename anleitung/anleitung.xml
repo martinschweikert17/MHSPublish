@@ -8,11 +8,9 @@
 
   <toc/>
 
-  <heading id="anfang">
-    <title>Erste Schritte</title>
+  <textunit title="Erste Schritte" id="anfang">
 
-    <heading>
-      <title>Das erste Dokument</title>
+    <textunit title="Das erste Dokument">
       Diesen Text als <code>brief.xml</code> speichern:
 
       <verbatim><![CDATA[
@@ -23,13 +21,12 @@
     <author>Vorname Nachname</author>
   </meta>
 
-  <heading>
-    <title>Anfang</title>
+  <textunit title="Anfang">
 
     Hier steht ein Absatz.
 
     Eine Leerzeile beginnt den nächsten.
-  </heading>
+  </textunit>
 </document>
 ]]></verbatim>
 
@@ -40,10 +37,9 @@
       Das Ergebnis ist <code>brief_DE.pdf</code>. Außerdem entstehen <code>brief.tex</code> (das
       vollständige LaTeX-Dokument), <code>go</code> und <code>latexmkrc</code> (zum Setzen ohne XML,
       siehe <ref to="feinschliff"/>).
-    </heading>
+    </textunit>
 
-    <heading id="xml">
-      <title>XML in fünf Regeln</title>
+    <textunit title="XML in fünf Regeln" id="xml">
       <list type="number">
         <item>Was geöffnet wird, muss geschlossen werden: <code>&lt;em>Wort&lt;/em></code>.</item>
         <item>Elemente ohne Inhalt schließen sich selbst: <code>&lt;br/></code>.</item>
@@ -53,10 +49,9 @@
           Alle anderen Zeichen gibt man direkt ein, auch % # $ _ { } ~ ^ \ und „ “ – … →.</item>
       </list>
       Kommentare sehen so aus: <code>&lt;!-- wird nicht gedruckt --></code>.
-    </heading>
+    </textunit>
 
-    <heading id="aufruf">
-      <title>Die Aufrufe</title>
+    <textunit title="Die Aufrufe" id="aufruf">
       <table cols="l X">
         <row heading="yes"><cell>Aufruf</cell><cell>Wirkung</cell></row>
         <row><cell><code>mhspublish text.xml</code></cell><cell>LaTeX und PDF erzeugen</cell></row>
@@ -80,28 +75,26 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       Am Ende steht die bisher vergangene Zeit. Die gesamte Seitenzahl stammt vom vorigen Durchgang und fehlt beim
       ersten Mal. Bei mehreren Dateien (<ref to="teile"/>) wird auch der Teil genannt. Beim E-Book dauert vor
       allem die Umwandlung von PDF-Seiten in Bilder. In Emacs (<ref to="emacs"/>) steht eine Zeile je Durchgang.
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 
-  <heading id="gliederung">
-    <title>Gliederung</title>
-    Überschriften werden ineinander geschachtelt. Ob daraus ein Kapitel, ein Abschnitt oder ein
+  <textunit title="Gliederung" id="gliederung">
+    Eine <code>&lt;textunit></code> ist ein Abschnitt: die Überschrift im Attribut <code>title</code>, darin der Text und
+    die Unterabschnitte. <code>&lt;/textunit></code> steht deshalb am Ende des Abschnitts, nicht hinter der Überschrift.
+    Abschnitte werden ineinander geschachtelt. Ob daraus ein Kapitel, ein Abschnitt oder ein
     Unterabschnitt wird, ergibt sich aus der Tiefe:
 
     <verbatim><![CDATA[
-<heading>
-  <title>Tiere</title>
+<textunit title="Tiere">
   Einleitung.
 
-  <heading>
-    <title>Vögel</title>
+  <textunit title="Vögel">
     Text über Vögel.
-  </heading>
-  <heading>
-    <title>Fische</title>
+  </textunit>
+  <textunit title="Fische">
     Text über Fische.
-  </heading>
-</heading>
+  </textunit>
+</textunit>
 ]]></verbatim>
 
     Der Text eines Abschnitts steht vor seinen Unterabschnitten. Text danach ist ein Fehler,
@@ -115,25 +108,32 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       <row><cell><code>book</code></cell><cell>Teil</cell><cell>mit <code>top="chapter"</code> ohne Teile</cell></row>
     </table>
 
-    <heading>
-      <title>Besondere Überschriften</title>
+    <textunit title="Besondere Überschriften">
       <verbatim><![CDATA[
-<heading numbered="no"><title>Ohne Nummer</title>Text</heading>
-<heading toc="no"><title>Nicht im Verzeichnis</title>Text</heading>
-<heading>
-  <title short="Kurz">Ein langer Titel, im Verzeichnis kurz</title>
+<textunit title="Ohne Nummer" numbered="no">Text</textunit>
+<textunit title="Nicht im Verzeichnis" toc="no">Text</textunit>
+<textunit title="Ein langer Titel, im Verzeichnis kurz" short="Kurz">
   Text
-</heading>
-<heading>
-  <title>Mit Zwischentitel</title>
+</textunit>
+<textunit title="Mit Zwischentitel">
   <minihead>Zwischentitel</minihead>
   Er hat weder Nummer noch Eintrag im Verzeichnis.
-</heading>
+</textunit>
 ]]></verbatim>
-    </heading>
 
-    <heading>
-      <title>Vorspann, Anhang und Angaben zum Buch</title>
+      Das Attribut <code>title</code> nimmt nur reinen Text auf; ein Anführungszeichen " schreibt man darin
+      <code>&amp;quot;</code>. Enthält der Titel Auszeichnungen, Bibelstellen, eine Fußnote, hebräische oder
+      griechische Wörter, steht er stattdessen in einem eigenen Element <code>&lt;title></code> am Anfang:
+      <verbatim><![CDATA[
+<textunit>
+  <title short="Kurz">Das <quote>Wort</quote> in <bible ref="Jn 1:1"/></title>
+  Text
+</textunit>
+]]></verbatim>
+      Ebenso, wenn ein Abschnitt für zwei Sprachen gilt und zwei Titel braucht (<ref to="fassungen"/>).
+    </textunit>
+
+    <textunit title="Vorspann, Anhang und Angaben zum Buch">
       <verbatim><![CDATA[
 <document type="book" top="chapter" lang="de">
   <meta>
@@ -150,13 +150,13 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
   </meta>
 
   <front>
-    <heading><title>Vorwort</title>Seitenzahlen: i, ii, iii</heading>
+    <textunit title="Vorwort">Seitenzahlen: i, ii, iii</textunit>
   </front>
 
-  <heading><title>Das erste Kapitel</title>Text</heading>
+  <textunit title="Das erste Kapitel">Text</textunit>
 
   <back>
-    <heading><title>Nachwort</title>Kapitel ohne Nummer</heading>
+    <textunit title="Nachwort">Kapitel ohne Nummer</textunit>
   </back>
 </document>
 ]]></verbatim>
@@ -164,14 +164,12 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       selbst. In Artikeln steht es dort, wo man <code>&lt;toc/></code> schreibt;
       <code>&lt;toc of="figures"/></code> und <code>&lt;toc of="tables"/></code> listen Bilder und
       Tabellen auf.
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 
-  <heading id="text">
-    <title>Text</title>
+  <textunit title="Text" id="text">
 
-    <heading>
-      <title>Absätze und Auszeichnungen</title>
+    <textunit title="Absätze und Auszeichnungen">
       <verbatim><![CDATA[
 Ein Absatz mit <em>Betonung</em>, <strong>Fettdruck</strong>,
 <person>Martin Luther</person>, H<sub>2</sub>O, 10<sup>3</sup> und
@@ -194,10 +192,9 @@ Eine Leerzeile beginnt einen neuen Absatz.
       <code>teal</code> und <code>gray</code>. Absätze kann man auch
       ausdrücklich mit <code>&lt;p></code> auszeichnen; nötig ist das nur, um einen einzelnen
       Absatz auf eine Sprache zu beschränken.
-    </heading>
+    </textunit>
 
-    <heading id="striche">
-      <title>Striche</title>
+    <textunit title="Striche" id="striche">
       Ein <code>-</code> zwischen Leerzeichen wird zum Gedankenstrich. In Wörtern wie
       <code>E-Mail</code> und zwischen Zahlen bleibt es ein einfacher Strich. Welcher Strich
       erscheint, kann man auch festlegen:
@@ -210,20 +207,18 @@ Eine Leerzeile beginnt einen neuen Absatz.
         <row><cell><code>14:00--15:00</code></cell><cell>14:00--15:00</cell><cell>immer ein Gedankenstrich (oder direkt –)</cell></row>
         <row><cell><code>a---b</code></cell><cell>a---b</cell><cell>langer Strich (oder direkt —)</cell></row>
       </table>
-    </heading>
+    </textunit>
 
-    <heading id="abkuerzungen">
-      <title>Abkürzungen</title>
+    <textunit title="Abkürzungen" id="abkuerzungen">
       <code>&lt;thin/></code> ist ein schmales Leerzeichen, an dem die Zeile nicht umbricht:
       <code>z.&lt;thin/>B.</code> ergibt z.<thin/>B., mit normalem Leerzeichen wäre es z. B.
       <code>&lt;ellipsis/></code> sind Auslassungspunkte: <code>und so weiter&lt;ellipsis/></code> ergibt
       und so weiter<ellipsis/> Im PDF steht dafür <code>\ldots{}</code>; das Zeichen … direkt zu tippen
       geht genauso. Auch drei getippte Punkte werden zu …, außer in <code>&lt;code></code>,
       <code>&lt;verbatim></code> und <code>&lt;tex></code>.
-    </heading>
+    </textunit>
 
-    <heading id="lebensdaten">
-      <title>Geboren, gestorben, verheiratet</title>
+    <textunit title="Geboren, gestorben, verheiratet" id="lebensdaten">
       Für Lebensdaten gibt es Elemente mit leicht zu merkenden Namen. Sie wirken im PDF, im E-Book und auf der
       Webseite gleich:
       <table cols="l l l">
@@ -240,10 +235,9 @@ Luther (<born/><thin/>1483, <married/><thin/>1525, <died/><thin/>1546)
       ergibt: Luther (<born/><thin/>1483, <married/><thin/>1525, <died/><thin/>1546).
       Die Elemente gehen auch in Überschriften, Fußnoten, Tabellen und Registereinträgen. Wer die Zeichen
       lieber direkt eingibt (* † ⚭ ⚮, dazu den Stern ⋆), erhält dasselbe.
-    </heading>
+    </textunit>
 
-    <heading>
-      <title>Zitate</title>
+    <textunit title="Zitate">
       <verbatim><![CDATA[
 Er sagte: <quote>Das steht <quote>so</quote> geschrieben.</quote>
 <blockquote>Ein längeres Zitat wird eingerückt.</blockquote>
@@ -253,10 +247,9 @@ Er sagte: <quote>Das steht <quote>so</quote> geschrieben.</quote>
         <blockquote>Ein längeres Zitat wird eingerückt.</blockquote></blockquote>
       <code>&lt;quote></code> wählt die Anführungszeichen nach Sprache und Verschachtelung,
       <code>&lt;blockquote></code> rückt ein längeres Zitat ein.
-    </heading>
+    </textunit>
 
-    <heading id="einzug">
-      <title>Absätze mit Einzug</title>
+    <textunit title="Absätze mit Einzug" id="einzug">
       Ob Absätze durch Abstand oder durch Einzug getrennt sind, legt <code>paragraphs</code> in den
       Einstellungen fest (<ref to="einstellungen"/>). <code>&lt;paragraphs></code> schaltet für einen Teil des Textes um:
       <verbatim><![CDATA[
@@ -270,19 +263,17 @@ Ab dem zweiten ist die erste Zeile eingerückt, der Abstand entfällt.
       Ohne <code>style</code> gilt der Wert aus den Einstellungen.
       Mit <code>lang</code> fasst <code>&lt;paragraphs></code> auch mehrere Absätze in einer Sprache
       zusammen (<ref to="fassungen"/>).
-    </heading>
+    </textunit>
 
-    <heading id="verweise">
-      <title>Fußnoten und Verweise</title>
+    <textunit title="Fußnoten und Verweise" id="verweise">
       Überschriften, Tabellen und Bilder bekommen eine <code>id</code>, auf die man verweist:
       <verbatim><![CDATA[
-<heading id="vogel">
-  <title>Vögel</title>
+<textunit title="Vögel" id="vogel">
   Vögel legen Eier.<fn>Alle, ohne Ausnahme.</fn>
   Siehe <ref to="vogel"/>, <ref to="vogel" show="page"/>,
   oder <ref to="vogel">diesen Abschnitt</ref> und
   <link href="https://example.org/">diese Seite</link>.
-</heading>
+</textunit>
 ]]></verbatim>
       Für diesen Abschnitt sieht das so aus:
       <blockquote>Vögel legen Eier.<fn>Alle, ohne Ausnahme.</fn>
@@ -292,10 +283,9 @@ Ab dem zweiten ist die erste Zeile eingerückt, der Abstand entfällt.
       <code>show="number"</code> druckt nur die Nummer, <code>show="title"</code> nur den Titel.
       Auf eine Stelle mitten im Text verweist man mit <code>&lt;anchor id="…" title="…"/></code>.
       Ein Verweis auf eine Stelle, die es nicht gibt, ist ein Fehler.
-    </heading>
+    </textunit>
 
-    <heading>
-      <title>Ausrichtung, Linien, Seitenwechsel</title>
+    <textunit title="Ausrichtung, Linien, Seitenwechsel">
       <verbatim><![CDATA[
 <center>In der Mitte</center>
 <right>Rechts</right>
@@ -303,10 +293,9 @@ Ab dem zweiten ist die erste Zeile eingerückt, der Abstand entfällt.
 <pagebreak/>
 ]]></verbatim>
       <code>&lt;rule/></code> ist eine Trennlinie, <code>&lt;pagebreak/></code> beginnt eine neue Seite.
-    </heading>
+    </textunit>
 
-    <heading>
-      <title>Fremdsprachen und Textbausteine</title>
+    <textunit title="Fremdsprachen und Textbausteine">
       <verbatim><![CDATA[
 Die Franzosen sagen <foreign language="fr">c’est la vie</foreign>.
 ]]></verbatim>
@@ -341,11 +330,10 @@ Die Franzosen sagen <foreign language="fr">c’est la vie</foreign>.
         <row><cell><code>&lt;frohbotschaftdativ/></code></cell><cell>guten Nachricht</cell><cell>–</cell></row>
         <row><cell><code>&lt;epistle/></code>, <code>&lt;Epistle/></code></cell><cell>–</cell><cell>epistle, Epistle</cell></row>
       </table>
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 
-  <heading id="listen">
-    <title>Listen</title>
+  <textunit title="Listen" id="listen">
     <verbatim><![CDATA[
 <list>
   <item>ein Punkt</item>
@@ -399,13 +387,11 @@ Text dazwischen.
     </blockquote>
     Außerdem gibt es <code>type="roman"</code>, <code>type="plain"</code> (ohne Zeichen) und
     <code>start="5"</code>.
-  </heading>
+  </textunit>
 
-  <heading id="tabellen">
-    <title>Tabellen und Bilder</title>
+  <textunit title="Tabellen und Bilder" id="tabellen">
 
-    <heading>
-      <title>Tabellen</title>
+    <textunit title="Tabellen">
       <verbatim><![CDATA[
 <table cols="l X r" id="voegel">
   <caption>Vögel</caption>
@@ -493,10 +479,9 @@ Text dazwischen.
         <row heading="yes"><cell>Links</cell><cell>Rechts</cell></row>
         <row><cell>kurz</cell><cell>Dieser Text ist länger und wird deshalb in seiner Spalte umbrochen.</cell></row>
       </table>
-    </heading>
+    </textunit>
 
-    <heading>
-      <title>Bilder</title>
+    <textunit title="Bilder">
       <verbatim><![CDATA[
 <figure src="bild.png" width="40%" id="verlauf">
   <caption>Ein Farbverlauf</caption>
@@ -514,14 +499,12 @@ Text dazwischen.
       <verbatim>&lt;pdfpages src="scan.pdf" pages="1-3,5"/></verbatim>
       Ohne <code>pages</code> erscheinen alle Seiten; <code>rotate="90"</code> dreht sie gegen den Uhrzeigersinn
       (auch <code>180</code> und <code>270</code>). Im E-Book werden daraus Bilder.
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 
-  <heading id="literatur">
-    <title>Literatur und Register</title>
+  <textunit title="Literatur und Register" id="literatur">
 
-    <heading>
-      <title>Literatur</title>
+    <textunit title="Literatur">
       Die Werke stehen in einer <code>.bib</code>-Datei, deren Namen man in den Einstellungen angibt
       (<ref to="einstellungen"/>). Zitiert wird mit dem Schlüssel:
       <verbatim><![CDATA[
@@ -546,10 +529,9 @@ Nur der Titel: <cite key="MUSTER" show="title"/>.
       Es enthält alles Zitierte. <code>also="WERKZEUG"</code> nimmt weitere Werke auf.
       <code>&lt;bibliography title="Software" keys="WERKZEUG"/></code> ist ein eigenes Verzeichnis;
       diese Werke fehlen dann im allgemeinen.
-    </heading>
+    </textunit>
 
-    <heading>
-      <title>Register</title>
+    <textunit title="Register">
       <verbatim><![CDATA[
 Die Amsel<index>Amsel</index> singt.<index>Vögel!singende</index>
 <index name="orte">Zürich</index>
@@ -563,10 +545,9 @@ Die Amsel<index>Amsel</index> singt.<index>Vögel!singende</index>
   <printindex name="orte" title="Orte"/>
 </back>
 ]]></verbatim>
-    </heading>
+    </textunit>
 
-    <heading id="mehrere-register">
-      <title>Mehrere getrennte Register</title>
+    <textunit title="Mehrere getrennte Register" id="mehrere-register">
       Ein Dokument kann beliebig viele Register haben. Zu jedem gehört zweierlei: Einträge im Text und
       genau ein <code>&lt;printindex></code> an der Stelle, an der es gedruckt werden soll. Beide verbindet
       der Name. Anzumelden ist nichts, ein neues Register entsteht mit seinem ersten Eintrag.
@@ -586,23 +567,21 @@ Die Amsel<index>Amsel</index> singt.<index>Vögel!singende</index>
 
       <minihead>Ein vollständiges Beispiel</minihead>
       <verbatim><![CDATA[
-<heading>
-  <title>Die Reise</title>
+<textunit title="Die Reise">
   Paulus<index name="personen">Paulus</index> kam nach
   Athen<index name="orte">Athen</index> (<bible ref="Acts 17:15"/>).
   <index>Reise!zweite</index>
-</heading>
+</textunit>
 
 <back>
-  <heading>
-    <title>Register</title>
+  <textunit title="Register">
     <printindex name="scripture"/>
     <printindex name="hebrew"/>
     <printindex name="greek"/>
     <printindex name="personen" title="Personen"/>
     <printindex name="orte" title="Orte"/>
     <printindex title="Sachen"/>
-  </heading>
+  </textunit>
 </back>
 ]]></verbatim>
       Die Register erscheinen in der Reihenfolge der <code>&lt;printindex></code>, jedes beginnt auf einer
@@ -651,14 +630,12 @@ Athen<index name="orte">Athen</index><index>Philosophie!Athen</index>
 <printindex name="orte" title="Orte" lang="de"/>
 <printindex name="orte" title="Places" lang="en"/>
 ]]></verbatim>
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 
-  <heading id="bibel">
-    <title>Bibel</title>
+  <textunit title="Bibel" id="bibel">
 
-    <heading>
-      <title>Stellen</title>
+    <textunit title="Stellen">
       <verbatim><![CDATA[
 Siehe <bible ref="Dt 28:18.21; 30:1; Ex 7:26-8:11"/>.
 Ein ganzes Kapitel: <bible ref="Ps 23"/>.
@@ -715,10 +692,9 @@ Ein ganzes Kapitel: <bible ref="Ps 23"/>.
         <row><cell/><cell/><cell/><cell/><cell><code>Jude</code></cell><cell><bible ref="Jude" index="no"/></cell></row>
         <row><cell/><cell/><cell/><cell/><cell><code>Rv</code></cell><cell><bible ref="Rv" index="no"/></cell></row>
       </table>
-    </heading>
+    </textunit>
 
-    <heading>
-      <title>Bibeltext</title>
+    <textunit title="Bibeltext">
       <verbatim><![CDATA[
 <verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <yhwh cap="yes"/> wird dir
 seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
@@ -740,7 +716,7 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       <printversions/>
 
       Mit <code>title</code> bekommt die Tabelle eine Überschrift, wie bei <code>&lt;printindex></code> ohne
-      Nummer und mit Eintrag im Inhaltsverzeichnis; ein eigenes <code>&lt;heading></code> ist nicht nötig:
+      Nummer und mit Eintrag im Inhaltsverzeichnis; eine eigene <code>&lt;textunit></code> ist nicht nötig:
       <verbatim><![CDATA[
 <printversions align="left" lang="de" title="Zitierte Bibelübersetzungen"/>
 ]]></verbatim>
@@ -750,10 +726,9 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       <code>&lt;yhwh/></code> druckt den Gottesnamen so, wie es die Einstellung <code>yhwh</code> vorgibt.
       <code>case</code> ist der Fall (<code>nom</code>, <code>gen</code>, <code>dat</code>, <code>acc</code>),
       <code>cap="yes"</code> steht am Satzanfang, <code>article="yes"</code> setzt im Dativ den Artikel.
-    </heading>
+    </textunit>
 
-    <heading id="grundtext">
-      <title>Hebräisch und Griechisch</title>
+    <textunit title="Hebräisch und Griechisch" id="grundtext">
       <blockquote><code>&lt;hebrew translit="dabar"></code><hebrew>דָּבָר</hebrew><code>&lt;/hebrew></code><br/>
         <code>&lt;hebrew></code><hebrew>דְּבָרִים</hebrew><code>&lt;/hebrew></code><br/>
         <code>&lt;greek translit="logos"></code><greek>λόγος</greek><code>&lt;/greek></code><br/>
@@ -784,22 +759,21 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
       <code>+s</code>, Sin <code>,s</code>, Dagesch <code>*</code> und Maqqef <code>--</code>; alle Zeichen nennt
       die Beschreibung des Pakets (<code>texdoc cjhebrew</code>). In <code>&lt;verbatim></code> und
       <code>&lt;code></code> sind hebräische und griechische Zeichen nicht möglich.
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 
-  <heading id="fassungen">
-    <title>Mehrere Fassungen aus einer Datei</title>
+  <textunit title="Mehrere Fassungen aus einer Datei" id="fassungen">
     Jedes Element lässt sich auf eine Sprache (<code>lang</code>) oder eine Ausgabe
     (<code>only</code>) beschränken:
     <verbatim><![CDATA[
-<heading>
+<textunit>
   <title lang="de">Vögel</title>
   <title lang="en">Birds</title>
   <p lang="de">Vögel legen Eier.</p>
   <p lang="en">Birds lay eggs.</p>
   <p only="pdf">Das steht nur im PDF.</p>
   <p only="epub">Das steht nur im E-Book und auf der Webseite.</p>
-</heading>
+</textunit>
 ]]></verbatim>
     <code>&lt;span></code> fasst Textstücke innerhalb eines Absatzes zusammen. <code>lang</code> bei <code>&lt;document></code> ist die
     Hauptsprache. Das englische PDF entsteht mit <code>mhspublish --lang en text.xml</code>.
@@ -822,19 +796,17 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
     Ohne <code>style</code> gilt <code>paragraphs</code> aus den Einstellungen; dann sieht der Text aus wie
     der Rest. Ein einsprachiges Dokument braucht das nicht: Dort darf Text mit
     Leerzeilen direkt in <code>&lt;document></code> vor der ersten Überschrift stehen.
-  </heading>
+  </textunit>
 
-  <heading id="teile">
-    <title>Mehrere Dateien</title>
+  <textunit title="Mehrere Dateien" id="teile">
     Das Hauptdokument bindet die Teile ein:
     <verbatim>&lt;include src="kapitel/anfang.xml"/></verbatim>
-    Jeder Teil enthält ein <code>&lt;heading></code> oder, für mehrere, einen <code>&lt;block></code> darum herum:
+    Jeder Teil enthält eine <code>&lt;textunit></code> oder, für mehrere, einen <code>&lt;block></code> darum herum:
     <verbatim><![CDATA[
 <?xml version="1.0" encoding="UTF-8"?>
-<heading id="anfang">
-  <title>Der Anfang</title>
+<textunit title="Der Anfang" id="anfang">
   Text
-</heading>
+</textunit>
 ]]></verbatim>
     <code>mhspublish</code> ruft man immer mit dem Hauptdokument auf. In Büchern und Berichten wird aus
     einer Datei auf der Ebene von Teil oder Kapitel eine eigene <code>.tex</code>. Nach einem
@@ -844,10 +816,9 @@ seinen guten Schatz <hl>auftun</hl>, den Himmel.</verse>
     Ein solcher Teil beginnt immer eine neue Seite. <code>part="no"</code> verhindert die eigene Datei.
     Pfade in <code>&lt;include></code> gelten ab der einbindenden Datei, Bilder und <code>.bib</code> ab
     dem Hauptdokument.
-  </heading>
+  </textunit>
 
-  <heading id="woertlich">
-    <title>Wörtlicher Text, Formeln, eigenes LaTeX</title>
+  <textunit title="Wörtlicher Text, Formeln, eigenes LaTeX" id="woertlich">
     <verbatim><![CDATA[
 <verbatim><![CDATA[
 if x < 3:
@@ -864,10 +835,9 @@ Das gilt <tex>z.\,B.</tex> auch hier.
     <code>&lt;tex></code> geht unverändert an LaTeX. Eigene Pakete und Befehle stehen in
     <code>&lt;preamble></code> gleich nach <code>&lt;meta></code> oder für alle Dokumente in einer
     eigenen Datei (Einstellung <code>preamble</code>).
-  </heading>
+  </textunit>
 
-  <heading id="einstellungen">
-    <title>Einstellungen</title>
+  <textunit title="Einstellungen" id="einstellungen">
     Sie stehen in <code>mhspublish.ini</code> neben dem Dokument oder für alle Dokumente in
     <code>~/.config/mhspublish.ini</code>. Gibt es beide, ergänzt die Datei neben dem Dokument die
     gemeinsame: Nur die Werte, die sie selbst nennt, haben Vorrang. Jede Zeile darf fehlen.
@@ -912,10 +882,9 @@ file = literatur.bib</verbatim>
       <row><cell><code>[epub]</code></cell><cell><code>numbering</code></cell><cell>ebenso für das E-Book</cell></row>
       <row><cell><code>[html]</code></cell><cell><code>numbering</code></cell><cell>ebenso für die Webseite</cell></row>
     </table>
-  </heading>
+  </textunit>
 
-  <heading id="feinschliff">
-    <title>Feinschliff im LaTeX</title>
+  <textunit title="Feinschliff im LaTeX" id="feinschliff">
     Die <code>.tex</code> ist vollständig und enthält alle Sprachen. Man kann sie ändern und ohne XML setzen:
     <verbatim>./go        deutsch
 ./go en     englisch
@@ -923,10 +892,9 @@ file = literatur.bib</verbatim>
     Änderungen im LaTeX fließen nicht ins XML zurück. Der Feinschliff gehört deshalb ans Ende, wenn der
     Text steht. <code>mhspublish</code> erkennt geänderte Dateien und überschreibt sie nur mit
     <code>--force</code>.
-  </heading>
+  </textunit>
 
-  <heading id="ebook">
-    <title>E-Book</title>
+  <textunit title="E-Book" id="ebook">
     EPUB und HTML entstehen direkt aus dem XML, ohne LaTeX:
     <verbatim>mhspublish --epub text.xml              text_DE.epub
 mhspublish --html text.xml              text_DE.html
@@ -940,8 +908,7 @@ mhspublish --epub --lang en text.xml    text_EN.epub</verbatim>
     <code>mhspublish</code> weist darauf hin. Mit <code>only="pdf"</code> und <code>only="epub"</code> schreibt man
     dann für beide Ausgaben etwas Eigenes.
 
-    <heading>
-      <title>Alte LaTeX-Dokumente</title>
+    <textunit title="Alte LaTeX-Dokumente">
       Was es nur als LaTeX gibt, wird wie früher mit LaTeX2Ebook umgewandelt, einschließlich der
       Markierungen <code>%%%L2E_…</code>, <code>\onlyforltoe</code> und <code>\hidefromltoe</code>:
       <verbatim>mhspublish --epub altes.tex
@@ -949,11 +916,10 @@ mhspublish BuZ.ini</verbatim>
       Im ersten Fall gilt <code>mhspublish.ini</code>, und das Ergebnis liegt neben dem Dokument. Im zweiten
       gilt die vorhandene Konfiguration von LaTeX2Ebook samt ihrem Ausgabeverzeichnis;
       <code>--epub</code>, <code>--html</code> und <code>--lang</code> haben Vorrang.
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 
-  <heading id="emacs">
-    <title>Schreiben mit Emacs</title>
+  <textunit title="Schreiben mit Emacs" id="emacs">
     Emacs kann Elemente und Attribute vorschlagen und Fehler schon beim Tippen unterstreichen. Dazu
     einmal die Einrichtung anhängen und Emacs neu starten:
     <verbatim>mhspublish --emacs >> ~/.emacs</verbatim>
@@ -976,21 +942,21 @@ mhspublish BuZ.ini</verbatim>
     Bei <code>(setq tab-always-indent 'complete)</code> vervollständigt auch die Tabulatortaste. Emacs
     prüft nur den Aufbau. Fehlende Verweisziele, Bilder oder Literaturschlüssel findet
     <code>mhspublish --check</code>.
-  </heading>
+  </textunit>
 
-  <heading id="fehler">
-    <title>Wenn etwas nicht klappt</title>
+  <textunit title="Wenn etwas nicht klappt" id="fehler">
     Jede Meldung nennt Datei und Zeile. Häufige Ursachen:
     <table cols="X X">
       <row heading="yes"><cell>Meldung</cell><cell>Abhilfe</cell></row>
-      <row><cell>Text nach der Unterüberschrift</cell><cell>Text vor den ersten Unterabschnitt stellen oder ihm eine eigene Überschrift geben</cell></row>
+      <row><cell>Unbekanntes Element <code>&lt;heading></code></cell><cell>heißt jetzt <code>&lt;textunit title="…"></code></cell></row>
+      <row><cell>Text nach der Unterüberschrift</cell><cell><code>&lt;/textunit></code> ans Ende des Abschnitts setzen, Text vor den ersten Unterabschnitt stellen oder ihm eine eigene Überschrift geben</cell></row>
       <row><cell>Leerzeile innerhalb von <code>&lt;em></code></cell><cell>Auszeichnung in jedem Absatz schließen und neu beginnen</cell></row>
       <row><cell>Hebräische Zeichen in …</cell><cell>in <code>&lt;hebrew></code> einschließen</cell></row>
       <row><cell>… wurde von Hand geändert</cell><cell><code>./go</code> setzt die geänderte Fassung, <code>--force</code> ersetzt sie</cell></row>
       <row><cell>Warnung: … ist leer</cell><cell>Angabe in <code>&lt;meta></code> ausfüllen oder das Element löschen; <code>--nowarnings</code> unterdrückt die Warnungen</cell></row>
       <row><cell>LaTeX meldet Fehler</cell><cell>die genannte Zeile prüfen, vor allem <code>&lt;tex></code> und <code>&lt;math></code></cell></row>
     </table>
-  </heading>
+  </textunit>
 
   <back>
     <bibliography/>

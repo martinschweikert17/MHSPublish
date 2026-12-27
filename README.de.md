@@ -88,18 +88,16 @@ PDF-Bilder wird `pdftocairo` gebraucht. Der Weg für alte LaTeX-Dokumente steckt
     <author>Name</author>
   </meta>
 
-  <heading id="eins">
-    <title>Überschrift</title>
+  <textunit title="Überschrift" id="eins">
 
     Ein Absatz.<fn>Fußnote</fn>
 
     Eine Leerzeile beginnt den nächsten. Siehe <ref to="zwei"/>.
 
-    <heading id="zwei">
-      <title>Eine Ebene tiefer</title>
+    <textunit title="Eine Ebene tiefer" id="zwei">
       Text
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 </document>
 ```
 
@@ -115,7 +113,7 @@ und `beispiele/teile/beispiel_teile.xml` (Buch aus mehreren Dateien).
 | Dokument | `meta`, `preamble` (eigenes LaTeX), `front`, `back` |
 | Angaben in `meta` | `title`, `subtitle`, `author`, `year`, `publisher`, `legal`, `contact`, `dedication`, `description`, `keywords` |
 | Mehrere Dateien | `include` (`src`, `part="yes"`: auch unterhalb von Kapiteln mit `./go` einzeln setzbar, beginnt eine neue Seite), `block` (äußerstes Element einer eingebundenen Datei mit mehreren Überschriften) |
-| Gliederung | `heading` (`id`, `numbered="no"`, `toc="no"`), `title` (`short`), `minihead` |
+| Gliederung | `textunit` (`title`, `short`, `id`, `numbered="no"`, `toc="no"`), `title` (`short`; statt des Attributs, wenn der Titel Auszeichnungen enthält oder in zwei Sprachen dasteht), `minihead` |
 | Blöcke | `p`, `paragraphs` (`style="indented\|spaced"`: Absätze darin mit Einzug bzw. Abstand; ohne `style` wie in der Einstellung `paragraphs`), `blockquote`, `center`, `right`, `rule`, `pagebreak`, `toc` |
 | Listen | `list` (`type="bullet\|plain\|number\|alpha\|roman\|terms"`, `continue`, `start`, `compact`), `item` (`term`) |
 | Im Text | `em`, `strong`, `sc`, `sup`, `sub`, `code`, `color` (`name="red\|blue\|…"`), `quote`, `person`, `num`, `br`, `hyphen`, `thin` (schmales Leerzeichen: `z.<thin/>B.`), `born`, `died`, `married`, `divorced` (`<born/>` \*, `<died/>` †, `<married/>` ⚭, `<divorced/>` ⚮), `ellipsis` (Auslassungspunkte, `\ldots{}`; drei getippte Punkte ebenso), `span` |
@@ -240,7 +238,7 @@ auch `mhs-latex-functions.el`, `bibel.el` und `tnach.el`. Für `~/.emacs`, nachd
 (load-file "~/emacs/mhspublish-mode.el")
 ```
 
-Er schaltet sich von selbst ein, wenn das äußerste Element `<document type="…">`, `<heading>` oder
+Er schaltet sich von selbst ein, wenn das äußerste Element `<document type="…">`, `<textunit>` oder
 `<block>` ist; die Statuszeile zeigt dann `MPub`. Andere XML-Dateien bleiben unberührt. 
 
 Der Menüpunkt **MHSPublish → Neues Dokument …** (`M-x mhspublish-new-document`) ist immer da. Er fragt nach
@@ -280,24 +278,22 @@ Titel vor (`_` statt Leerzeichen); gespeichert wird mit `C-x C-s`.
 | `C-l TAB h s`, `h u`, `h d` | Überschrift auf derselben Ebene, eine höher, eine tiefer |
 | `C-l TAB C-b` | Banner aus großen Buchstaben als Kommentar über die Überschrift am Cursor (braucht `latexbanner`); mit `C-u` davor wird nach der Ebene gefragt |
 
-**Zweisprachig schreiben:** `C-l TAB b` fragt nach dem Element (Eingabetaste: `<heading>`) und legt es
+**Zweisprachig schreiben:** `C-l TAB b` fragt nach dem Element (Eingabetaste: `<textunit>`) und legt es
 deutsch und englisch an. Über und unter beiden steht dieselbe Nummer, damit man in geteilter Ansicht die
 zusammengehörenden Stellen findet:
 
 ```xml
 <!-- BLOCK 4 -->
-<heading lang="de">
-  <title></title>
+<textunit title="" lang="de">
 
-</heading>
+</textunit>
 <!-- BLOCK 4 -->
 
 <!-- BLOCK 4 -->
-<heading lang="en">
-  <title></title>
+<textunit title="" lang="en">
 
   <!-- TO BE TRANSLATED (BLOCK 4) -->
-</heading>
+</textunit>
 <!-- BLOCK 4 -->
 ```
 
@@ -323,14 +319,14 @@ Im Text geht es zum öffnenden Tag des umgebenden Elements.
 Beim Tippen ergänzt der Mode häufige Tags: Aus `<p` und Leerzeichen (oder `<p>`) wird `<p lang="de">`,
 eine leere Zeile für den Text und `</p>`, mit der Sprache des umgebenden Elements (meist der von
 `<document>`). Wer doch Attribute schreiben will, tippt `C-q SPC` oder macht es gleich rückgängig. Ebenso bei
-`<heading>`; `<row>` bekommt gleich eine `<cell>`; `<quote>`, `<em>`, `<strong>`, `<fn>`,
+`<textunit>`; `<row>` bekommt gleich eine `<cell>`; `<quote>`, `<em>`, `<strong>`, `<fn>`,
 `<person>`, `<index>`, `<sc>`, `<code>` und `<cell>` werden gleich geschlossen. Die übrigen Tags ergänzt
 das Schema, wenn es nötig ist: Pflichtattribute kommen gleich mit, der Cursor steht im ersten
 (`<version key="|"/>`, `<link href="|"></link>`); leere Elemente werden geschlossen, ohne Attribute
 ganz (`<br/>`), sonst bleibt der Cursor vor `/>` für weitere Attribute (`<printversions |/>`, `<yhwh |/>`).
 Das gilt auch nach dem Vervollständigen mit `C-SPC`. In `<version key="` und `<verse bible="` bietet
-`C-SPC` die Kürzel aus `übersetzungen.tex` an, mit vollem Namen daneben. Ist der Anfang eines Namens eindeutig, genügt er: `<hea` wird sofort zu
-`<heading>` mit Titel, `<qu` zu `<quote>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
+`C-SPC` die Kürzel aus `übersetzungen.tex` an, mit vollem Namen daneben. Ist der Anfang eines Namens eindeutig, genügt er: `<text` wird sofort zu
+`<textunit>` mit Titel, `<qu` zu `<quote>`, `<st` zu `<strong>`. Wer aus Gewohnheit weitertippt, verliert
 nichts: Der Rest des Namens und ein `>` oder Leerzeichen danach verschwinden wieder. Welche Tags das
 sind, legt `mhspublish-electric-tags` fest (`nil` schaltet es ab).
 
@@ -362,7 +358,7 @@ Für Editoren, die RELAX NG nicht kennen, gibt es `src/mhspublish/schema/mhspubl
 <!DOCTYPE document SYSTEM "/pfad/zu/mhspublish.dtd">
 ```
 
-In Dateien für `<include>` steht dort `heading` oder `block` statt `document`. `mhspublish` selbst
+In Dateien für `<include>` steht dort `textunit` oder `block` statt `document`. `mhspublish` selbst
 braucht die Zeile nicht. Prüfen ohne Eintrag im Dokument:
 `xmllint --noout --dtdvalid src/mhspublish/schema/mhspublish.dtd text.xml`. Eine DTD kann weniger
 ausdrücken als das Schema; vollständig prüft nur `mhspublish --check`.

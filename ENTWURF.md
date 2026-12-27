@@ -10,7 +10,7 @@ von Hand gedacht.
 
 | Thema | Festlegung |
 |---|---|
-| Überschriften | `<heading>` umschließt den ganzen Abschnitt, der Titel steht in `<title>` |
+| Überschriften | `<textunit>` umschließt den ganzen Abschnitt, der Titel steht im Attribut `title`, mit Auszeichnungen in `<title>` |
 | Wörtlicher Text | `<verbatim>` wird sichtbar gedruckt, `<tex>` reicht rohes LaTeX durch |
 | Absätze | Leerzeile genügt, `<p>` ist erlaubt |
 | LaTeX-Programm | **pdfLaTeX** |
@@ -30,7 +30,7 @@ von Hand gedacht.
     <author>Martin Schweikert</author>
   </meta>
 
-  <heading id="wort">
+  <textunit id="wort">
     <title short="Das Wort alma">Das Wort <hebrew translit="al:mah">עַלְמָה</hebrew></title>
 
     Erster Absatz.<fn>Eine Fußnote.</fn> Siehe <ref to="kontext"/>.
@@ -39,11 +39,10 @@ von Hand gedacht.
 
     <verse ref="Is 7:14" bible="ELB">Darum wird der Herr selbst euch ein Zeichen geben …</verse>
 
-    <heading id="kontext">
-      <title>Der Kontext</title>
+    <textunit title="Der Kontext" id="kontext">
       Text eine Ebene tiefer.
-    </heading>
-  </heading>
+    </textunit>
+  </textunit>
 
   <back>
     <bibliography/>
@@ -69,10 +68,10 @@ von Hand gedacht.
   zum Unterabschnitt gehören:
 
 ```xml
-<heading><title>A</title>
-  <heading><title>B</title> … </heading>
+<textunit title="A">
+  <textunit title="B"> … </textunit>
   Dieser Text gehört laut XML zu A, der Leser hielte ihn für B.
-</heading>
+</textunit>
 ```
 
 ## 4. Elemente des Kerns

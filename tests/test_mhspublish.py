@@ -52,7 +52,7 @@ class Base(unittest.TestCase):
 
 
 class Levels(Base):
-    NEST = "<heading><title>A</title><heading><title>B</title><heading><title>C</title></heading></heading></heading>"
+    NEST = "<textunit><title>A</title><textunit><title>B</title><textunit><title>C</title></textunit></textunit></textunit>"
 
     def test_levels_follow_nesting(self):
         for attrs, names in [('type="article"', "section subsection subsubsection"),
@@ -64,25 +64,50 @@ class Levels(Base):
                 self.assertIn(f"\\{name}{{{title}}}", tex, attrs)
 
     def test_front_starts_with_chapter(self):
-        tex = self.tex("<front><heading><title>V</title></heading></front>" + self.NEST, 'type="book"')
+        tex = self.tex("<front><textunit><title>V</title></textunit></front>" + self.NEST, 'type="book"')
         self.assertIn("\\chapter{V}", tex)
         self.assertLess(tex.index("\\chapter{V}"), tex.index("\\mainmatter"))
 
     def test_too_deep(self):
         xml = "x"
         for _ in range(6):
-            xml = f"<heading><title>T</title>{xml}</heading>"
+            xml = f"<textunit><title>T</title>{xml}</textunit>"
         self.assertIn("zu tief", self.errors(xml)[0])
 
+    def test_title_attribute(self):
+        """title="…" ergibt dasselbe wie <title>, in jeder Ausgabe."""
+        tail = '\n\n  a <ref to="u"/>\n\n b<textunit id="u"{}>{}c</textunit></textunit>'
+        forms = [f'<textunit{a}>{t}{tail.format(b, u)}' for a, t, b, u in (
+            (' title="A &amp; &quot;B&quot; - c..." short="K - L"', "", ' title="U"', ""),
+            ("", '<title short="K - L">A &amp; "B" - c...</title>', "", "<title>U</title>"))]
+        self.assertEqual(*map(self.tex, forms))
+        roots = [self.root(doc(f)) for f in forms]
+        self.assertEqual(*[htmlwriter.write(r, self.config(), "de", "html", "x.xml").chapters for r in roots])
+
+    def test_title_errors(self):
+        for xml, message in [
+                ('<textunit title="A"><title>B</title>c</textunit>', "genau einen Titel"),
+                ("<textunit>c</textunit>", "genau einen Titel"),
+                ('<textunit short="K"><title>B</title>c</textunit>', "„short“ gehört zum Attribut"),
+                ('<textunit title="Zu λόγος">c</textunit>', "bitte stattdessen <title>…</title>"),
+                ("<heading><title>A</title>b</heading>", 'heißt jetzt <textunit title="…">')]:
+            errors = self.errors(xml)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn(message, errors[0])
+        (self.dir / "a.xml").write_text("<heading><title>A</title>b</heading>")
+        with self.assertRaises(reader.XmlError) as caught:
+            self.root(doc('<include src="a.xml"/>'))
+        self.assertIn("textunit title=", str(caught.exception))
+
     def test_text_after_subheading(self):
-        sub = "<heading><title>A</title>{}<heading><title>B</title>b</heading>{}</heading>"
+        sub = "<textunit><title>A</title>{}<textunit><title>B</title>b</textunit>{}</textunit>"
         self.assertEqual(self.errors(sub.format("a", "")), [])
         self.assertIn("Unterüberschrift „B“", self.errors(sub.format("", "a"))[0])
 
     def test_options(self):
-        self.assertIn("\\section[K]{Lang}", self.tex('<heading><title short="K">Lang</title></heading>'))
-        self.assertIn("\\section[tocentry={}]{A}", self.tex('<heading toc="no"><title>A</title></heading>'))
-        self.assertIn("\\section[A]{A\\footnote{f}}", self.tex("<heading><title>A<fn>f</fn></title></heading>"))
+        self.assertIn("\\section[K]{Lang}", self.tex('<textunit><title short="K">Lang</title></textunit>'))
+        self.assertIn("\\section[tocentry={}]{A}", self.tex('<textunit toc="no"><title>A</title></textunit>'))
+        self.assertIn("\\section[A]{A\\footnote{f}}", self.tex("<textunit><title>A<fn>f</fn></title></textunit>"))
 
 
 class Text(Base):
@@ -109,7 +134,7 @@ class Text(Base):
                 ("<em>a</em> - <em>b</em>", r"\textit{a} -- \textit{b}"), ("<em>a</em>- und b", r"\textit{a}- und b"),
                 ("<code>a - b</code>", r"\texttt{a - b}"), ("<tex>a - b</tex>", "a - b"), ("a -<br/>", "a --\\\\")]:
             self.assertEqual(self.body(xml).strip(), tex)
-        self.assertIn(r"\section{a – b}", self.tex("<heading><title>a - b</title>c</heading>"))
+        self.assertIn(r"\section{a – b}", self.tex("<textunit><title>a - b</title>c</textunit>"))
 
     def test_paragraphs(self):
         self.assertEqual(self.body("\n  a\n  b\n \n  c\n"), "a\nb\n\nc")
@@ -201,19 +226,19 @@ class Variants(Base):
         self.assertIn("Attribut „only“", self.errors('<p lang="pdf">a</p>')[0])
 
     def test_same_id_per_language(self):
-        h = '<heading id="a" lang="{}"><title>A</title></heading>'
+        h = '<textunit id="a" lang="{}"><title>A</title></textunit>'
         self.assertEqual(self.errors(h.format("de") + h.format("en")), [])
         self.assertIn("gibt es schon", self.errors(h.format("de") * 2)[0])
 
     def test_reference_missing_in_one_language(self):
-        xml = '<p><ref to="a"/></p><heading id="a" lang="de"><title>A</title></heading>'
+        xml = '<p><ref to="a"/></p><textunit id="a" lang="de"><title>A</title></textunit>'
         self.assertEqual(self.errors(xml), [])
-        self.assertIn("(Fassung en", self.errors(xml + '<heading lang="en"><title>B</title></heading>')[0])
+        self.assertIn("(Fassung en", self.errors(xml + '<textunit lang="en"><title>B</title></textunit>')[0])
 
 
 class Messages(Base):
     def test_suggestions(self):
-        self.assertIn("Meinten Sie „heading“", self.errors("<headin/>")[0])
+        self.assertIn("Meinten Sie „textunit“", self.errors("<textuni/>")[0])
         self.assertIn("braucht das Attribut „src“", self.errors("<include/>")[0])
 
     def test_ampersand(self):
@@ -591,7 +616,7 @@ class Bible(Base):
                       "\\enquote{a}} (\\biblename{ELB}) ---\n\\ibibleverse{Dt}(28:12)\n\\end{\\bibleverseformat}", tex)
 
     def test_no_index_entry_from_table_of_contents(self):
-        tex = self.tex('<heading><title>Zu <bible ref="Gn 1:1"/></title></heading>')
+        tex = self.tex('<textunit><title>Zu <bible ref="Gn 1:1"/></title></textunit>')
         self.assertIn(r"\section[Zu \bibleverse{Gn}(1:1)]{Zu \ibibleverse{Gn}(1:1)}", tex)
 
     def test_words_in_index(self):
@@ -604,7 +629,7 @@ class Bible(Base):
             self.assertIn("\\makeindex{" + tag + "}", self.tex(f"<{tag}>{word}</{tag}>"))
             self.assertNotIn("\\makeindex{" + tag + "}", self.tex(f'<{tag} index="no">{word}</{tag}>'))
             self.assertEqual(by_hand.count("\\idxin{"), 1)
-        title = self.tex("<heading><title>Zu <greek>λόγος</greek></title></heading>")
+        title = self.tex("<textunit><title>Zu <greek>λόγος</greek></title></textunit>")
         self.assertIn(r"\section[Zu \quotegreek{λόγος}]{Zu \quotegreek{λόγος}\idxin{greek}{kocor@\quotegreek{λόγος}}}", title)
         define = self.tex('<use name="wort"/>', meta='<title>T</title><define name="wort"><greek>λόγος</greek></define>')
         self.assertNotIn("\\idxin{greek}", define)
@@ -727,8 +752,8 @@ class Praxis(Base):
 
     def test_versions_title(self):
         """title setzt die Überschrift dazu, eine Ebene unter der umgebenden, ohne Nummer."""
-        xml = ('<heading><title>A</title><version key="ELB"/>'
-               '<printversions align="left" title="Bibeln &amp; mehr"/></heading>')
+        xml = ('<textunit><title>A</title><version key="ELB"/>'
+               '<printversions align="left" title="Bibeln &amp; mehr"/></textunit>')
         root = self.root(doc(xml))
         self.assertEqual(checker.check(root, "x.xml", self.config()), [])
         tex = writer.write(root, self.config()).text
@@ -792,7 +817,7 @@ class Schema(Base):
     def test_doctype(self):
         """Ein Dokument mit DOCTYPE ergibt dasselbe wie ohne."""
         path = self.dir / "x.xml"
-        text = doc("<heading><title>A</title>b</heading>")
+        text = doc("<textunit><title>A</title>b</textunit>")
         results = []
         for head in ("", f'<!DOCTYPE document SYSTEM "{schema.DTD}">\n'):
             path.write_text(head + text, encoding="utf-8")
@@ -809,13 +834,15 @@ class Schema(Base):
 
     FILL = {"index": "no", "id": "a1", "name": "abc", "span": "1", "start": "2", "top": "section", "type": "article",
             "width": "80%", "height": "3cm", "cols": "l X 3cm", "spacing": "1.5"}
-    MINIMAL = {"meta": "<title>T</title>", "heading": "<title>T</title>", "list": "<item/>", "table": "<row/>"}
+    MINIMAL = {"meta": "<title>T</title>", "textunit": "<title>T</title>", "list": "<item/>", "table": "<row/>"}
 
     def instance(self, tag, inner="", **attrs):
         rule = spec.ELEMENTS[tag]
         attrs = {**{n: (rule.attrs[n] or [self.FILL.get(n, "x")])[0] for n in rule.required}, **attrs}
         if tag == "document":
             inner = inner if "<meta" in inner else "<meta><title>T</title></meta>" + inner
+        elif tag == "textunit" and ("title" in attrs or "short" in attrs):      # Attribut statt <title>
+            attrs.setdefault("title", "T")
         elif f"<{self.MINIMAL.get(tag, 'x')[1:].split('>')[0].strip('/')}" not in inner:
             inner = self.MINIMAL.get(tag, "") + inner
         return f"<{tag}" + "".join(f' {n}="{v}"' for n, v in attrs.items()) + f">{inner}</{tag}>"
@@ -857,9 +884,10 @@ class Schema(Base):
 
     def test_schema_rejects(self):
         files = []
-        for i, body in enumerate(["<hedding/>", "<heading>a</heading>", '<p only="pfd">x</p>', '<list start="3"><item/></list>',
+        for i, body in enumerate(["<hedding/>", "<textunit>a</textunit>", '<p only="pfd">x</p>', '<list start="3"><item/></list>',
                                   '<list><item term="a"/></list>', "<table><caption/></table>", "<ref/>", "<list>x</list>",
-                                  '<fn>a<fn>b</fn></fn>', '<heading id="ä"><title/></heading>', '<em color="red"/>']):
+                                  '<fn>a<fn>b</fn></fn>', '<textunit id="ä"><title/></textunit>',
+                                  '<textunit title="A"><title>B</title></textunit>', '<textunit short="A"><title>B</title></textunit>', '<em color="red"/>']):
             files.append(self.dir / f"{i}.xml")
             files[-1].write_text(doc(body), encoding="utf-8")
             self.assertTrue(checker.check(reader.read(files[-1]), "x.xml"), body)
@@ -901,7 +929,7 @@ class Manual(Base):
         (self.dir / "scan.pdf").write_bytes(b"")
         shutil.copy(sample / "beispiel.bib", self.dir / "literatur.bib")
         (self.dir / "kapitel").mkdir()
-        (self.dir / "kapitel" / "anfang.xml").write_text("<heading><title>A</title>b</heading>")
+        (self.dir / "kapitel" / "anfang.xml").write_text("<textunit><title>A</title>b</textunit>")
 
     def test_complete(self):
         """Jedes Element und jede Einstellung kommt in der Anleitung vor."""
@@ -915,11 +943,11 @@ class Manual(Base):
     def test_help(self):
         """Hilfe (--explain, F1): jedes Element und Attribut erklärt, der Abschnitt der Anleitung stimmt."""
         root = reader.read(self.HOME / "anleitung.xml")
-        sections = {"".join(h.find("title").itertext()).strip(): h for h in root.iter("heading")}
+        sections = {"".join(h.find("title").itertext()).strip(): h for h in root.iter("textunit")}
 
         def own_text(h):        # ohne die Unterabschnitte
             return "".join("".join(c.itertext()) for c in h.iter("code", "verbatim")
-                           if not any(a is not h and a.tag == "heading" for a in c.iterancestors()
+                           if not any(a is not h and a.tag == "textunit" for a in c.iterancestors()
                                       if h in a.iterancestors() or a is h))
         for name, el in spec.ELEMENTS.items():
             self.assertIn(name, hilfe.ELEMENTS)
@@ -957,14 +985,14 @@ class Manual(Base):
             if xml and "…" not in xml and not xml.startswith("<document"):
                 tag = (re.match(r"<(\w+)", xml) or [None, None])[1]
                 part = {"meta": "meta", "preamble": "front", "front": "front", "back": "back",
-                        "heading": "headings", "include": "headings"}.get(tag, "body")      # Text nur vor Unterkapiteln
+                        "textunit": "headings", "include": "headings"}.get(tag, "body")      # Text nur vor Unterkapiteln
                 parts[part].append(xml.removeprefix("<meta>").removesuffix("</meta>") if part == "meta" else xml)
         # Die Beispiele mit lang="en" machen das Dokument zweisprachig; diese Bausteine gibt es nur deutsch
         parts["meta"] += [f'<define name="{name}" lang="en">x</define>' for name, text in spec.PHRASES["de"].items()
                           if name not in spec.PHRASES["en"]]
         self.write_files()
         root = self.root(f'<document type="book" lang="de"><meta>{"".join(parts["meta"])}</meta>{"".join(parts["front"])}'
-                         f'<heading><title>Teil</title>{"".join(parts["body"] + parts["headings"])}</heading>{"".join(parts["back"])}</document>')
+                         f'<textunit><title>Teil</title>{"".join(parts["body"] + parts["headings"])}</textunit>{"".join(parts["back"])}</document>')
         conf = config.Config.load(self.dir)
         self.assertEqual(checker.check(root, "x.xml", conf), [])
         tex = " ".join(writer.write(root, conf).text.split())
@@ -987,7 +1015,7 @@ class Web(Base):
         return html.split("</header>")[1].strip()
 
     def test_every_element_has_a_handler(self):
-        for name in spec.INLINE | spec.BLOCKS | {"heading", "include", "bibliography", "printindex"}:
+        for name in spec.INLINE | spec.BLOCKS | {"textunit", "include", "bibliography", "printindex"}:
             self.assertTrue(hasattr(htmlwriter._Writer, "_el_" + name) or name in htmlwriter._SIMPLE
                             or name in htmlwriter._SPANS, name)
 
@@ -1034,8 +1062,8 @@ class Web(Base):
 
     def test_numbering_off(self):
         """numbering = no in [pdf], [epub], [html]: dort ohne Nummern, Verweise zeigen den Titel."""
-        xml = ('<heading id="a"><title>A</title><ref to="b"/> <ref to="b" show="number"/></heading>'
-               '<heading id="b"><title>B</title></heading>')
+        xml = ('<textunit id="a"><title>A</title><ref to="b"/> <ref to="b" show="number"/></textunit>'
+               '<textunit id="b"><title>B</title></textunit>')
         for section, target, numbered in (("html", "html", False), ("epub", "epub", False), ("html", "epub", True),
                                           ("pdf", "html", True), ("epub", "html", True)):
             html = self.html(xml, target=target, conf=self.config(**{f"{section}_numbering": "no"}))
@@ -1057,11 +1085,11 @@ class Web(Base):
         self.assertEqual([conf.numbered(t) for t in ("pdf", "epub", "html")], [False, True, False])
         conf = self.config(html_numbering="no")
         self.assertEqual([conf.numbered(t) for t in ("pdf", "epub", "html")], [True, True, False])
-        self.assertIn("\\section*{A}", writer.write(self.root(doc('<heading><title>A</title></heading>')),
+        self.assertIn("\\section*{A}", writer.write(self.root(doc('<textunit><title>A</title></textunit>')),
                                                      self.config(document_numbering="no")).text)
 
     def test_numbers_as_in_the_pdf(self):
-        h = "<heading{}><title>{}</title>{}</heading>".format
+        h = "<textunit{}><title>{}</title>{}</textunit>".format
         html = self.html("<front>" + h("", "V", h("", "VS", "")) + "</front>" + h("", "A", h("", "B", "x"))
                          + h(' numbered="no"', "C", "") + h("", "D", h("", "E", h("", "F", h("", "G", ""))))
                          + "<back>" + h("", "N", h("", "NS", "")) + "</back>", attrs='type="book" top="chapter"')
@@ -1069,9 +1097,9 @@ class Web(Base):
         self.assertEqual(found, ["V", "1 VS", "1 A", "1.1 B", "C", "2 D", "2.1 E", "2.1.1 F", "G", "N", "1 NS"])
 
     def test_references(self):
-        xml = ('<heading id="a"><title>T<fn>n</fn></title><ref to="b"/>, <ref to="b" show="number"/>, <ref to="t"/>, '
-               '<ref to="x"/>, <ref to="b">c</ref><table id="t"><caption>C</caption><row><cell>z</cell></row></table></heading>'
-               '<heading id="b"><title>U</title><anchor id="x"/></heading>')
+        xml = ('<textunit id="a"><title>T<fn>n</fn></title><ref to="b"/>, <ref to="b" show="number"/>, <ref to="t"/>, '
+               '<ref to="x"/>, <ref to="b">c</ref><table id="t"><caption>C</caption><row><cell>z</cell></row></table></textunit>'
+               '<textunit id="b"><title>U</title><anchor id="x"/></textunit>')
         html = self.html(xml)
         for part in ('<a class="ref" href="#b">2 <em>U</em></a>, <a class="ref" href="#b">2</a>',
                      'href="#t">Tabelle\u00a01</a>, <a class="ref" href="#x">2 <em>U</em></a>', 'href="#b">c</a>',
@@ -1088,7 +1116,7 @@ class Web(Base):
                          '<p><em>a.</em></p>\n<div class="note" id="fn-1"><p>n</p></div>\n<p><em> b</em></p>')
         html = self.html(xml, "epub", conf=self.config(ebook_footnotes="end"))
         self.assertIn('<aside class="footnote" id="fn-1" epub:type="footnote">', html)
-        html = self.html("<heading><title>T<fn>n</fn></title>x</heading>", "epub")
+        html = self.html("<textunit><title>T<fn>n</fn></title>x</textunit>", "epub")
         self.assertIn('T</h2>\n<div class="note"', html)
 
     def test_lists(self):
@@ -1140,8 +1168,8 @@ class Web(Base):
                          " (ELB) — Dtn 28,12</p></blockquote>")
 
     def test_paragraphs(self):
-        html = self.html('A\n\n<paragraphs style="indented">B\n\nC\n\n<heading><title>T</title>E\n\nF</heading>'
-                         '</paragraphs><heading><title>U</title>G\n\nH</heading>')
+        html = self.html('A\n\n<paragraphs style="indented">B\n\nC\n\n<textunit><title>T</title>E\n\nF</textunit>'
+                         '</paragraphs><textunit><title>U</title>G\n\nH</textunit>')
         for part in ("<p>A</p>\n<p class=\"tight\">B</p>\n<p class=\"indented\">C</p>",
                      "<p class=\"tight\">E</p>\n<p class=\"indented\">F</p>", "<p>G</p>\n<p>H</p>"):
             self.assertIn(part, html)
@@ -1189,7 +1217,7 @@ class Web(Base):
             self.assertEqual(self.html(f"x<tex>{tex}</tex>y"), f"<p>x{html or ''}y</p>", tex)
 
     def test_index_heading_disappears(self):
-        self.assertNotIn("Register", self.html('a<index>b</index><back><heading><title>Register</title><printindex/></heading></back>'))
+        self.assertNotIn("Register", self.html('a<index>b</index><back><textunit><title>Register</title><printindex/></textunit></back>'))
 
     def epub(self, path):
         """Prüft Aufbau, Verzeichnis und alle Verweise; gibt die Seiten zurück."""
@@ -1218,8 +1246,8 @@ class Web(Base):
         (self.dir / "eigen.css").write_text("p { color: red; }")
         (self.dir / "b.png").write_bytes(b"bild")
         conf = self.config(ebook_cover="cover.png", ebook_css="eigen.css")
-        self.html('<heading id="a"><title>A &amp; B</title><ref to="c"/><heading><title>S</title>x</heading></heading>'
-                  '<heading id="c"><title>C</title><ref to="a"/><figure src="b.png"/><figure src="b.png"/></heading>',
+        self.html('<textunit id="a"><title>A &amp; B</title><ref to="c"/><textunit><title>S</title>x</textunit></textunit>'
+                  '<textunit id="c"><title>C</title><ref to="a"/><figure src="b.png"/><figure src="b.png"/></textunit>',
                   "epub", conf=conf, attrs='type="book" top="chapter"',
                   meta="<title>T &amp; U</title><author>N</author><keywords>eins, zwei</keywords>")
         self.assertEqual(len(self.out.chapters), 3)
@@ -1279,8 +1307,8 @@ class Include(Base):
         return cm.exception.messages
 
     def test_parts(self):
-        self.write("k/eins.xml", '<heading><title>E</title><include src="innen.xml"/></heading>')
-        self.write("k/innen.xml", "<heading><title>I</title>x</heading>")
+        self.write("k/eins.xml", '<textunit><title>E</title><include src="innen.xml"/></textunit>')
+        self.write("k/innen.xml", "<textunit><title>I</title>x</textunit>")
         xml = doc('<include src="k/eins.xml"/>', 'type="book" top="chapter"')
         out = writer.write(self.root(xml), self.config(), "buch", "buch.xml")
         self.assertEqual([(f.name, f.source) for f in out.files], [("buch", "buch.xml"), ("buch_eins", "k/eins.xml")])
@@ -1289,8 +1317,8 @@ class Include(Base):
         self.assertIn(("k/innen.xml", 1), out.files[1].mapping.values())
 
     def test_part_below_chapter(self):
-        self.write("a.xml", "<block><heading><title>E</title>x</heading></block>")
-        body = '<heading><title>K</title><include src="a.xml" {}/></heading>'
+        self.write("a.xml", "<block><textunit><title>E</title>x</textunit></block>")
+        body = '<textunit><title>K</title><include src="a.xml" {}/></textunit>'
         book = 'type="book" top="chapter"'
         out = writer.write(self.root(doc(body.format('part="yes"'), book)), self.config(), "buch")
         self.assertIn("\\include{buch_a}", out.text)
@@ -1300,19 +1328,19 @@ class Include(Base):
         self.assertIn('part="yes" ist hier nicht', self.errors(body.format('part="yes" lang="de"'), book)[0])
 
     def test_inline(self):
-        self.write("a.xml", "<heading><title>E</title>x</heading>")
+        self.write("a.xml", "<textunit><title>E</title>x</textunit>")
         for body, attrs in [('<include src="a.xml"/>', 'type="article"'),
                             ('<include src="a.xml" lang="de"/>', 'type="book" top="chapter"'),
-                            ('<heading><title>K</title><include src="a.xml"/></heading>', 'type="book" top="chapter"')]:
+                            ('<textunit><title>K</title><include src="a.xml"/></textunit>', 'type="book" top="chapter"')]:
             out = writer.write(self.root(doc(body, attrs)), self.config())
             self.assertEqual(len(out.files), 1)
             self.assertIn("{E}", out.text)
 
     def test_errors(self):
-        self.write("a.xml", '<heading><title>A</title>\n<include src="a.xml"/></heading>')
+        self.write("a.xml", '<textunit><title>A</title>\n<include src="a.xml"/></textunit>')
         self.write("b.xml", "<document/>")
-        self.write("c.xml", "<heading>\n&</heading>")
-        self.write("d.xml", "<heading><title>A</title>\n<emm/></heading>")
+        self.write("c.xml", "<textunit>\n&</textunit>")
+        self.write("d.xml", "<textunit><title>A</title>\n<emm/></textunit>")
         self.assertIn("a.xml:2: a.xml bindet sich selbst ein", self.read_errors(doc('<include src="a.xml"/>'))[0])
         self.assertIn("b.xml:1: Eine eingebundene Datei", self.read_errors(doc('<include src="b.xml"/>'))[0])
         self.assertIn("c.xml:2: ", self.read_errors(doc('<include src="c.xml"/>'))[0])
@@ -1321,7 +1349,7 @@ class Include(Base):
 
     def test_same_name_twice(self):
         for name in ("k/a.xml", "l/a.xml"):
-            self.write(name, "<heading><title>E</title>x</heading>")
+            self.write(name, "<textunit><title>E</title>x</textunit>")
         errors = self.errors('<include src="k/a.xml"/><include src="l/a.xml"/>', 'type="book"')
         self.assertIn("dieselbe .tex-Datei", errors[0])
 
@@ -1330,7 +1358,7 @@ class Include(Base):
         self.assertEqual("buch_eins", build.part_name("buch", Path("k/buch_eins.xml")))
         self.assertEqual("buch_buchung", build.part_name("buch", Path("buchung.xml")))
         for name in ("a.xml", "x_a.xml"):       # das Dokument heißt x.xml
-            self.write(name, "<heading><title>E</title>x</heading>")
+            self.write(name, "<textunit><title>E</title>x</textunit>")
         self.assertIn("dieselbe .tex-Datei", self.errors('<include src="a.xml"/><include src="x_a.xml"/>', 'type="book"')[0])
 
     def test_space_before_declaration(self):
@@ -1382,8 +1410,8 @@ class Pdf(Base):
 
     def test_tilde_stays_a_tilde(self):
         (self.dir / "t.xml").write_text(doc(
-            "<heading><title>K ~/k</title>A ~/a <code>~/b</code> <link href=\"http://x.de/~c\"/><index>~/i</index>\n\n"
-            "<verbatim>~/d ~ --</verbatim>\n\n<blockquote><verbatim>~/e</verbatim></blockquote></heading><printindex/>"))
+            "<textunit><title>K ~/k</title>A ~/a <code>~/b</code> <link href=\"http://x.de/~c\"/><index>~/i</index>\n\n"
+            "<verbatim>~/d ~ --</verbatim>\n\n<blockquote><verbatim>~/e</verbatim></blockquote></textunit><printindex/>"))
         self.assertEqual(self.run_cli(self.dir / "t.xml")[0], 0)
         text = self.pdf_text("t")
         for expected in ("K ~/k", "A ~/a ~/b http://x.de/~c", "~/d ~ --", "~/e", "~/i"):
@@ -1393,8 +1421,8 @@ class Pdf(Base):
         (self.dir / "s.tex").write_text("\\documentclass{article}\\begin{document}Eins\\newpage Zwei\\newpage Drei\\end{document}")
         subprocess.run(["pdflatex", "-interaction=batchmode", "s"], cwd=self.dir, capture_output=True, check=True)
         xml = self.dir / "farbe.xml"
-        xml.write_text(doc('<heading><title>Titel <color name="red">rot</color></title>a <pdfpages src="s.pdf" '
-                           'pages="2-3" rotate="90"/></heading>'))
+        xml.write_text(doc('<textunit><title>Titel <color name="red">rot</color></title>a <pdfpages src="s.pdf" '
+                           'pages="2-3" rotate="90"/></textunit>'))
         code, out = self.run_cli(xml)
         self.assertEqual(code, 0, out)
         text = self.pdf_text("farbe")
@@ -1506,10 +1534,10 @@ class Pdf(Base):
         rows = "".join(f"<row><cell>Zeile {i}</cell><cell>x</cell></row>" for i in range(90))
         xml = self.dir / "buch.xml"
         xml.write_text(doc(
-            '<heading><title>K</title>Wort<index>Wort</index><index name="orte">Bern</index>'
-            f'<table><caption>Lang</caption><row heading="yes"><cell>A</cell><cell>B</cell></row>{rows}</table></heading>'
-            '<back><heading><title>Register</title><printindex title="Sachen"/>'
-            '<printindex name="orte" title="Orte"/></heading></back>', 'type="book" top="chapter"'))
+            '<textunit><title>K</title>Wort<index>Wort</index><index name="orte">Bern</index>'
+            f'<table><caption>Lang</caption><row heading="yes"><cell>A</cell><cell>B</cell></row>{rows}</table></textunit>'
+            '<back><textunit><title>Register</title><printindex title="Sachen"/>'
+            '<printindex name="orte" title="Orte"/></textunit></back>', 'type="book" top="chapter"'))
         code, out = self.run_cli(xml)
         self.assertEqual(code, 0, out)
         text = self.pdf_text("buch")

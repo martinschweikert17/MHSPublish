@@ -9,42 +9,40 @@
 </meta>
 <preamble>\usepackage[landscape,margin=1.5cm]{geometry}</preamble>
 
-<heading>
-<title>Dokument</title>
+<textunit title="Dokument">
 <table>
 <column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
 <row><cell><code>\documentclass[…]{scrbook}</code></cell><cell><code>&lt;document type="book" lang="de"&gt;</code></cell><cell><code>type="article"</code> ergibt scrartcl. Die oberste Stufe legt <code>top</code> fest.</cell></row>
 <row><cell><code>\newcommand{\fmtitle}{…}<br/>\fmsubtitle, \fmauthor, \fmyear …</code></cell><cell><code>&lt;meta&gt;<br/>&lt;title&gt;Titel&lt;/title&gt;<br/>&lt;subtitle&gt;Untertitel&lt;/subtitle&gt;<br/>&lt;author&gt;Name&lt;/author&gt;<br/>&lt;year&gt;2026&lt;/year&gt;<br/>&lt;publisher&gt;Verlag&lt;/publisher&gt;<br/>&lt;legal&gt;Alle Rechte vorbehalten.&lt;/legal&gt;<br/>&lt;contact&gt;Anschrift&lt;/contact&gt;<br/>&lt;dedication&gt;Für alle Leser&lt;/dedication&gt;<br/>&lt;description&gt;Worum es geht&lt;/description&gt;<br/>&lt;keywords&gt;eins, zwei&lt;/keywords&gt;<br/>&lt;define name="gott"&gt;Gott&lt;/define&gt;<br/>&lt;/meta&gt;</code></cell><cell>Titelseite, Impressum und Widmung setzt mhspublish selbst. <code>description</code> und <code>keywords</code> gehen ins E-Book.</cell></row>
 <row><cell><code>\usepackage{amssymb}</code></cell><cell><code>&lt;preamble&gt;\usepackage{amssymb}&lt;/preamble&gt;</code></cell><cell>oder eine Datei mit <code>[latex] preamble</code> in mhspublish.ini</cell></row>
-<row><cell><code>\frontmatter</code></cell><cell><code>&lt;front&gt;&lt;heading&gt;&lt;title&gt;Vorwort&lt;/title&gt;Text&lt;/heading&gt;<br/>&lt;/front&gt;</code></cell><cell>Seitenzahlen i, ii, iii</cell></row>
+<row><cell><code>\frontmatter</code></cell><cell><code>&lt;front&gt;&lt;textunit title="Vorwort"&gt;Text&lt;/textunit&gt;<br/>&lt;/front&gt;</code></cell><cell>Seitenzahlen i, ii, iii</cell></row>
 <row><cell><code>\mainmatter</code></cell><cell></cell><cell>kommt von selbst</cell></row>
-<row><cell><code>\backmatter</code></cell><cell><code>&lt;back&gt;&lt;heading&gt;&lt;title&gt;Anhang&lt;/title&gt;Text&lt;/heading&gt;<br/>&lt;/back&gt;</code></cell><cell>Kapitel ohne Nummer</cell></row>
+<row><cell><code>\backmatter</code></cell><cell><code>&lt;back&gt;&lt;textunit title="Anhang"&gt;Text&lt;/textunit&gt;<br/>&lt;/back&gt;</code></cell><cell>Kapitel ohne Nummer</cell></row>
 <row><cell><code>\tableofcontents</code></cell><cell><code>&lt;toc/&gt;</code></cell><cell>steht ohne &lt;toc/&gt; nach der Titelei</cell></row>
 <row><cell><code>\listoftables<br/>\listoffigures</code></cell><cell><code>&lt;toc of="tables"/&gt;<br/>&lt;toc of="figures"/&gt;</code></cell><cell></cell></row>
 <row><cell><code>\include{…}</code></cell><cell><code>&lt;include src="kapitel/anfang.xml" part="yes"/&gt;</code></cell><cell>eigene .tex-Datei; <code>./go anfang</code> setzt nur diesen Teil</cell></row>
-<row><cell><code>\input{…}</code></cell><cell></cell><cell><code>&lt;include&gt;</code> ohne <code>part</code> fügt den Inhalt ein. Die Datei enthält eine <code>&lt;heading&gt;</code> oder einen <code>&lt;block&gt;…&lt;/block&gt;</code>.</cell></row>
+<row><cell><code>\input{…}</code></cell><cell></cell><cell><code>&lt;include&gt;</code> ohne <code>part</code> fügt den Inhalt ein. Die Datei enthält eine <code>&lt;textunit title="…"&gt;</code> oder einen <code>&lt;block&gt;…&lt;/block&gt;</code>.</cell></row>
 </table>
-</heading>
+</textunit>
 
-<heading>
-<title>Gliederung</title>
+<textunit title="Gliederung">
 <table>
 <column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
-<row><cell><code>\part{…}<br/>\chapter{…}<br/>\section{…}<br/>\subsection{…}</code></cell><cell><code>&lt;heading&gt;&lt;title&gt;Kapitel&lt;/title&gt;Text<br/>&lt;heading&gt;&lt;title&gt;Abschnitt&lt;/title&gt;Text<br/>&lt;heading&gt;&lt;title&gt;Unterabschnitt&lt;/title&gt;Text&lt;/heading&gt;<br/>&lt;/heading&gt;<br/>&lt;/heading&gt;</code></cell><cell>Die Stufe ergibt sich aus der Verschachtelung.</cell></row>
-<row><cell><code>\chapter*{…}<br/>\addcontentsline{toc}{chapter}{…}</code></cell><cell><code>&lt;heading numbered="no"&gt;<br/>&lt;title&gt;Ohne Nummer&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell></cell></row>
-<row><cell><code>\chapter[tocentry={}]{…}</code></cell><cell><code>&lt;heading toc="no"&gt;<br/>&lt;title&gt;Nicht im Verzeichnis&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell></cell></row>
-<row><cell><code>\chapter[Kurz]{…}</code></cell><cell><code>&lt;heading&gt;<br/>&lt;title short="Kurz"&gt;Ein langer Titel&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell>Kurzform für Inhaltsverzeichnis und Kolumnentitel</cell></row>
-<row><cell><code>\label{HD:LXX_DE}</code></cell><cell><code>&lt;heading id="HD:LXX_DE"&gt;<br/>&lt;title&gt;Septuaginta&lt;/title&gt;Text&lt;/heading&gt;</code></cell><cell></cell></row>
+<row><cell><code>\part{…}<br/>\chapter{…}<br/>\section{…}<br/>\subsection{…}</code></cell><cell><code>&lt;textunit title="Kapitel"&gt;Text<br/>&lt;textunit title="Abschnitt"&gt;Text<br/>&lt;textunit title="Unterabschnitt"&gt;Text&lt;/textunit&gt;<br/>&lt;/textunit&gt;<br/>&lt;/textunit&gt;</code></cell><cell>Die Stufe ergibt sich aus der Verschachtelung.</cell></row>
+<row><cell><code>\chapter*{…}<br/>\addcontentsline{toc}{chapter}{…}</code></cell><cell><code>&lt;textunit title="Ohne Nummer" numbered="no"&gt;<br/>Text&lt;/textunit&gt;</code></cell><cell></cell></row>
+<row><cell><code>\chapter[tocentry={}]{…}</code></cell><cell><code>&lt;textunit title="Nicht im Verzeichnis" toc="no"&gt;<br/>Text&lt;/textunit&gt;</code></cell><cell></cell></row>
+<row><cell><code>\chapter[Kurz]{…}</code></cell><cell><code>&lt;textunit title="Ein langer Titel" short="Kurz"&gt;<br/>Text&lt;/textunit&gt;</code></cell><cell>Kurzform für Inhaltsverzeichnis und Kolumnentitel</cell></row>
+<row><cell><code>\chapter[…]{…\footnote{…}}</code></cell><cell><code>&lt;textunit&gt;<br/>&lt;title&gt;Titel&lt;fn&gt;Fußnote&lt;/fn&gt;&lt;/title&gt;Text&lt;/textunit&gt;</code></cell><cell><code>&lt;title&gt;</code> nur, wenn der Titel Auszeichnungen enthält (<code>&lt;hebrew&gt;</code>, <code>&lt;bible&gt;</code> …) oder in zwei Sprachen dasteht</cell></row>
+<row><cell><code>\label{HD:LXX_DE}</code></cell><cell><code>&lt;textunit title="Septuaginta" id="HD:LXX_DE"&gt;<br/>Text&lt;/textunit&gt;</code></cell><cell></cell></row>
 <row><cell><code>\minisec{Zwischentitel}</code></cell><cell><code>&lt;minihead&gt;Zwischentitel&lt;/minihead&gt;</code></cell><cell>Zwischenüberschrift ohne Nummer</cell></row>
 <row><cell><code>\newpage</code></cell><cell><code>&lt;pagebreak/&gt;</code></cell><cell></cell></row>
 <row><cell><code>\bigskip \hrule \bigskip</code></cell><cell><code>&lt;rule/&gt;</code></cell><cell>waagrechte Linie</cell></row>
 </table>
-</heading>
+</textunit>
 
-<heading>
-<title>Absätze und Blöcke</title>
+<textunit title="Absätze und Blöcke">
 <table>
 <column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
@@ -63,10 +61,9 @@
 <row><cell><code>\begin{description}<br/>\item[Begriff] …</code></cell><cell><code>&lt;list type="terms"&gt;<br/>&lt;item term="Begriff"&gt;Erklärung&lt;/item&gt;&lt;/list&gt;</code></cell><cell></cell></row>
 <row><cell><code>\begin{itemize}[…,nosep]</code></cell><cell><code>&lt;list type="plain" compact="yes"&gt;<br/>&lt;item&gt;ohne Zeichen&lt;/item&gt;&lt;/list&gt;</code></cell><cell><code>plain</code>: ohne Zeichen; <code>compact</code>: ohne Abstand</cell></row>
 </table>
-</heading>
+</textunit>
 
-<heading>
-<title>Im Text</title>
+<textunit title="Im Text">
 <table>
 <column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
@@ -91,10 +88,9 @@
 <row><cell></cell><cell><code>&lt;span only="pdf"&gt;nur im PDF&lt;/span&gt;</code></cell><cell><code>only="epub"</code>, <code>lang="en"</code>: nur dort</cell></row>
 <row><cell><code>\newcommand{\gott}{Gott}<br/>{\gott}</code></cell><cell><code>&lt;use name="gott"/&gt;</code></cell><cell><code>&lt;define name="gott"&gt;</code> in <code>&lt;meta&gt;</code></cell></row>
 </table>
-</heading>
+</textunit>
 
-<heading>
-<title>Verweise und Fußnoten</title>
+<textunit title="Verweise und Fußnoten">
 <table>
 <column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
@@ -107,10 +103,9 @@
 <row><cell><code>\href{https://example.org}{Text}</code></cell><cell><code>&lt;link href="https://example.org"&gt;Text&lt;/link&gt;</code></cell><cell></cell></row>
 <row><cell><code>\footnote{Text}</code></cell><cell><code>&lt;fn&gt;Text&lt;/fn&gt;</code></cell><cell></cell></row>
 </table>
-</heading>
+</textunit>
 
-<heading>
-<title>Literatur und Register</title>
+<textunit title="Literatur und Register">
 <table>
 <column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
@@ -124,10 +119,9 @@
 <row><cell><code>\idx{Ae@Ä}</code></cell><cell><code>&lt;index sort="Ae"&gt;Ä&lt;/index&gt;</code></cell><cell>einsortiert wie „Ae“</cell></row>
 <row><cell><code>\printindex{general}{…}</code></cell><cell><code>&lt;printindex/&gt;</code></cell><cell>weitere Register mit <code>name</code>: <code>scripture</code> (Bibelstellen), <code>hebrew</code>, <code>greek</code> (Wortregister) oder ein eigener Name</cell></row>
 </table>
-</heading>
+</textunit>
 
-<heading>
-<title>Tabellen und Bilder</title>
+<textunit title="Tabellen und Bilder">
 <table>
 <column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
@@ -140,10 +134,9 @@
 <row><cell><code>\includegraphics[width=0.5\linewidth]{bild.png}</code></cell><cell><code>&lt;figure src="bild.png" width="50%"/&gt;</code></cell><cell>mit <code>&lt;caption&gt;</code> als Gleitobjekt</cell></row>
 <row><cell><code>\includepdf[pages={1-3}]{scan.pdf}</code></cell><cell><code>&lt;pdfpages src="scan.pdf" pages="1-3"/&gt;</code></cell><cell></cell></row>
 </table>
-</heading>
+</textunit>
 
-<heading>
-<title>Bibel</title>
+<textunit title="Bibel">
 <table>
 <column width="33%"/><column width="40%"/><column width="21%"/>
 <row heading="yes"><cell>LaTeX</cell><cell>mhspublish</cell><cell>Hinweis</cell></row>
@@ -168,10 +161,9 @@
 <row><cell><code>\personenname{Paulus}</code></cell><cell><code>&lt;person&gt;Paulus&lt;/person&gt;</code></cell><cell></cell></row>
 <row><cell><code>{\heiden}, {\adloc} …</code></cell><cell><code>&lt;heiden/&gt; &lt;adloc/&gt; &lt;frohbotschaftnominativ/&gt; &lt;frohbotschaftdativ/&gt;</code></cell><cell>Textbausteine; englisch auch <code>&lt;epistle/&gt;</code>, <code>&lt;Epistle/&gt;</code></cell></row>
 </table>
-</heading>
+</textunit>
 
-<heading>
-<title>Einstellungen</title>
+<textunit title="Einstellungen">
 Die Einstellungen stehen in zwei Dateien namens <code>mhspublish.ini</code>, beide sind freiwillig:
 
 <list>
@@ -196,10 +188,9 @@ numbering = yes           # nur im PDF doch mit Nummern; ebenso [epub], [html]
 file = literatur.bib, bibel.bib</verbatim>
 
 Alle Einstellungen mit ihren Werten: Tabelle <quote>Einstellungen</quote> in der README und in der Anleitung.
-</heading>
+</textunit>
 
-<heading>
-<title>Emacs</title>
+<textunit title="Emacs">
 Dieselbe Taste fügt im LaTeX-Puffer LaTeX ein (<code>mhs-latex-functions.el</code>), in einem mhspublish-Dokument XML (<code>mhspublish-mode.el</code>).
 
 <table>
@@ -227,7 +218,7 @@ Dieselbe Taste fügt im LaTeX-Puffer LaTeX ein (<code>mhs-latex-functions.el</co
 <row><cell><code>C-l TAB s p</code></cell><cell><code>latex-insert-scripture-passage</code></cell><cell><code>mhspublish-verse</code></cell><cell><code>&lt;verse&gt;</code> mit Text aus lookupbv</cell></row>
 <row><cell></cell><cell><code>tnach-to-latex</code></cell><cell><code>tnach-to-xml</code></cell><cell>M-x: Wort aus Tnach als <code>&lt;greek&gt;</code> oder <code>&lt;hebrew&gt;</code> mit Umschrift (bei Unterschied je für de und en), dazu <code>&lt;index&gt;</code> und <code>&lt;strongno&gt;</code></cell></row>
 <row><cell><code>C-l TAB s q</code></cell><cell><code>latex-insert-sz-quoted</code></cell><cell></cell><cell>im XML einfach ß</cell></row>
-<row><cell><code>C-l TAB h s<br/>C-l TAB h u<br/>C-l TAB h d</code></cell><cell><code>latex-insert-heading-same-level<br/>latex-insert-heading-up-level<br/>latex-insert-heading-down-level</code></cell><cell><code>mhspublish-heading-same<br/>mhspublish-heading-up<br/>mhspublish-heading-down</code></cell><cell><code>&lt;heading&gt;</code> auf derselben Ebene, darüber, darunter</cell></row>
+<row><cell><code>C-l TAB h s<br/>C-l TAB h u<br/>C-l TAB h d</code></cell><cell><code>latex-insert-heading-same-level<br/>latex-insert-heading-up-level<br/>latex-insert-heading-down-level</code></cell><cell><code>mhspublish-heading-same<br/>mhspublish-heading-up<br/>mhspublish-heading-down</code></cell><cell><code>&lt;textunit&gt;</code> auf derselben Ebene, darüber, darunter</cell></row>
 <row><cell><code>C-l TAB ,</code></cell><cell></cell><cell><code>mhspublish-thin</code></cell><cell><code>&lt;thin/&gt;</code>, auch für die Leerzeichen einer Region</cell></row>
 <row><cell><code>C-l TAB C-b</code></cell><cell><code>latex-banner</code></cell><cell><code>mhspublish-banner</code></cell><cell>Banner als Kommentar über der Überschrift</cell></row>
 <row><cell><code>F1</code></cell><cell></cell><cell><code>mhspublish-help</code></cell><cell>Hilfe zum Element am Cursor (im Attribut: mit → markiert): Attribute und Werte, was es enthalten darf, Einstellungen in mhspublish.ini, Abschnitt der Anleitung mit Knopf zum Öffnen; C-u F1 fragt nach dem Element. Ohne Emacs: <code>mhspublish --explain bible@show</code></cell></row>
@@ -240,6 +231,6 @@ Dieselbe Taste fügt im LaTeX-Puffer LaTeX ein (<code>mhs-latex-functions.el</co
 <row><cell></cell><cell></cell><cell><code>mhspublish-new-document</code></cell><cell>Menü MHSPublish → Neues Dokument …: fragt nach allen Angaben auf Deutsch und Englisch (RET: leer), dann Gerüst mit allen Angaben doppelt (<code>lang="de"</code>, <code>lang="en"</code>); in der aktuellen Datei, wenn sie eine leere <code>.xml</code>-Datei ist, sonst fragt es nach dem Dateinamen (Vorschlag: der Titel)</cell></row>
 <row><cell><code>&lt;p  oder  &lt;hea</code></cell><cell></cell><cell><code>mhspublish-electric-space<br/>mhspublish-electric-gt</code></cell><cell>beim Tippen: Tag wird ergänzt und geschlossen; Pflichtattribute kommen mit (<code>&lt;version key=""/&gt;</code>, <code>&lt;link href=""&gt;&lt;/link&gt;</code>), leere Elemente werden geschlossen (<code>&lt;br/&gt;</code>, <code>&lt;printversions /&gt;</code> mit Platz für Attribute); auch nach <code>C-SPC</code></cell></row>
 </table>
-</heading>
+</textunit>
 
 </document>
