@@ -303,7 +303,9 @@ kommen nur die Nummern dazu. Mitten in der Zeile entsteht `<span>`, ohne Nummer.
 
 Mit `ESC 1` davor entstehen nur die Kommentare, um die Region oder auf einer leeren Zeile. So lassen
 sich lange Abschnitte unabhängig von Überschriften aufteilen. Die Kommentare für die andere Sprache
-liegen dann bereit und werden dort mit `C-y` eingefügt.
+liegen dann bereit und werden dort mit `C-y` eingefügt. Im englischen Teil steht dazwischen
+`<!-- TO BE TRANSLATED (BLOCK 4) -->`, gleich in welcher Sprache man beginnt; nur um eine englische
+Region nicht, denn dort ist der Text schon da.
 
 **Hilfe:** `F1` erklärt das Element am Cursor: Attribute mit ihren Werten (das Attribut am Cursor ist mit → markiert),
 was es enthalten darf, die Einstellungen in `mhspublish.ini` und den Abschnitt der Anleitung, die ein Knopf öffnet
