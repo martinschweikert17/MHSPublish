@@ -312,6 +312,8 @@ unabhängig von Überschriften aufteilen. In einem Element, das nur für eine Sp
 `<textunit lang="de">`, entsteht nur der Block dieser Sprache. Der andere liegt dann bereit und wird an seinem
 Platz mit `C-y` eingefügt; ebenso, wenn die Region mit einem englischen Element beginnt.
 
+Beides steht auch im Menü unter **MHSPublish → Block einfügen**: **Komplett** und **Nur Nummer** (`ESC 1`).
+
 **Hilfe:** `F1` erklärt das Element am Cursor: Attribute mit ihren Werten (das Attribut am Cursor ist mit → markiert),
 was es enthalten darf, die Einstellungen in `mhspublish.ini` und den Abschnitt der Anleitung, die ein Knopf öffnet
 (`mhspublish-manual`). Mit `C-u F1` fragt es nach dem Element. Die Hilfe von Emacs bleibt auf `C-h`.

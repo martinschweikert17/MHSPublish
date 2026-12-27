@@ -986,6 +986,20 @@ mhspublish BuZ.ini</verbatim>
     Einzug oder Abstand, wörtlichen Text und abgesetzte Formeln. Sind ganze Zeilen markiert, kommen sie bei
     Zitat, Ausrichtung, Absätzen und wörtlichem Text in das Element hinein.
 
+    <strong>MHSPublish → Block einfügen</strong> hilft beim zweisprachigen Schreiben (<ref to="fassungen"/>).
+    <strong>Komplett</strong> (<code>C-l TAB b</code>) fragt nach dem Element und legt es deutsch und englisch an.
+    <strong>Nur Nummer</strong> (<code>ESC 1 C-l TAB b</code>) setzt nur die Kommentare, um die markierten Zeilen
+    oder auf einer leeren Zeile. Beide Fassungen tragen dieselbe Nummer:
+    <verbatim><![CDATA[
+<!-- BLOCK 8 DE -->
+<p lang="de">Deutscher Text</p>
+<!-- BLOCK 8 DE -->
+
+<!-- BLOCK 8 EN -->
+<!-- TO BE TRANSLATED (BLOCK 8 EN) -->
+<!-- BLOCK 8 EN -->
+]]></verbatim>
+
     Bei <code>(setq tab-always-indent 'complete)</code> vervollständigt auch die Tabulatortaste. Emacs
     prüft nur den Aufbau. Fehlende Verweisziele, Bilder oder Literaturschlüssel findet
     <code>mhspublish --check</code>.
