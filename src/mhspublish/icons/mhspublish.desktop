@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MHSPublish
+Comment=Aus XML werden PDF, Webseite und E-Book
+Exec=HOME/bin/mhspublish --gui
+Icon=HOME/.local/share/icons/mhspublish.png
+Terminal=false
+Categories=Office;Publishing;
+StartupWMClass=Mhspublish

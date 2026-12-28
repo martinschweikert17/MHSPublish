@@ -23,10 +23,20 @@ class _Print(argparse.Action):
 
     def __call__(self, parser, namespace, values, option_string=None):
         try:
-            print(self.const(*([values] if self.nargs is None else [])))
+            if text := self.const(*([values] if self.nargs is None else [])):
+                print(text)
         except (ValueError, OSError) as err:
             parser.exit(1, f"{err}\n")
         parser.exit()
+
+
+def _gui() -> str:
+    try:
+        from mhspublish import gui          # erst hier: tkinter gibt es nicht überall
+    except ImportError as err:
+        raise OSError(f"Für die Oberfläche fehlt tkinter (Paket python3-tk): {err}") from None
+    gui.main()
+    return ""
 
 
 def main(argv=None) -> int:
@@ -46,10 +56,13 @@ def main(argv=None) -> int:
                    help="cjhebrew-Eingabe als hebräische Zeichen ausgeben (--cjhebrew=…)")
     p.add_argument("--explain", action=_Print, const=hilfe.explain, metavar="ELEMENT",
                    help="Hilfe zu einem Element, auch ELEMENT@ATTRIBUT (F1 in Emacs)")
+    p.add_argument("--gui", action=_Print, nargs=0, const=_gui, help="Oberfläche öffnen: Projekte wählen und umwandeln")
     p.add_argument("--version", action="version", version=__version__, help="Version anzeigen")
     p.add_argument("-h", "--help", action="help", help="diese Hilfe anzeigen")
     args = p.parse_args(argv)
     progress.current = progress.Progress()
+    if progress.current.mode == "lines" and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)     # Meldungen und Fortschritt in der richtigen Folge
     try:
         return _from_latex(args) if args.datei.suffix.lower() in (".tex", ".ini") else _from_xml(args)
     except reader.XmlError as err:

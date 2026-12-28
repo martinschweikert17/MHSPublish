@@ -55,6 +55,8 @@ class Progress:
 
 
 def _mode(stream) -> str:
+    if mode := os.environ.get("MHSPUBLISH_PROGRESS"):       # von der Oberfläche
+        return mode
     terminal = stream.isatty()
     if terminal and os.environ.get("TERM", "dumb") != "dumb":
         return "live"

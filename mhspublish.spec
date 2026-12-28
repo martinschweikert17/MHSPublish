@@ -4,7 +4,8 @@
 a = Analysis(
     ["src/mhspublish/__main__.py"],
     pathex=["src"],
-    datas=[(f"src/mhspublish/{d}", f"mhspublish/{d}") for d in ("templates", "schema", "latex2ebook/data")],
+    datas=[(f"src/mhspublish/{d}", f"mhspublish/{d}") for d in ("templates", "schema", "icons", "latex2ebook/data")]
+    + [("spickzettel/spickzettel_DE.pdf", "mhspublish/doku")],
     runtime_hooks=["pyinstaller_env.py"],
 )
 pyz = PYZ(a.pure)

@@ -65,6 +65,32 @@ Ein langer Lauf zeigt, was er gerade macht, z. B. `LaTeX, 2. Durchgang … Seite
 Terminal in einer Zeile, die am Ende verschwindet, in Emacs mit einer Zeile je Durchgang. Wird die
 Fehlerausgabe umgeleitet, erscheint nichts.
 
+### Oberfläche
+
+`mhspublish --gui` öffnet ein Fenster (braucht `python3-tk`; im Binary ist es enthalten):
+
+- **Projekte:** „Neu …“ legt Unterverzeichnis und XML-Datei mit Gerüst an, „Öffnen …“ nimmt eine vorhandene Datei,
+  „Wählen …“ zeigt die bekannten Projekte, „Verwalten …“ nimmt sie aus der Liste (die Dateien bleiben).
+- **Transformation:** erzeugt die angekreuzten Formate in den angekreuzten Sprachen. Die Kästchen merkt sich das
+  Programm je Projekt. „Nur prüfen“ entspricht `--check`, „Warnungen ausblenden“ `--nowarnings`, „Manuell geänderte
+  .tex ersetzen“ `--force` (nur für den nächsten Lauf).
+- **Konfiguration:** Verzeichnis für neue Projekte, Editor und Viewer. Alles steht in `~/.config/mhspublish/gui.ini`.
+
+Voreingestellter Editor ist `emacsclient -n -a emacs`: Eine offene Datei holt er nach vorn, statt sie zweimal zu
+öffnen. Dafür gehört in `~/.emacs`:
+
+```elisp
+(require 'server)
+(unless (server-running-p) (server-start))
+```
+
+Eintrag im Startmenü, wenn das Programm in `~/bin` liegt:
+
+```sh
+cp src/mhspublish/icons/mhspublish.png ~/.local/share/icons/
+sed "s|HOME|$HOME|" src/mhspublish/icons/mhspublish.desktop > ~/.local/share/applications/mhspublish.desktop
+```
+
 ### Feinschliff
 
 `text.tex` ist vollständig und enthält alle Sprachen (`\ifbool{LANG_DE}{…}%LANG_DE`).

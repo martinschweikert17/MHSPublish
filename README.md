@@ -78,6 +78,11 @@ left unchanged. Spaces and umlauts in the file name are replaced.
 A long run shows what it is doing (in German), such as the LaTeX pass and the page: in a terminal on one line
 that disappears at the end, in Emacs with one line per pass. Nothing is shown if standard error is redirected.
 
+### Graphical interface
+
+`mhspublish --gui` opens a window (in German) for choosing projects, converting them and viewing the results. It
+needs `python3-tk` and keeps its settings in `~/.config/mhspublish/gui.ini`.
+
 ### Fine-tuning
 
 `text.tex` is complete and contains all languages (`\ifbool{LANG_DE}{…}%LANG_DE`). You can edit it
