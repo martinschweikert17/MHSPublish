@@ -59,6 +59,7 @@
 <row><cell><code>\begin{enumerate}[start=3]</code></cell><cell><code>&lt;list type="number" start="3"&gt;&lt;item&gt;drei&lt;/item&gt;&lt;/list&gt;</code></cell><cell><code>continue="yes"</code> zählt die vorige Liste weiter</cell></row>
 <row><cell><code>\begin{enumerate}[label=\alph*)]</code></cell><cell><code>&lt;list type="alpha"&gt;&lt;item&gt;a&lt;/item&gt;&lt;/list&gt;</code></cell><cell><code>type="roman"</code>: i), ii)</cell></row>
 <row><cell><code>\begin{description}<br/>\item[Begriff] …</code></cell><cell><code>&lt;list type="terms"&gt;<br/>&lt;item term="Begriff"&gt;Erklärung&lt;/item&gt;&lt;/list&gt;</code></cell><cell>mit Auszeichnungen: <code>&lt;item&gt;&lt;term&gt;&lt;em&gt;Begriff&lt;/em&gt;&lt;/term&gt; Erklärung&lt;/item&gt;</code></cell></row>
+<row><cell><code>\begin{description}[font=\normalfont]<br/>\item[Begriff] …</code></cell><cell><code>&lt;list type="terms" bold="no"&gt;<br/>&lt;item term="Begriff"&gt;Erklärung&lt;/item&gt;&lt;/list&gt;</code></cell><cell>Begriffe nicht fett</cell></row>
 <row><cell><code>\begin{itemize}[…,nosep]</code></cell><cell><code>&lt;list type="plain" compact="yes"&gt;<br/>&lt;item&gt;ohne Zeichen&lt;/item&gt;&lt;/list&gt;</code></cell><cell><code>plain</code>: ohne Zeichen; <code>compact</code>: ohne Abstand</cell></row>
 </table>
 </textunit>

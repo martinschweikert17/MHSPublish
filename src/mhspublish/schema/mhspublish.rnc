@@ -95,6 +95,7 @@ e.terms =
   element list {
     attribute type { "terms" },
     attribute compact { "yes" | "no" }?,
+    attribute bold { "yes" | "no" }?,
     limits,
     e.termitem+
   }

@@ -422,7 +422,8 @@ class _Writer:
 
     def _el_list(self, el, ctx):
         kind = el.get("type", "bullet")
-        classes = [c for c, on in (("plain", kind == "plain"), ("compact", el.get("compact") == "yes")) if on]
+        classes = [c for c, on in (("plain", kind == "plain"), ("compact", el.get("compact") == "yes"),
+                                  ("light", el.get("bold") == "no")) if on]
         attributes = f' class="{" ".join(classes)}"' if classes else ""
         items = list(el)
         if kind == "terms":

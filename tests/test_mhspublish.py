@@ -866,6 +866,9 @@ class Schema(Base):
                     if (tag, name) == ("item", "term") or (tag, value) == ("list", "terms"):
                         continue
                     extra = {"type": "number"} if tag == "list" and name in ("start", "continue") else {}
+                    if name == "bold":
+                        variants.append(f'<list type="terms" bold="{value}"><item term="a">b</item></list>')
+                        continue
                     variants.append(self.instance(tag, **{name: value}, **extra))
             if tag == "list":
                 variants.append('<list type="terms"><item term="a">b</item></list>')
@@ -888,7 +891,7 @@ class Schema(Base):
     def test_schema_rejects(self):
         files = []
         for i, body in enumerate(["<hedding/>", "<textunit>a</textunit>", '<p only="pfd">x</p>', '<list start="3"><item/></list>',
-                                  '<list><item term="a"/></list>', '<list><item><term>a</term></item></list>', '<list type="terms"><item/></list>',
+                                  '<list><item term="a"/></list>', '<list bold="no"><item/></list>', '<list><item><term>a</term></item></list>', '<list type="terms"><item/></list>',
                                   '<list type="terms"><item term="a"><term>b</term></item></list>',
                                   '<list type="terms"><item>x <term>b</term></item></list>', "<table><caption/></table>", "<ref/>", "<list>x</list>",
                                   '<fn>a<fn>b</fn></fn>', '<textunit id="ä"><title/></textunit>',
@@ -1040,7 +1043,9 @@ class Web(Base):
                 (r"<tex>\vspace{1cm}</tex>a", "<p>a</p>"),
                 ('<list type="terms"><item term="a">b</item></list>', "<dl>\n<dt>a</dt>\n<dd>b</dd>\n</dl>"),
                 ('<list type="terms"><item>\n <term><quote>a</quote> <em>x</em></term>\n b</item></list>',
-                 "<dl>\n<dt>„a“ <em>x</em></dt>\n<dd>b</dd>\n</dl>")]:
+                 "<dl>\n<dt>„a“ <em>x</em></dt>\n<dd>b</dd>\n</dl>"),
+                ('<list type="terms" bold="no"><item term="a">b</item></list>',
+                 '<dl class="light">\n<dt>a</dt>\n<dd>b</dd>\n</dl>')]:
             self.assertEqual(self.html(xml), html)
         self.assertEqual(self.html("<quote>a</quote>", lang="en", attrs='type="article" lang="en"'), "<p>“a”</p>")
 

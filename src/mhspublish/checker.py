@@ -143,6 +143,8 @@ class _Checker:
             for name in ("start", "continue"):
                 if name in el.attrib:
                     self.error(el, f"„{name}“ ist nur bei nummerierten Listen sinnvoll.")
+        if el.tag == "list" and "bold" in el.attrib and el.get("type") != "terms":
+            self.error(el, "„bold“ ist nur in <list type=\"terms\"> möglich.")
         if el.tag == "item":
             terms = el.getparent().get("type") == "terms"
             found = el.findall("term")

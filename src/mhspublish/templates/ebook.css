@@ -47,6 +47,7 @@ li ul, li ol { margin-bottom: 0; }
 ul.plain { list-style-type: none; margin-left: 1.5em; text-indent: -1em; }
 .compact li { margin-bottom: 0; }
 dt { font-weight: bold; margin-top: 0.5em; }
+dl.light dt { font-weight: normal; }
 dd { margin: 0 0 0.3em 2em; }
 
 /* Im Text */

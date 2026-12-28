@@ -129,6 +129,7 @@ ATTRIBUTES = {
                  "terms Begriffe mit <item term=\"…\">",
     "list.continue": "yes: zählt die vorige Liste weiter",
     "list.compact": "yes: ohne Abstand zwischen den Einträgen",
+    "list.bold": "no: Begriffe bei type=\"terms\" nicht fett",
     "list.start": "Nummer des ersten Eintrags",
     "item.term": "der Begriff bei type=\"terms\", reiner Text; mit Auszeichnungen stattdessen <term>…</term> darin",
     "toc.of": "contents (Vorgabe), figures, tables",

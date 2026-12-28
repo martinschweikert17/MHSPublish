@@ -82,7 +82,7 @@ def _element(tag, rule) -> str:
         plain = _define("e.list", "list", [
             f'((attribute type {{ {_choice(_NUMBERED)} }}, {_attribute(tag, "start", None, False)}, '
             f'{_attribute(tag, "continue", spec.YESNO, False)})\n     | attribute type {{ "bullet" | "plain" }}?)',
-            *attributes(("type", "start", "continue")), *limits, "e.item+"])
+            *attributes(("type", "start", "continue", "bold")), *limits, "e.item+"])
         terms = _define("e.terms", "list", [
             'attribute type { "terms" }', *attributes(("type", "start", "continue")), *limits, "e.termitem+"])
         return plain + "\n" + terms

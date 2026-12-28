@@ -607,6 +607,8 @@ class _Writer:
             options.append("nosep")
         if any(i.find("term") is not None or len(i.get("term", "")) > 50 for i in el):
             options.append("style=unboxed")     # lange Begriffe brechen sonst nicht um
+        if el.get("bold") == "no":
+            options.append("font=\\normalfont")
         begin = f"\\begin{{{env}}}" + (f"[{','.join(options)}]" if options else "")
         lines = [begin]
         for item in el:

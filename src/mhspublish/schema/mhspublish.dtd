@@ -67,6 +67,7 @@
   continue (yes | no) #IMPLIED
   compact (yes | no) #IMPLIED
   start NMTOKEN #IMPLIED
+  bold (yes | no) #IMPLIED
   %limits;>
 
 <!ELEMENT item (#PCDATA | Epistle | adloc | anchor | bible | blockquote | born | br | center | cite | code | color | died | divorced | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | married | math | minihead | num | p | pagebreak | person | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | term | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>

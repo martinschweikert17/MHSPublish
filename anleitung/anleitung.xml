@@ -444,6 +444,12 @@ Text dazwischen.
       <item><term><quote>Ich harrte des HERRN</quote> (<version key="L"/>)</term>
         eine einfache Feststellung</item>
     </list>
+    Begriffe sind fett. <code>&lt;list type="terms" bold="no"></code> setzt sie in normaler Schrift; einzelne Wörter
+    kann man dann mit <code>&lt;strong></code> hervorheben:
+    <list type="terms" bold="no">
+      <item><term><quote>Ich harrte des HERRN</quote> (<version key="L"/>):</term>
+        eine <strong>einfache</strong> Feststellung</item>
+    </list>
     In Emacs legt <code>C-l TAB e</code> eine Liste an. Steht der Cursor in einer getippten Aufzählung
     (<code>- a</code>, <code>1. a</code>, <code>a) a</code>, <code>i) a</code>), wandelt die Taste sie in
     eine <code>&lt;list></code> um; tiefer eingerückte Punkte werden zu einer Liste im Punkt davor.
