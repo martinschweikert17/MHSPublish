@@ -83,7 +83,8 @@ ELEMENTS: dict[str, Element] = {
     "list": _e({"item"}, text=False,
                attrs={"type": ("bullet", "plain", "number", "alpha", "roman", "terms"),
                       "continue": YESNO, "compact": YESNO, "start": None}),
-    "item": _e(FLOW, attrs={"term": None}),
+    "item": _e(FLOW | {"term"}, attrs={"term": None}),
+    "term": _e(INLINE - {"fn"}),        # der Begriff, wenn er Auszeichnungen enthält
     "blockquote": _e(FLOW),
     "center": _e(FLOW),
     "right": _e(FLOW),

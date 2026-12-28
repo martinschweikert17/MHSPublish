@@ -853,14 +853,14 @@ class Schema(Base):
         way = {"document": []}          # kürzester Weg vom Dokument zu jedem Element
         queue = ["document"]
         for tag in queue:
-            for child in sorted(spec.ELEMENTS[tag].children - {"include"} - set(way)):
+            for child in sorted(spec.ELEMENTS[tag].children - {"include", "term"} - set(way)):
                 way[child] = [*way[tag], tag]
                 queue.append(child)
         files = []
         dtd = etree.DTD(str(schema.DTD))
         for tag in queue:
             rule = spec.ELEMENTS[tag]
-            variants = [self.instance(tag, "".join(self.instance(c) for c in sorted(rule.children - {"include"})))]
+            variants = [self.instance(tag, "".join(self.instance(c) for c in sorted(rule.children - {"include", "term"})))]
             for name, values in rule.attrs.items():
                 for value in values or [self.FILL.get(name, "x")]:
                     if (tag, name) == ("item", "term") or (tag, value) == ("list", "terms"):
@@ -869,6 +869,9 @@ class Schema(Base):
                     variants.append(self.instance(tag, **{name: value}, **extra))
             if tag == "list":
                 variants.append('<list type="terms"><item term="a">b</item></list>')
+                inner = "".join(self.instance(c) for c in sorted(spec.ELEMENTS["term"].children))
+                variants.append(f'<list type="terms"><item>\n<term>{inner}</term> b<p>c</p></item></list>')
+                variants.append('<list type="terms"><item><term lang="de">a</term> <term lang="en">b</term></item></list>')
             for i, xml in enumerate(variants):
                 for parent in reversed(way[tag]):
                     xml = self.instance(parent, xml)
@@ -885,7 +888,9 @@ class Schema(Base):
     def test_schema_rejects(self):
         files = []
         for i, body in enumerate(["<hedding/>", "<textunit>a</textunit>", '<p only="pfd">x</p>', '<list start="3"><item/></list>',
-                                  '<list><item term="a"/></list>', "<table><caption/></table>", "<ref/>", "<list>x</list>",
+                                  '<list><item term="a"/></list>', '<list><item><term>a</term></item></list>', '<list type="terms"><item/></list>',
+                                  '<list type="terms"><item term="a"><term>b</term></item></list>',
+                                  '<list type="terms"><item>x <term>b</term></item></list>', "<table><caption/></table>", "<ref/>", "<list>x</list>",
                                   '<fn>a<fn>b</fn></fn>', '<textunit id="ä"><title/></textunit>',
                                   '<textunit title="A"><title>B</title></textunit>', '<textunit short="A"><title>B</title></textunit>', '<em color="red"/>']):
             files.append(self.dir / f"{i}.xml")
@@ -1033,7 +1038,9 @@ class Web(Base):
                 ('<p lang="en">a</p><p lang="de">b</p>', "<p>b</p>"),
                 ("<verbatim>\n  a &lt; b\n\n c\n </verbatim>", "<pre>  a &lt; b\n\n c</pre>"),
                 (r"<tex>\vspace{1cm}</tex>a", "<p>a</p>"),
-                ('<list type="terms"><item term="a">b</item></list>', "<dl>\n<dt>a</dt>\n<dd>b</dd>\n</dl>")]:
+                ('<list type="terms"><item term="a">b</item></list>', "<dl>\n<dt>a</dt>\n<dd>b</dd>\n</dl>"),
+                ('<list type="terms"><item>\n <term><quote>a</quote> <em>x</em></term>\n b</item></list>',
+                 "<dl>\n<dt>„a“ <em>x</em></dt>\n<dd>b</dd>\n</dl>")]:
             self.assertEqual(self.html(xml), html)
         self.assertEqual(self.html("<quote>a</quote>", lang="en", attrs='type="article" lang="en"'), "<p>“a”</p>")
 

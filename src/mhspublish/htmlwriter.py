@@ -258,7 +258,7 @@ class _Writer:
     def _raw(self, el, ctx) -> str:
         out = [self._text(el.text, ctx)]
         for child in el:
-            if child.tag not in ("meta", "preamble", "front", "back", "title", "caption"):
+            if child.tag not in ("meta", "preamble", "front", "back", "title", "term", "caption"):
                 handler = getattr(self, "_el_" + child.tag, self._simple)
                 html = handler(child, ctx)
                 if child.tag in spec.INLINE:
@@ -426,7 +426,7 @@ class _Writer:
         attributes = f' class="{" ".join(classes)}"' if classes else ""
         items = list(el)
         if kind == "terms":
-            lines = [f"<dt>{self._text(i.get('term'), ctx)}</dt>\n<dd>{self._cell(i, ctx)}</dd>" for i in items]
+            lines = [f"<dt>{self._term(i, ctx)}</dt>\n<dd>{self._cell(i, ctx)}</dd>" for i in items]
             return f"<dl{attributes}>\n" + "\n".join(lines) + "\n</dl>"
         tag = "ul"
         if kind in ("number", "alpha", "roman"):
@@ -437,6 +437,10 @@ class _Writer:
             attributes += {"alpha": ' type="a"', "roman": ' type="i"'}.get(kind, "")
             attributes += f' start="{start}"' if start != 1 else ""
         return f"<{tag}{attributes}>\n" + "\n".join(f"<li>{self._cell(i, ctx)}</li>" for i in items) + f"\n</{tag}>"
+
+    def _term(self, item, ctx) -> str:
+        term = item.find("term")
+        return self._text(item.get("term"), ctx) if term is None else self._cell(term, ctx)
 
     # --------------------------------------------------------- Tabellen, Bilder
 

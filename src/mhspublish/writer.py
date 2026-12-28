@@ -287,7 +287,7 @@ class _Writer:
         """Gemischter Inhalt mit _PAR und _BRK."""
         out = [self._text(el.text, ctx)]
         for child in el:
-            if child.tag not in ("meta", "preamble", "front", "back", "title", "caption"):
+            if child.tag not in ("meta", "preamble", "front", "back", "title", "term", "caption"):
                 out.append(self.element(child, ctx))
             tail = self._text(child.tail, ctx)
             if child.tag == "br":
@@ -605,15 +605,19 @@ class _Writer:
             options.append(f"start={el.get('start')}")
         if el.get("compact") == "yes":
             options.append("nosep")
+        if any(i.find("term") is not None or len(i.get("term", "")) > 50 for i in el):
+            options.append("style=unboxed")     # lange Begriffe brechen sonst nicht um
         begin = f"\\begin{{{env}}}" + (f"[{','.join(options)}]" if options else "")
         lines = [begin]
         for item in el:
             langs = spec.only_tokens(item)[0]
-            term = ""
-            if item.get("term"):
-                term = self._esc(item.get("term"), ctx)
+            term = self._esc(item.get("term", ""), ctx) + "".join(
+                _wrap_inline(self._inline(t, ctx).strip(), spec.only_tokens(t)[0]) for t in item.findall("term"))
+            if term:
                 term = f"[{{{term}}}]" if "]" in term else f"[{term}]"
             body = self.content(item, replace(ctx, in_arg=True) if langs else ctx)
+            if item.find("term") is not None:
+                body = body.lstrip()
             if not term and re.match(f"(?:{_LINE}[0-9:]+{_LINE})*\\[", body):
                 body = "{}" + body          # sonst hielte LaTeX den Text für eine Marke
             lines.append(_wrap_inline(f"{self._mark(item)}\\item{term} {body}", langs, own_lines=True))

@@ -84,12 +84,13 @@ def _element(tag, rule) -> str:
             f'{_attribute(tag, "continue", spec.YESNO, False)})\n     | attribute type {{ "bullet" | "plain" }}?)',
             *attributes(("type", "start", "continue")), *limits, "e.item+"])
         terms = _define("e.terms", "list", [
-            'attribute type { "terms" }', *attributes(("type", "start", "continue")), *limits, "e.term+"])
+            'attribute type { "terms" }', *attributes(("type", "start", "continue")), *limits, "e.termitem+"])
         return plain + "\n" + terms
     if tag == "item":
-        flow = _mixed(children)
+        flow = _mixed(_refs(rule.children - {"term"}))
         return (_define("e.item", "item", [*limits, flow]) + "\n"
-                + _define("e.term", "item", ["attribute term { text }", *limits, flow]))
+                + _define("e.termitem", "item", [      # der Begriff als Attribut oder als <term>
+                    *limits, f"((attribute term {{ text }}, {flow})\n     | (e.term+, {flow}))"]))
     if tag == "document":
         single = {"meta": "", "preamble": "?", "front": "?", "back": "?"}
         rest = _mixed(_refs(rule.children - set(single)))

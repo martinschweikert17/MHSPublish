@@ -93,6 +93,9 @@ def _explain(err) -> str:
         return "Ein einzelnes & muss als &amp; geschrieben werden."
     if "StartTag: invalid element name" in msg:
         return "Ein einzelnes < muss als &lt; geschrieben werden."
+    if "Unescaped '<' not allowed in attributes" in msg:
+        return ("In Attributen ist < nicht möglich, auch nicht mit \\ davor. Auszeichnungen gehen in einem eigenen Element: "
+                "<title>…</title> in <textunit>, <term>…</term> in <item>. Oder es fehlt ein Anführungszeichen.")
     if "XML declaration allowed only at the start" in msg:
         return "Vor <?xml ...?> darf nichts stehen, auch kein Leerzeichen und keine Leerzeile."
     m = re.search(r"tag mismatch: (\S+) line (\d+) and ([^\s,]+)", msg)

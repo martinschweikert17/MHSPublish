@@ -87,7 +87,7 @@ class _Checker:
             self.error(el, f"In <{el.tag}> darf kein Text direkt stehen.")
         if not rule.raw:
             self._characters(el, texts)
-            if el.tag in spec.INLINE - {"fn", "span"} | {"title", "p", "minihead", "caption", "define"} | set(spec.META):
+            if el.tag in spec.INLINE - {"fn", "span"} | {"title", "term", "p", "minihead", "caption", "define"} | set(spec.META):
                 if any(_BLANK_LINE.search((t or "").strip(_WS)) for t in texts) and rule.text:
                     self.error(el, f"Leerzeile innerhalb von <{el.tag}>: Das Element darf "
                                    "nicht über mehrere Absätze gehen.")
@@ -145,10 +145,17 @@ class _Checker:
                     self.error(el, f"„{name}“ ist nur bei nummerierten Listen sinnvoll.")
         if el.tag == "item":
             terms = el.getparent().get("type") == "terms"
-            if terms and not el.get("term"):
-                self.error(el, "In einer Liste vom Typ terms braucht <item> das Attribut „term“.")
-            if not terms and el.get("term"):
+            found = el.findall("term")
+            if terms and not el.get("term") and not found:
+                self.error(el, "In einer Liste vom Typ terms braucht <item> einen Begriff, im Attribut „term“ oder als "
+                               "<term>…</term>.")
+            if not terms and (el.get("term") or found):
                 self.error(el, "„term“ ist nur in <list type=\"terms\"> möglich.")
+            if found and "term" in el.attrib:
+                self.error(el, "Der Begriff steht entweder im Attribut „term“ oder in <term>, nicht in beiden.")
+            if found and ((el.text or "").strip(_WS) or [c.tag for c in el[:len(found)]] != ["term"] * len(found)
+                          or any((t.tail or "").strip(_WS) for t in found[:-1])):
+                self.error(found[0], "<term> steht am Anfang von <item>, vor der Erklärung.")
         if el.tag == "quote" and sum(1 for a in el.iterancestors("quote", "verse")) >= _MAX_QUOTES:
             self.error(el, f"<quote> ist tiefer als {_MAX_QUOTES}-fach verschachtelt.")
 
@@ -375,6 +382,8 @@ class _Checker:
                     continue
                 inline = value in texts and tag in spec.ELEMENTS[el.tag].children
                 advice = f"bitte in <{tag}> einschließen." if inline else "sind hier nicht möglich."
+                if el.tag == "item" and value == el.get("term"):
+                    advice = f"Im Attribut „term“ ist <{tag}> nicht möglich, bitte stattdessen <term>…</term> verwenden."
                 if el.tag == "textunit" and value == el.get("title"):
                     advice = f"Im Attribut „title“ ist <{tag}> nicht möglich, bitte stattdessen <title>…</title> verwenden."
                 self.error(el, f"{name} Zeichen („{m[0]}“) in <{el.tag}>: {advice}")
@@ -407,6 +416,12 @@ class _Checker:
         if len(titles) != 1:
             self.error(self.root, f"Das Dokument braucht genau einen <title> in <meta> (Fassung {lang}, {target}), "
                                   f"gefunden: {len(titles)}.")
+        for item in self.root.iter("item"):
+            terms = item.findall("term")
+            if terms and self._is_visible(item):
+                count = sum(spec.visible(t, lang, target) for t in terms)
+                if count != 1:
+                    self.error(item, f"<item> braucht genau einen <term> (Fassung {lang}, {target}), gefunden: {count}.")
         self._section(self.root, spec.top_level(self.root) - 1)
 
     def _is_visible(self, el):

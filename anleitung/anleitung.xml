@@ -367,7 +367,7 @@ Die Franzosen sagen <foreign language="fr">c’est la vie</foreign>.
       <row><cell><code>alpha</code></cell><cell>a) b) c)</cell><cell>im E-Book und auf der Webseite a. b. c.</cell></row>
       <row><cell><code>roman</code></cell><cell>i) ii) iii)</cell><cell>im E-Book und auf der Webseite i. ii. iii.</cell></row>
       <row><cell><code>plain</code></cell><cell>keines</cell><cell>Folgezeilen sind eingerückt</cell></row>
-      <row><cell><code>terms</code></cell><cell>der Begriff</cell><cell>Begriffe mit Erklärung; der Begriff steht in <code>&lt;item term="…"></code></cell></row>
+      <row><cell><code>terms</code></cell><cell>der Begriff</cell><cell>Begriffe mit Erklärung; der Begriff steht in <code>&lt;item term="…"></code> oder in <code>&lt;term></code></cell></row>
     </table>
     Ein Beispiel:
     <verbatim><![CDATA[
@@ -429,6 +429,20 @@ Text dazwischen.
         <code>roman</code>.</item>
       <item><code>continue="yes"</code> zählt die vorige Liste weiter, auch wenn Text dazwischen steht;
         ebenfalls nur bei diesen drei.</item>
+    </list>
+    In Attributen lässt XML keine Elemente zu. Enthält ein Begriff Auszeichnungen, etwa ein Zitat, steht er
+    deshalb nicht in <code>term="…"</code>, sondern als <code>&lt;term></code> am Anfang von
+    <code>&lt;item></code>; dahinter folgt die Erklärung:
+    <verbatim><![CDATA[
+<list type="terms">
+  <item><term><quote>Ich harrte des HERRN</quote> (<version key="L"/>)</term>
+    eine einfache Feststellung</item>
+</list>
+]]></verbatim>
+    ergibt:
+    <list type="terms">
+      <item><term><quote>Ich harrte des HERRN</quote> (<version key="L"/>)</term>
+        eine einfache Feststellung</item>
     </list>
     In Emacs legt <code>C-l TAB e</code> eine Liste an. Steht der Cursor in einer getippten Aufzählung
     (<code>- a</code>, <code>1. a</code>, <code>a) a</code>, <code>i) a</code>), wandelt die Taste sie in

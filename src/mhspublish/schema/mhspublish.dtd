@@ -69,9 +69,13 @@
   start NMTOKEN #IMPLIED
   %limits;>
 
-<!ELEMENT item (#PCDATA | Epistle | adloc | anchor | bible | blockquote | born | br | center | cite | code | color | died | divorced | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | married | math | minihead | num | p | pagebreak | person | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
+<!ELEMENT item (#PCDATA | Epistle | adloc | anchor | bible | blockquote | born | br | center | cite | code | color | died | divorced | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | married | math | minihead | num | p | pagebreak | person | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | term | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>
 <!ATTLIST item
   term CDATA #IMPLIED
+  %limits;>
+
+<!ELEMENT term (#PCDATA | Epistle | adloc | anchor | bible | born | br | cite | code | color | died | divorced | ellipsis | em | epistle | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | married | math | num | person | quote | ref | sc | span | strong | strongno | sub | sup | tex | thin | translit | use | version | vn | yhwh)*>
+<!ATTLIST term
   %limits;>
 
 <!ELEMENT blockquote (#PCDATA | Epistle | adloc | anchor | bible | blockquote | born | br | center | cite | code | color | died | divorced | ellipsis | em | epistle | figure | fn | foreign | frohbotschaftdativ | frohbotschaftnominativ | greek | hebrew | heiden | hl | hyphen | index | link | list | married | math | minihead | num | p | pagebreak | person | printversions | quote | ref | right | rule | sc | span | strong | strongno | sub | sup | table | tex | thin | toc | translit | use | verbatim | verse | version | vn | yhwh)*>

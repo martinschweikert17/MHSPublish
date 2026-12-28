@@ -96,7 +96,7 @@ e.terms =
     attribute type { "terms" },
     attribute compact { "yes" | "no" }?,
     limits,
-    e.term+
+    e.termitem+
   }
 
 e.item =
@@ -105,11 +105,17 @@ e.item =
     (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.born | e.br | e.center | e.cite | e.code | e.color | e.died | e.divorced | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.married | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printversions | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
   }
 
-e.term =
+e.termitem =
   element item {
-    attribute term { text },
     limits,
-    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.born | e.br | e.center | e.cite | e.code | e.color | e.died | e.divorced | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.married | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printversions | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*
+    ((attribute term { text }, (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.born | e.br | e.center | e.cite | e.code | e.color | e.died | e.divorced | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.married | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printversions | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*)
+     | (e.term+, (text | e.Epistle | e.adloc | e.anchor | e.bible | e.blockquote | e.born | e.br | e.center | e.cite | e.code | e.color | e.died | e.divorced | e.ellipsis | e.em | e.epistle | e.figure | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.list | e.terms | e.married | e.math | e.minihead | e.num | e.p | e.pagebreak | e.person | e.printversions | e.quote | e.ref | e.right | e.rule | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.table | e.tex | e.thin | e.toc | e.translit | e.use | e.verbatim | e.verse | e.version | e.vn | e.yhwh)*))
+  }
+
+e.term =
+  element term {
+    limits,
+    (text | e.Epistle | e.adloc | e.anchor | e.bible | e.born | e.br | e.cite | e.code | e.color | e.died | e.divorced | e.ellipsis | e.em | e.epistle | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.married | e.math | e.num | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }
 
 e.blockquote =
