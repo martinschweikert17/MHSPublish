@@ -86,14 +86,17 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
           Hauptsprache enthält. Dateiname und Titel folgen dem Unterverzeichnis, bis man sie ändert.</item>
         <item term="Öffnen …">nimmt eine vorhandene XML-Datei und fragt, ob sie in die Liste der bekannten
           Projekte soll.</item>
-        <item term="Wählen …">zeigt die bekannten Projekte.</item>
+        <item term="Wählen">zeigt die bekannten Projekte als Untermenü.</item>
         <item term="Verwalten …">nimmt Projekte aus der Liste; die Dateien bleiben.</item>
       </list>
-      Die XML-Datei geht dabei gleich im Editor auf. <strong>Transformation</strong> erzeugt die angekreuzten
+      Die XML-Datei geht dabei gleich im Editor auf. <strong>Transformieren</strong> erzeugt die angekreuzten
       Formate in den angekreuzten Sprachen und zeigt danach die Ergebnisse. Die Kästchen merkt sich das Programm
       für jedes Projekt. Umgewandelt wird, was gespeichert ist; im Editor also zuerst speichern.
       <strong>Nur prüfen</strong> sucht Fehler, ohne etwas zu schreiben. <strong>Manuell geänderte .tex
       ersetzen</strong> gilt nur für den nächsten Lauf (<ref to="feinschliff"/>).
+
+      Fehlermeldungen nennen Datei und Zeile. Diese Stellen sind in der Ausgabe unterstrichen; ein Klick darauf
+      öffnet die Datei im Editor bei dieser Zeile, auch bei eingebundenen Dateien.
 
       Verzeichnis für neue Projekte, Editor und Viewer stehen unter <strong>Konfiguration</strong>.
     </textunit>

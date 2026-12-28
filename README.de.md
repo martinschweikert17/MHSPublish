@@ -70,10 +70,12 @@ Fehlerausgabe umgeleitet, erscheint nichts.
 `mhspublish --gui` öffnet ein Fenster (braucht `python3-tk`; im Binary ist es enthalten):
 
 - **Projekte:** „Neu …“ legt Unterverzeichnis und XML-Datei mit Gerüst an, „Öffnen …“ nimmt eine vorhandene Datei,
-  „Wählen …“ zeigt die bekannten Projekte, „Verwalten …“ nimmt sie aus der Liste (die Dateien bleiben).
-- **Transformation:** erzeugt die angekreuzten Formate in den angekreuzten Sprachen. Die Kästchen merkt sich das
+  „Wählen“ zeigt die bekannten Projekte, „Verwalten …“ nimmt sie aus der Liste (die Dateien bleiben).
+- **Transformieren** erzeugt die angekreuzten Formate in den angekreuzten Sprachen. Die Kästchen merkt sich das
   Programm je Projekt. „Nur prüfen“ entspricht `--check`, „Warnungen ausblenden“ `--nowarnings`, „Manuell geänderte
   .tex ersetzen“ `--force` (nur für den nächsten Lauf).
+- **Fehler:** Ein Klick auf `datei.xml:18` in der Ausgabe öffnet die Datei im Editor bei dieser Zeile (Emacs, vi,
+  nano, gedit, xed, Geany, Kate, VS Code, PyCharm; andere Editoren öffnen nur die Datei).
 - **Konfiguration:** Verzeichnis für neue Projekte, Editor und Viewer. Alles steht in `~/.config/mhspublish/gui.ini`.
 
 Voreingestellter Editor ist `emacsclient -n -a emacs`: Eine offene Datei holt er nach vorn, statt sie zweimal zu

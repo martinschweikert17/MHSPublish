@@ -17,6 +17,15 @@ TYPES = {"Artikel": "article", "Buch": "book", "Report": "report"}
 VIEWERS = {"pdf": "okular", "html": "xdg-open", "epub": "ebook-viewer"}
 EDITOR = "emacsclient -n -a emacs"
 
+# Wie ein Editor zu einer Zeile springt
+_JUMP = {**dict.fromkeys("emacsclient emacs vi vim gvim nvim nano gedit xed pluma geany".split(), ["+{line}", "{file}"]),
+         "kate": ["-l", "{line}", "{file}"], "code": ["-g", "{file}:{line}"], "codium": ["-g", "{file}:{line}"],
+         "pycharm": ["--line", "{line}", "{file}"]}
+
+# Stellen in der Ausgabe: „a.xml:18: …“, „a.xml, bei Zeile 18: …“ und dahinter „(a.tex:182)“
+_PLACE = re.compile(r"^\s*(?:Hinweis: )?(?P<all>(?P<file>[^:\n]+\.xml)(?::|, bei Zeile )(?P<line>\d+))"
+                    r"|\((?P<all2>(?P<file2>[^():\n]+\.tex):(?P<line2>\d+))\)")
+
 
 def config_file() -> Path:
     return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "mhspublish" / "gui.ini"
@@ -180,14 +189,30 @@ def problem(command: str) -> str:
     return "" if shutil.which(os.path.expanduser(words[0])) else f"„{words[0]}“ gibt es hier nicht."
 
 
-def launch(command: str, file: Path) -> subprocess.Popen:
-    """COMMAND mit der Datei starten, unabhängig von diesem Programm."""
+def places(text: str, directory: Path) -> list[tuple[int, int, Path, int]]:
+    """Die Stellen in einer Zeile der Ausgabe als (Anfang, Ende, Datei, Zeile); nur vorhandene Dateien."""
+    found = []
+    for m in _PLACE.finditer(text):
+        n = "" if m["all"] else "2"
+        file = directory / m["file" + n]
+        if file.is_file():
+            found.append((*m.span("all" + n), file, int(m["line" + n])))
+    return found
+
+
+def can_jump(command: str) -> bool:
+    return not problem(command) and Path(shlex.split(command)[0]).name in _JUMP
+
+
+def launch(command: str, file: Path, line: int | None = None) -> subprocess.Popen:
+    """COMMAND mit der Datei starten, unabhängig von diesem Programm; Editoren, die es können, bei LINE."""
     if text := problem(command):
         raise ValueError(f"{text} (Konfiguration → Einstellungen)")
     words = shlex.split(command)
     words[0] = os.path.expanduser(words[0])
+    jump = _JUMP[Path(words[0]).name] if line and can_jump(command) else ["{file}"]
     try:
-        return subprocess.Popen([*words, str(file)], env=environment(), start_new_session=True, cwd=file.parent,
+        return subprocess.Popen([*words, *(a.format(file=file, line=line) for a in jump)], env=environment(), start_new_session=True, cwd=file.parent,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError as err:
         raise ValueError(f"{words[0]} lässt sich nicht starten: {err.strerror}") from None

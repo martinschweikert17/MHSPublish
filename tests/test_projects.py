@@ -60,6 +60,33 @@ class ProjectsTest(unittest.TestCase):
         p.nowarnings = True
         self.assertEqual(projects.runs(p, ["de"], check=True), [([x, "--check", "--nowarnings"], [])])
 
+    def test_places(self):
+        (self.dir / "ka pitel").mkdir()
+        for name in ("h.xml", "h.tex", "ka pitel/a.xml"):
+            (self.dir / name).touch()
+        for text, expected in (
+                ("ka pitel/a.xml:3: Unbekanntes Element <falsch>.", [("ka pitel/a.xml:3", "ka pitel/a.xml", 3)]),
+                ("h.xml:2: Warnung: <x> ist leer.", [("h.xml:2", "h.xml", 2)]),
+                ("Hinweis: h.xml:12: fehlt", [("h.xml:12", "h.xml", 12)]),
+                ("  h.xml, bei Zeile 5: Undefined \\foo (h.tex:182)",
+                 [("h.xml, bei Zeile 5", "h.xml", 5), ("h.tex:182", "h.tex", 182)]),
+                ("  Präambel: Fehler (h.tex:7)", [("h.tex:7", "h.tex", 7)]),
+                ("fehlt.xml:3: x", []), ("h.tex geschrieben (de und en).", []), ("LaTeX, 1. Durchgang", [])):
+            found = [(text[a:b], str(f.relative_to(self.dir)), n) for a, b, f, n in projects.places(text, self.dir)]
+            self.assertEqual(found, expected)
+
+    def test_launch_at_line(self):
+        editor, file = self.dir / "vim", self.dir / "a b.xml"
+        editor.write_text('#!/bin/sh\nprintf "%s|" "$@" > "$0.out"\n')
+        editor.chmod(0o755)
+        for name, line, expected in (("vim", 7, f"-x|+7|{file}|"), ("vim", None, f"-x|{file}|"),
+                                     ("kate", 7, f"-x|-l|7|{file}|"), ("code", 7, f"-x|-g|{file}:7|"),
+                                     ("anderer", 7, f"-x|{file}|")):
+            program = editor.rename(self.dir / name) if not (self.dir / name).exists() else self.dir / name
+            editor = program
+            projects.launch(f"{program} -x", file, line).wait()
+            self.assertEqual((self.dir / f"{name}.out").read_text(), expected)
+
     def test_problem(self):
         self.assertEqual(projects.problem("sh -c"), "")
         for command in ("", "'offen", "gibt-es-nicht -n"):

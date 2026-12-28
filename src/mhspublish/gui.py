@@ -64,7 +64,7 @@ class App:
         self.menus = {}
         for title, items in {
             "Projekte": (("Neu …", self.new, "Ctrl+N"), ("Öffnen …", self.open, "Ctrl+O"),
-                         ("Wählen …", self.choose, "Ctrl+W"), ("Verwalten …", self.manage, ""), None,
+                         ("Wählen", None, ""), ("Verwalten …", self.manage, ""), None,
                          ("Beenden", self.quit, "Ctrl+Q")),
             "Konfiguration": (("Einstellungen …", self.configure, ""),),
             "Hilfe": (("Spickzettel", self.cheat_sheet, ""), ("Hilfe zu einem Element …", self.explain, "F1"), None,
@@ -76,6 +76,10 @@ class App:
                     menu.add_separator()
                     continue
                 label, command, key = item
+                if command is None:         # die bekannten Projekte, bei jedem Aufklappen neu
+                    self.known = tk.Menu(menu, tearoff=False, postcommand=self._fill_known)
+                    menu.add_cascade(label=label, menu=self.known)
+                    continue
                 menu.add_command(label=label, command=command, accelerator=key.replace("Ctrl", "Strg"))
                 if key:
                     sequence = f"<Control-{key[-1].lower()}>" if "+" in key else f"<{key}>"
@@ -120,7 +124,7 @@ class App:
 
         buttons = ttk.Frame(page)
         buttons.grid(sticky="ew", pady=(14, 0))
-        self.go = ttk.Button(buttons, text="Transformation", style="Go.TButton", command=self.transform)
+        self.go = ttk.Button(buttons, text="Transformieren", style="Go.TButton", command=self.transform)
         self.check = ttk.Button(buttons, text="Nur prüfen", command=lambda: self.transform(check=True))
         self.stop = ttk.Button(buttons, text="Abbrechen", command=self.cancel)
         for button in (self.go, self.check, self.stop):
@@ -133,6 +137,11 @@ class App:
 
         self.output = _text(page, wrap="word", height=10)
         self.output.master.grid(row=4, sticky="nsew", pady=(10, 0))
+        self.output.tag_configure("place", foreground="#24566f", underline=True)
+        self.output.tag_raise("sel")
+        self.output.tag_bind("place", "<Enter>", lambda e: self.output.configure(cursor="hand2"))
+        self.output.tag_bind("place", "<Leave>", lambda e: self.output.configure(cursor="xterm"))
+        self.output.tag_bind("place", "<ButtonRelease-1>", self._jump)
 
         foot = ttk.Frame(page)
         foot.grid(row=5, sticky="ew", pady=(8, 0))
@@ -254,29 +263,27 @@ class App:
         self.select(project)
         self.open_editor()
 
-    def choose(self) -> None:
-        if self._idle():
-            ListDialog(self, "Projekt wählen", "Wählen", self._chosen)
+    def _fill_known(self) -> None:
+        self.known.delete(0, "end")
+        known = self.settings.known()
+        names = [p.name for p in known]
+        for p in known:
+            label = p.name if names.count(p.name) == 1 else f"{p.name}  ({_short(p.file.parent)})"
+            if p.file.is_file():
+                mark = "●" if self.project and p.file == self.project.file else ""
+                self.known.add_command(label=label, accelerator=mark, command=lambda p=p: self.choose(p))
+            else:
+                self.known.add_command(label=f"{label}  – Datei fehlt", state="disabled")
+        if not known:
+            self.known.add_command(label="Noch keine Projekte", state="disabled")
 
-    def _chosen(self, files: list[Path]) -> bool:
-        if not files:
-            return False
-        if not files[0].is_file():
-            _error(self.root, f"Die Datei gibt es nicht mehr:\n{files[0]}\n\n"
-                              "Aus der Liste nehmen: Projekte → Verwalten.")
-            return False
-        self.select(self.settings.project(files[0]))
-        self.open_editor()
-        return True
+    def choose(self, project: projects.Project) -> None:
+        if self._idle():
+            self.select(project)
+            self.open_editor()
 
     def manage(self) -> None:
-        ListDialog(self, "Projekte verwalten", "Aus Liste entfernen", self._removed, many=True)
-
-    def _removed(self, files: list[Path]) -> bool:
-        for file in files:
-            self.settings.forget(file)
-        self._save()
-        return False                        # Fenster bleibt offen
+        ManageDialog(self)
 
     def open_editor(self) -> None:
         if not self.project:
@@ -394,10 +401,33 @@ class App:
     def _write(self, text: str) -> None:
         at_end = self.output.yview()[1] >= 0.999        # wer zurückgeblättert hat, bleibt dort
         self.output.configure(state="normal")
+        first = int(self.output.index("end-1c").split(".")[0])
         self.output.insert("end", text)
+        # die erste Zeile kann schon halb dagestanden haben
+        for row, line in enumerate(self.output.get(f"{first}.0", "end-1c").split("\n"), first):
+            self.output.tag_remove("place", f"{row}.0", f"{row}.end")
+            for start, end, *_ in self._places(line):
+                self.output.tag_add("place", f"{row}.{start}", f"{row}.{end}")
         self.output.configure(state="disabled")
         if at_end:
             self.output.see("end")
+
+    def _places(self, line: str) -> list:
+        return projects.places(line, self.project.file.parent) if self.project else []
+
+    def _jump(self, event) -> None:
+        """Klick auf eine Stelle in der Ausgabe: Datei im Editor bei dieser Zeile öffnen."""
+        if self.output.tag_ranges("sel"):
+            return                          # es wurde nur Text markiert
+        row, column = map(int, self.output.index(f"@{event.x},{event.y}").split("."))
+        for start, end, file, line in self._places(self.output.get(f"{row}.0", f"{row}.end")):
+            if start <= column < end:
+                try:
+                    projects.launch(self.settings.editor, file, line)
+                except ValueError as err:
+                    return _error(self.root, err)
+                self._say(f"{file.name}, Zeile {line}" if projects.can_jump(self.settings.editor)
+                          else f"{file.name} geöffnet; die Zeile ist {line}")
 
     def _clear(self) -> None:
         self.output.configure(state="normal")
@@ -541,15 +571,15 @@ class NewDialog:
         self.app.open_editor()
 
 
-class ListDialog:
-    """Liste der bekannten Projekte; ACTION bekommt die gewählten Dateien und sagt, ob das Fenster zugehen soll."""
+class ManageDialog:
+    """Projekte aus der Liste der bekannten nehmen; auch mehrere auf einmal."""
 
-    def __init__(self, app: App, title: str, label: str, action, many: bool = False):
-        self.app, self.action = app, action
-        self.window = w = _dialog(app.root, title, resizable=True)
+    def __init__(self, app: App):
+        self.app = app
+        w = _dialog(app.root, "Projekte verwalten", resizable=True)
         w.body.rowconfigure(0, weight=1)
         w.body.columnconfigure(0, weight=1)
-        self.tree = ttk.Treeview(w.body, columns=("ort",), height=12, selectmode="extended" if many else "browse")
+        self.tree = ttk.Treeview(w.body, columns=("ort",), height=12, selectmode="extended")
         self.tree.heading("#0", text="Projekt", anchor="w")
         self.tree.heading("ort", text="Verzeichnis", anchor="w")
         self.tree.column("#0", width=230)
@@ -560,10 +590,8 @@ class ListDialog:
         bar.grid(row=0, column=1, sticky="ns")
         self.tree.configure(yscrollcommand=bar.set)
         self.fill()
-        if not many:
-            self.tree.bind("<Double-1>", lambda e: self.tree.identify_row(e.y) and self.act())
-            self.tree.bind("<Return>", lambda e: self.act())
-        _buttons(w, (label, self.act), ("Schließen", w.destroy))
+        _buttons(w, ("Aus Liste entfernen", self.remove), ("Schließen", w.destroy))
+        w.unbind("<Return>")                # nicht aus Versehen
         self.tree.focus_set()
 
     def fill(self) -> None:
@@ -574,18 +602,12 @@ class ListDialog:
             row = self.tree.insert("", "end", text=p.name, tags=() if there else ("fehlt",),
                                    values=(_short(p.file.parent) + ("" if there else "  (Datei fehlt)"),))
             self.files[row] = p.file
-        rows = self.tree.get_children()
-        if rows:
-            current = next((r for r in rows if self.files[r] == self.app.settings.last), rows[0])
-            self.tree.selection_set(current)
-            self.tree.focus(current)
-            self.tree.see(current)
 
-    def act(self) -> None:
-        if self.action([self.files[row] for row in self.tree.selection()]):
-            self.window.destroy()
-        else:
-            self.fill()
+    def remove(self) -> None:
+        for row in self.tree.selection():
+            self.app.settings.forget(self.files[row])
+        self.app._save()
+        self.fill()
 
 
 class ConfigDialog:
