@@ -34,6 +34,7 @@ class App:
         self.root = root
         self.settings = settings or projects.Settings()
         self.pages: list[Page] = []
+        self.bible: BibleDialog | None = None
         self.bible_show = "full"            # zuletzt gewählte Ausgabe einer Bibelstelle
         self.events: queue.Queue = queue.Queue()
         self.viewers: dict[Path, subprocess.Popen] = {}
@@ -79,7 +80,8 @@ class App:
                          ("Beenden", self.quit, "Ctrl+Q")),
             "Konfiguration": (("Einstellungen …", self.configure, ""),),
             "Tools": (("Bibelstelle formatieren …", self.scripture, "Ctrl+B"),),
-            "Hilfe": (("Spickzettel", self.cheat_sheet, ""), ("Hilfe zu einem Element …", self.explain, "F1"), None,
+            "Hilfe": (("Anleitung", lambda: self.document("anleitung"), ""),
+                      ("Spickzettel", lambda: self.document("spickzettel"), ""), ("Hilfe zu einem Element …", self.explain, "F1"), None,
                       ("Über …", self.about, "")),
         }.items():
             menu = self.menus[title] = tk.Menu(bar, tearoff=False)
@@ -252,14 +254,17 @@ class App:
         ConfigDialog(self)
 
     def scripture(self) -> None:
-        BibleDialog(self)
+        """Es gibt nur ein solches Fenster; ist es schon offen, kommt es nach vorn."""
+        if self.bible and self.bible.window.winfo_exists():
+            return self.bible.raise_()
+        self.bible = BibleDialog(self)
 
-    def cheat_sheet(self) -> None:
-        # im Binary liegt er bei, sonst im Verzeichnis der Quellen
-        for file in (_HERE / "doku" / "spickzettel_DE.pdf", _HERE.parents[1] / "spickzettel" / "spickzettel_DE.pdf"):
+    def document(self, name: str) -> None:
+        """Anleitung oder Spickzettel: im Binary liegen sie bei, sonst im Verzeichnis der Quellen."""
+        for file in (_HERE / "doku" / f"{name}_DE.pdf", _HERE.parents[1] / name / f"{name}_DE.pdf"):
             if file.is_file():
                 return self.view(file)
-        _error(self.root, "Der Spickzettel ist hier nicht installiert.")
+        _error(self.root, f"{name}_DE.pdf ist hier nicht installiert.")
 
     def explain(self) -> None:
         ElementDialog(self)
@@ -771,11 +776,13 @@ class ConfigDialog:
 
 
 class BibleDialog:
-    """Bibelstelle als <bible/> in die Zwischenablage; dieselbe Abfrage wie C-l TAB s r in Emacs."""
+    """Bibelstelle als <bible/> in die Zwischenablage; dieselbe Abfrage wie C-l TAB s r in Emacs.
+
+    Ein eigenes Fenster neben dem Hauptfenster, das man beim Schreiben offen lassen kann."""
 
     def __init__(self, app: App):
         self.app = app
-        self.window = w = _dialog(app.root, "Bibelstelle formatieren")
+        self.window = w = _dialog(app.root, "Bibelstelle formatieren", modal=False)
         self.place, self.kind = tk.StringVar(), tk.StringVar(value=app.bible_show)
         self.index = tk.BooleanVar(value=True)
         self.entry = _entry_row(w, 0, "Bibelstelle", self.place)
@@ -800,6 +807,12 @@ class BibleDialog:
         _buttons(w, ("In Zwischenablage", self.copy), ("Schließen", w.destroy))
         self.show()
         self.entry.focus_set()
+
+    def raise_(self) -> None:
+        self.window.deiconify()
+        self.window.lift()
+        self.entry.selection_range(0, "end")
+        self.entry.focus_force()
 
     def move(self, step: int) -> None:
         kinds = list(stelle.SHOW)
@@ -947,11 +960,13 @@ def _text(parent, **options) -> tk.Text:
     return text
 
 
-def _dialog(parent, title: str, resizable: bool = False) -> tk.Toplevel:
+def _dialog(parent, title: str, resizable: bool = False, modal: bool = True) -> tk.Toplevel:
+    """Dialog über dem Hauptfenster; modal=False: ein selbständiges Fenster, das nichts blockiert."""
     window = tk.Toplevel(parent, background=parent["background"])
     window.withdraw()                       # erst zeigen, wenn alles darin ist
     window.title(title)
-    window.transient(parent)
+    if modal:
+        window.transient(parent)
     window.resizable(resizable, resizable)
     window.body = ttk.Frame(window, padding=(16, 16, 16, 8))
     window.body.pack(fill="both", expand=True)
@@ -965,8 +980,9 @@ def _dialog(parent, title: str, resizable: bool = False) -> tk.Toplevel:
         y = parent.winfo_rooty() + 40
         window.geometry(f"+{max(x, 0)}+{max(y, 0)}")
         window.deiconify()
-        window.wait_visibility()
-        window.grab_set()
+        if modal:
+            window.wait_visibility()
+            window.grab_set()
     window.after(1, show)                   # nicht after_idle: darin zeigt Tk kein Fenster an
     return window
 

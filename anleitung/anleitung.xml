@@ -109,9 +109,11 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       <strong>Tools → Bibelstelle formatieren …</strong> (<code>Strg+B</code>) macht aus einer Stelle, wie man sie
       schreibt, etwa <code>Joh 3,16</code>, das fertige <code>&lt;bible/></code> und legt es in die Zwischenablage. Die
       Ausgabeart wählen die Pfeiltasten oder ein Klick; ohne Kreuz bei <strong>Index</strong> kommt die Stelle nicht ins
-      Register. Die Zwischenablage gilt, solange das Programm offen ist.
+      Register. Das Fenster ist selbständig und kann beim Arbeiten offen bleiben. Die Zwischenablage gilt, solange das
+      Programm offen ist.
 
-      Verzeichnis für neue Projekte, Editor und Viewer stehen unter <strong>Konfiguration</strong>.
+      Verzeichnis für neue Projekte, Editor und Viewer stehen unter <strong>Konfiguration</strong>, diese Anleitung und
+      der Spickzettel unter <strong>Hilfe</strong>.
     </textunit>
   </textunit>
 
