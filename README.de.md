@@ -306,7 +306,7 @@ in das Element hinein. Das Untermenü ist nur in MHSPublish-Dokumenten wählbar.
 | `C-l TAB ,` | `<thin/>`, schmales Leerzeichen; in einer Region wie `z. B.` ersetzt es die Leerzeichen, in einer größeren jedes `\,` |
 | `C-l TAB y` | `<yhwh/>`; fragt Fall und Schreibung ab |
 | `C-l TAB b` | deutsche und englische Fassung, nummeriert (siehe unten) |
-| `C-l TAB s r` | Bibelstelle `<bible/>`, aus der Region oder aus einem Dialog |
+| `C-l TAB s r` | Bibelstelle `<bible/>`, aus der Region oder eingegeben; die Ausgabeart wählen ↑/↓ oder ein Mausklick, `M-i` schaltet den Registereintrag ab (`index="no"`), `TAB` ergänzt Buchkürzel |
 | `C-l TAB s p` | Bibeltext `<verse>`, nachgeschlagen mit `lookupbv`: ein Vers oder mehrere Verse eines Kapitels |
 | `C-l TAB h s`, `h u`, `h d` | Überschrift auf derselben Ebene, eine höher, eine tiefer |
 | `C-l TAB C-b` | Banner aus großen Buchstaben als Kommentar über die Überschrift am Cursor (braucht `latexbanner`); mit `C-u` davor wird nach der Ebene gefragt |
