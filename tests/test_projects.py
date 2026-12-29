@@ -17,17 +17,25 @@ class ProjectsTest(unittest.TestCase):
         s = projects.Settings(self.dir / "neu" / "gui.ini")
         self.assertEqual((s.editor, s.known()), (projects.EDITOR, []))
         p = s.project(self.dir / "50% [Ps] ü.xml")
-        self.assertEqual((p.formats, p.langs, p.show), (["pdf"], [], True))
+        self.assertEqual((p.format, p.lang, p.show), ("pdf", "", True))
         self.assertEqual(p.name, "50% [Ps] ü")
         p.title = "Ps 40: 50% „Warten“"
         self.assertEqual(p.name, p.title)
-        p.known, p.formats, p.langs, p.show, p.nowarnings = True, ["html", "epub"], ["en"], False, True
-        s.project(self.dir / "unbekannt.xml").formats = []
+        p.known, p.format, p.lang, p.show, p.nowarnings = True, "epub", "en", False, True
+        s.project(self.dir / "unbekannt.xml")
         s.last, s.editor, s.viewers["pdf"] = p.file, "vi %s", "evince"
         s.save()
         t = projects.Settings(s.path)
         self.assertEqual((t.projects, t.last, t.editor, t.viewers), (s.projects, s.last, s.editor, s.viewers))
         self.assertEqual(t.known(), [p])
+
+    def test_old_settings(self):
+        """Früher waren mehrere Formate und Sprachen möglich."""
+        ini = self.dir / "gui.ini"
+        ini.write_text("[Projekt 1]\ndatei = /a.xml\nformate = html epub\nsprachen = en\n"
+                       "[Projekt 2]\ndatei = /b.xml\nformate =\nsprachen =\n", encoding="utf-8")
+        self.assertEqual([(p.format, p.lang) for p in projects.Settings(ini).projects.values()],
+                         [("html", "en"), ("pdf", "")])
 
     def test_forget(self):
         s = projects.Settings(self.dir / "gui.ini")
@@ -62,15 +70,13 @@ class ProjectsTest(unittest.TestCase):
                 projects.create(self.dir, folder, wrong, "book", "de", title)
         self.assertFalse((self.dir / "neu").exists())
 
-    def test_runs(self):
-        p = projects.Project(self.dir / "a.xml", formats=["pdf", "html", "epub"])
+    def test_arguments(self):
+        p = projects.Project(self.dir / "a.xml")
         x = str(p.file)
-        self.assertEqual([r[0] for r in projects.runs(p, ["de", "en"], force=True)], [
-            [x, "--lang", "de", "--html", "--epub"], [x, "--lang", "de", "--force", "--nowarnings"],
-            [x, "--lang", "en", "--html", "--epub", "--nowarnings"], [x, "--lang", "en", "--force", "--nowarnings"]])
-        self.assertEqual(projects.runs(p, ["de"])[0][1], [self.dir / "a_DE.html", self.dir / "a_DE.epub"])
-        p.nowarnings = True
-        self.assertEqual(projects.runs(p, ["de"], check=True), [([x, "--check", "--nowarnings"], [])])
+        self.assertEqual(projects.arguments(p, "de", force=True), [x, "--lang", "de", "--force"])
+        p.format, p.nowarnings = "epub", True
+        self.assertEqual(projects.arguments(p, "en", force=True), [x, "--lang", "en", "--epub", "--nowarnings"])
+        self.assertEqual(projects.arguments(p, "de", check=True), [x, "--check", "--nowarnings"])
 
     def test_places(self):
         (self.dir / "ka pitel").mkdir()

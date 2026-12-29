@@ -35,8 +35,7 @@ class App:
         self.langs: list[str] = []          # Sprachen des Dokuments, die Hauptsprache zuerst
         self.stamp = None                   # Stand der Datei, für den self.langs gilt
         self.run: subprocess.Popen | None = None
-        self.pending: list[tuple[list, list]] = []
-        self.written: list[Path] = []
+        self.target: Path | None = None     # was der laufende Aufruf schreibt
         self.bible_show = "full"            # zuletzt gewählte Ausgabe einer Bibelstelle
         self.busy = self.cancelled = self.checking = False
         self.events: queue.Queue = queue.Queue()
@@ -110,16 +109,15 @@ class App:
 
         options = ttk.Frame(page)
         options.grid(sticky="ew", pady=(14, 0))
-        self.format = {f: tk.BooleanVar() for f in projects.FORMATS}
-        self.lang = {x: tk.BooleanVar() for x in spec.LANGS}
+        self.format, self.lang = tk.StringVar(), tk.StringVar()
         self.show, self.nowarnings, self.force = tk.BooleanVar(), tk.BooleanVar(), tk.BooleanVar()
         self.boxes, self.lang_boxes = [], {}
         ttk.Label(options, text="Format").grid(row=0, column=0, sticky="w", padx=(0, 12))
         for column, f in enumerate(projects.FORMATS, 1):
-            self._box(options, f.upper(), self.format[f]).grid(row=0, column=column, sticky="w", padx=(0, 14))
+            self._radio(options, f.upper(), self.format, f).grid(row=0, column=column, sticky="w", padx=(0, 14))
         ttk.Label(options, text="Sprache").grid(row=1, column=0, sticky="w", padx=(0, 12))
         for column, x in enumerate(spec.LANGS, 1):
-            self.lang_boxes[x] = self._box(options, _LANGS.get(x, x), self.lang[x])
+            self.lang_boxes[x] = self._radio(options, _LANGS.get(x, x), self.lang, x)
             self.lang_boxes[x].grid(row=1, column=column, sticky="w", padx=(0, 14))
         ttk.Separator(options, orient="vertical").grid(row=0, column=5, rowspan=3, sticky="ns", padx=(4, 18))
         for row, (text, var) in enumerate((("Ergebnis anzeigen", self.show),
@@ -160,10 +158,15 @@ class App:
         self.boxes.append(box)
         return box
 
+    def _radio(self, parent, text: str, var, value: str) -> ttk.Radiobutton:
+        button = ttk.Radiobutton(parent, text=text, variable=var, value=value, command=self._remember)
+        self.boxes.append(button)
+        return button
+
     # --------------------------------------------------------------- Projekt
 
     def select(self, project: projects.Project | None) -> None:
-        """Das Projekt mit seinen gemerkten Kästchen anzeigen."""
+        """Das Projekt mit seiner gemerkten Auswahl anzeigen."""
         self.project, self.langs, self.stamp = project, [], None
         self.force.set(False)
         self._clear()
@@ -171,8 +174,7 @@ class App:
         if project:
             self.settings.last = project.file
             self._save()
-            for f, var in self.format.items():
-                var.set(f in project.formats)
+            self.format.set(project.format)
             self.show.set(project.show)
             self.nowarnings.set(project.nowarnings)
         self.show_title()
@@ -209,28 +211,26 @@ class App:
         threading.Thread(target=read, daemon=True).start()
 
     def _show_langs(self) -> None:
-        wanted = self._chosen_langs()
+        self.lang.set(self._chosen_lang())
         for x, box in self.lang_boxes.items():
-            self.lang[x].set(x in wanted)
             box.state(["!disabled" if self.project and not self.busy and (x in self.langs or not self.langs)
                        else "disabled"])
 
-    def _chosen_langs(self) -> list[str]:
-        """Gewählte Sprachen, die es im Dokument gibt; ohne Wahl die Hauptsprache."""
+    def _chosen_lang(self) -> str:
+        """Gewählte Sprache, wenn es sie im Dokument gibt, sonst die Hauptsprache."""
         if not self.project:
-            return []
-        if not self.langs:
-            return self.project.langs
-        return [x for x in self.langs if x in self.project.langs] or self.langs[:1]
+            return ""
+        if self.langs and self.project.lang not in self.langs:
+            return self.langs[0]
+        return self.project.lang or self._main_lang()
 
     def _remember(self) -> None:
         p = self.project
         if not p:
             return
-        p.formats = [f for f, var in self.format.items() if var.get()]
-        # eine Sprache, die gerade nicht im Dokument steht, bleibt gemerkt
-        p.langs = [x for x, var in self.lang.items()
-                   if (var.get() if x in self.langs or not self.langs else x in p.langs)]
+        p.format = self.format.get()
+        if self.lang.get() != self._chosen_lang():      # sonst bliebe eine nur ersatzweise gezeigte Sprache hängen
+            p.lang = self.lang.get()
         p.show, p.nowarnings = self.show.get(), self.nowarnings.get()
         self._save()
 
@@ -312,15 +312,13 @@ class App:
     def transform(self, check: bool = False) -> None:
         if self.busy or not self.project:
             return
-        langs = self._chosen_langs() or [x for x, var in self.lang.items() if var.get()] or [self._main_lang()]
-        if not check and not self.project.formats:
-            return _error(self.root, "Bitte mindestens ein Format ankreuzen.")
-        self.pending = projects.runs(self.project, langs, self.force.get(), check)
-        self.written, self.cancelled, self.busy, self.checking = [], False, True, check
+        lang = self._chosen_lang()
+        self.target = None if check else self.project.output(self.project.format, lang)
+        self.cancelled, self.busy, self.checking = False, True, check
         self._clear()
         self._enable()
         self._say("Wird geprüft …" if check else "Läuft …")
-        self._next()
+        self._start(projects.arguments(self.project, lang, self.force.get(), check))
 
     def _main_lang(self) -> str:
         """Hauptsprache, wenn das Dokument sich (noch) nicht lesen lässt."""
@@ -331,8 +329,7 @@ class App:
         lang = found[1].decode() if found else ""
         return lang if lang in spec.LANGS else spec.LANGS[0]
 
-    def _next(self) -> None:
-        arguments, targets = self.pending.pop(0)
+    def _start(self, arguments: list[str]) -> None:
         try:
             self.run = subprocess.Popen(
                 [*projects.program(), *arguments], cwd=self.project.file.parent, start_new_session=True,
@@ -341,13 +338,13 @@ class App:
         except OSError as err:
             self._write(f"{err}\n")
             return self._finish(1)
-        threading.Thread(target=self._read, args=(self.run, targets), daemon=True).start()
+        threading.Thread(target=self._read, args=(self.run,), daemon=True).start()
 
-    def _read(self, run: subprocess.Popen, targets: list[Path]) -> None:
+    def _read(self, run: subprocess.Popen) -> None:
         decode = codecs.getincrementaldecoder("utf-8")("replace").decode     # ein Zeichen kann geteilt ankommen
         while data := run.stdout.read1(65536):          # nicht zeilenweise: der laufende Schritt soll dastehen
             self.events.put(("text", decode(data)))
-        self.events.put(("end", run.wait(), targets))
+        self.events.put(("end", run.wait()))
 
     def _poll(self) -> None:
         """Was die Threads melden, im Fenster zeigen; tkinter darf nur von hier aus bedient werden."""
@@ -361,19 +358,13 @@ class App:
                         self.langs = data[1]
                         self._show_langs()
                 elif kind == "end":
-                    code, targets = data
-                    if code == 0:
-                        self.written += targets
-                    if code == 0 and self.pending and not self.cancelled:
-                        self._next()
-                    else:
-                        self._finish(code)
+                    self._finish(data[0])
         except queue.Empty:
             pass
         self.root.after(80, self._poll)
 
     def _finish(self, code: int) -> None:
-        self.run, self.pending, self.busy = None, [], False
+        self.run, self.busy = None, False
         self.force.set(False)               # gilt nur für einen Lauf
         self._enable()
         self._show_langs()
@@ -384,9 +375,8 @@ class App:
                         else "Abgebrochen.\n")
         self._say("Abgebrochen" if self.cancelled else "Fehler, siehe Ausgabe" if code else
                   "Geprüft" if self.checking else "Fertig")
-        if code == 0 and not self.cancelled and self.show.get():
-            for file in self.written:
-                self.view(file, again=False)
+        if code == 0 and not self.cancelled and self.target and self.show.get():
+            self.view(self.target, again=False)
 
     def cancel(self) -> None:
         if self.run and self.run.poll() is None:

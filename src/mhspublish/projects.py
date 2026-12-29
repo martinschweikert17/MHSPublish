@@ -7,7 +7,7 @@ import shlex
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from lxml import etree
@@ -35,11 +35,11 @@ def config_file() -> Path:
 
 @dataclass
 class Project:
-    """Ein Dokument und die zuletzt dafür gewählten Kästchen."""
+    """Ein Dokument und die zuletzt dafür getroffene Auswahl."""
     file: Path
     known: bool = False                 # steht in der Liste der bekannten Projekte
-    formats: list[str] = field(default_factory=lambda: ["pdf"])
-    langs: list[str] = field(default_factory=list)      # leer: die Hauptsprache
+    format: str = "pdf"
+    lang: str = ""                      # leer: die Hauptsprache
     show: bool = True
     nowarnings: bool = False
     title: str = ""                     # nur für die Oberfläche, nicht der Titel im Dokument
@@ -85,8 +85,9 @@ class Settings:
                 file = Path(s["datei"])
                 self.projects[file] = Project(
                     file, s.get("bekannt") == "ja",
-                    [f for f in FORMATS if f in s.get("formate", "pdf").split()],
-                    [x for x in spec.LANGS if x in s.get("sprachen", "").split()],
+                    # „formate“ und „sprachen“: früher waren mehrere möglich
+                    _first(FORMATS, s.get("format") or s.get("formate", "")) or "pdf",
+                    _first(spec.LANGS, s.get("sprache") or s.get("sprachen", "")),
                     s.get("anzeigen", "ja") == "ja", s.get("ohne_warnungen") == "ja", s.get("titel", ""))
 
     def save(self) -> None:
@@ -97,8 +98,8 @@ class Settings:
         ini["Viewer"] = self.viewers
         for number, p in enumerate(self.projects.values(), 1):
             ini[f"Projekt {number}"] = {
-                "datei": p.file, "titel": " ".join(p.title.split()), "bekannt": yes[p.known], "formate": " ".join(p.formats),
-                "sprachen": " ".join(p.langs), "anzeigen": yes[p.show], "ohne_warnungen": yes[p.nowarnings]}
+                "datei": p.file, "titel": " ".join(p.title.split()), "bekannt": yes[p.known], "format": p.format,
+                "sprache": p.lang, "anzeigen": yes[p.show], "ohne_warnungen": yes[p.nowarnings]}
         self.path.parent.mkdir(parents=True, exist_ok=True)
         new = self.path.with_suffix(".neu")
         with new.open("w", encoding="utf-8") as f:
@@ -113,11 +114,15 @@ class Settings:
         return sorted((p for p in self.projects.values() if p.known), key=lambda p: (p.name.lower(), str(p.file)))
 
     def forget(self, file: Path) -> None:
-        """Aus der Liste nehmen; Dateien bleiben. Das zuletzt benutzte Projekt behält seine Kästchen."""
+        """Aus der Liste nehmen; Dateien bleiben. Das zuletzt benutzte Projekt behält seine Auswahl."""
         if file == self.last:
             self.projects[file].known = False
         else:
             self.projects.pop(file, None)
+
+
+def _first(known, text: str) -> str:
+    return next((x for x in known if x in text.split()), "")
 
 
 def file_name(name: str) -> str:
@@ -168,20 +173,14 @@ def program() -> list[str]:
     return [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "mhspublish"]
 
 
-def runs(project: Project, langs: list[str], force: bool = False, check: bool = False) -> list[tuple[list, list]]:
-    """Die nötigen Aufrufe als (Argumente, Ergebnisse). E-Book und Webseite zuerst, sie gehen schnell."""
+def arguments(project: Project, lang: str, force: bool = False, check: bool = False) -> list[str]:
+    """Der Aufruf für das gewählte Format in dieser Sprache."""
     quiet = ["--nowarnings"] if project.nowarnings else []
     if check:
-        return [([str(project.file), "--check", *quiet], [])]
-    result = []
-    for lang in langs:
-        for formats in ([f for f in ("html", "epub") if f in project.formats], ["pdf"] if "pdf" in project.formats else []):
-            if formats:
-                options = [f"--{f}" for f in formats if f != "pdf"] + (["--force"] if force and "pdf" in formats else [])
-                # Warnungen gelten für das ganze Dokument, einmal genügt
-                result.append(([str(project.file), "--lang", lang, *options, *(["--nowarnings"] if result else quiet)],
-                               [project.output(f, lang) for f in formats]))
-    return result
+        return [str(project.file), "--check", *quiet]
+    pdf = project.format == "pdf"
+    return [str(project.file), "--lang", lang, *([] if pdf else [f"--{project.format}"]),
+            *(["--force"] if force and pdf else []), *quiet]
 
 
 def environment(**extra) -> dict[str, str]:

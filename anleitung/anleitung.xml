@@ -93,8 +93,8 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       Der Projekttitel gilt nur für die Oberfläche; die XML-Datei ändert er nicht. Ohne Projekttitel steht dort der
       Dateiname.
 
-      Die XML-Datei geht dabei gleich im Editor auf. <strong>Transformieren</strong> erzeugt die angekreuzten
-      Formate in den angekreuzten Sprachen und zeigt danach die Ergebnisse. Die Kästchen merkt sich das Programm
+      Die XML-Datei geht dabei gleich im Editor auf. <strong>Transformieren</strong> erzeugt das
+      gewählte Format in der gewählten Sprache und zeigt danach das Ergebnis. Die Auswahl merkt sich das Programm
       für jedes Projekt. Umgewandelt wird, was gespeichert ist; im Editor also zuerst speichern.
       <strong>Nur prüfen</strong> sucht Fehler, ohne etwas zu schreiben. <strong>Manuell geänderte .tex
       ersetzen</strong> gilt nur für den nächsten Lauf (<ref to="feinschliff"/>).

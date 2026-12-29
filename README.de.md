@@ -72,7 +72,7 @@ Fehlerausgabe umgeleitet, erscheint nichts.
 - **Projekte:** „Neu …“ legt Unterverzeichnis und XML-Datei mit Gerüst an, „Öffnen …“ nimmt eine vorhandene Datei,
   „Wählen“ zeigt die bekannten Projekte, „Verwalten …“ ändert den Projekttitel und nimmt Projekte aus der Liste
   (die Dateien bleiben). Der Projekttitel gilt nur für die Oberfläche, die XML-Datei ändert er nicht.
-- **Transformieren** erzeugt die angekreuzten Formate in den angekreuzten Sprachen. Die Kästchen merkt sich das
+- **Transformieren** erzeugt das gewählte Format in der gewählten Sprache. Die Auswahl merkt sich das
   Programm je Projekt. „Nur prüfen“ entspricht `--check`, „Warnungen ausblenden“ `--nowarnings`, „Manuell geänderte
   .tex ersetzen“ `--force` (nur für den nächsten Lauf).
 - **Fehler:** Ein Klick auf `datei.xml:18` in der Ausgabe öffnet die Datei im Editor bei dieser Zeile (Emacs, vi,
