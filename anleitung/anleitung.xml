@@ -83,12 +83,16 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       Das Menü <strong>Projekte</strong> führt zu den Dokumenten:
       <list type="terms">
         <item term="Neu …">legt ein Unterverzeichnis und darin eine XML-Datei an, die schon Titel, Art und
-          Hauptsprache enthält. Dateiname und Titel folgen dem Unterverzeichnis, bis man sie ändert.</item>
-        <item term="Öffnen …">nimmt eine vorhandene XML-Datei und fragt, ob sie in die Liste der bekannten
-          Projekte soll.</item>
+          Hauptsprache enthält. Dateiname, Projekttitel und Titel des Dokuments folgen dem Unterverzeichnis, bis man
+          sie ändert.</item>
+        <item term="Öffnen …">nimmt eine vorhandene XML-Datei. Vorgeschlagen wird als Projekttitel der Titel des
+          Dokuments; auf Wunsch kommt sie in die Liste der bekannten Projekte.</item>
         <item term="Wählen">zeigt die bekannten Projekte als Untermenü.</item>
-        <item term="Verwalten …">nimmt Projekte aus der Liste; die Dateien bleiben.</item>
+        <item term="Verwalten …">ändert den Projekttitel und nimmt Projekte aus der Liste; die Dateien bleiben.</item>
       </list>
+      Der Projekttitel gilt nur für die Oberfläche; die XML-Datei ändert er nicht. Ohne Projekttitel steht dort der
+      Dateiname.
+
       Die XML-Datei geht dabei gleich im Editor auf. <strong>Transformieren</strong> erzeugt die angekreuzten
       Formate in den angekreuzten Sprachen und zeigt danach die Ergebnisse. Die Kästchen merkt sich das Programm
       für jedes Projekt. Umgewandelt wird, was gespeichert ist; im Editor also zuerst speichern.

@@ -104,6 +104,9 @@ class App:
         self.path.grid(sticky="w")
         self.edit = ttk.Button(head, text="Im Editor öffnen", command=self.open_editor)
         self.edit.grid(row=0, column=1, rowspan=2, padx=(10, 0))
+        # ein langer Projekttitel bricht um, statt den Knopf zu verdrängen
+        head.bind("<Configure>", lambda e: self.title.configure(
+            wraplength=max(200, e.width - self.edit.winfo_reqwidth() - 20)))
 
         options = ttk.Frame(page)
         options.grid(sticky="ew", pady=(14, 0))
@@ -172,13 +175,17 @@ class App:
                 var.set(f in project.formats)
             self.show.set(project.show)
             self.nowarnings.set(project.nowarnings)
-        self.title.configure(text=project.name if project else "Kein Projekt")
+        self.show_title()
         self.path.configure(text=_short(project.file) if project else "Mit Projekte → Neu, Öffnen oder Wählen beginnen")
-        self.root.title(f"{project.name} – MHSPublish" if project else "MHSPublish")
         self._show_langs()
         self._show_results()
         self._enable()
         self._look()
+
+    def show_title(self) -> None:
+        p = self.project
+        self.title.configure(text=p.name if p else "Kein Projekt")
+        self.root.title(f"{p.name} – MHSPublish" if p else "MHSPublish")
 
     def _look(self) -> None:
         """Hat sich die Datei geändert, ihre Sprachen neu bestimmen; bei großen Dokumenten dauert das etwas."""
@@ -258,10 +265,9 @@ class App:
         if not is_document:
             return _error(self.root, f"{file.name} ist kein Hauptdokument: Darin fehlt <document>.\n"
                                      "Bitte die Datei öffnen, die diese mit <include> einbindet.")
-        project = self.settings.project(file)
-        if not project.known:
-            project.known = messagebox.askyesno(
-                "Projekt öffnen", f"„{project.name}“ in die Liste der bekannten Projekte aufnehmen?", parent=self.root)
+        project = self.settings.projects.get(file)
+        if not project or not project.known:
+            return OpenDialog(self, file)
         self.select(project)
         self.open_editor()
 
@@ -477,7 +483,7 @@ class App:
         name = filedialog.asksaveasfilename(
             parent=self.root, title="Ausgabe speichern", defaultextension=".txt",
             initialdir=project.file.parent if project else self.settings.directory,
-            initialfile=f"{project.name}_ausgabe.txt" if project else "ausgabe.txt",
+            initialfile=f"{project.file.stem}_ausgabe.txt" if project else "ausgabe.txt",
             filetypes=[("Textdateien", "*.txt *.log"), ("Alle Dateien", "*")])
         if not name:
             return
@@ -535,31 +541,34 @@ class NewDialog:
         self.app = app
         self.window = w = _dialog(app.root, "Neues Projekt")
         self.directory = tk.StringVar(value=str(app.settings.directory))
-        self.folder, self.file, self.title = tk.StringVar(), tk.StringVar(), tk.StringVar()
+        self.folder, self.file = tk.StringVar(), tk.StringVar()
+        self.name, self.title = tk.StringVar(), tk.StringVar()
         self.kind, self.lang = tk.StringVar(value=next(iter(projects.TYPES))), tk.StringVar(value=_LANGS["de"])
         self.known, self.last = tk.BooleanVar(value=True), ""
         _path_row(w, 0, "Verzeichnis", self.directory, folder=True)
         first = _entry_row(w, 1, "Unterverzeichnis", self.folder)
         _entry_row(w, 2, "Dateiname", self.file)
-        _entry_row(w, 3, "Titel", self.title)
+        _entry_row(w, 3, "Projekttitel", self.name)
+        _entry_row(w, 4, "Titel des Dokuments", self.title)
         for row, (label, var, values) in enumerate((("Art", self.kind, list(projects.TYPES)),
-                                                    ("Hauptsprache", self.lang, list(_LANGS.values()))), 4):
+                                                    ("Hauptsprache", self.lang, list(_LANGS.values()))), 5):
             ttk.Label(w.body, text=label).grid(row=row, column=0, sticky="w", pady=4, padx=(0, 12))
             ttk.Combobox(w.body, textvariable=var, values=values, state="readonly", width=14).grid(
                 row=row, column=1, sticky="w")
         ttk.Checkbutton(w.body, text="In die Liste der bekannten Projekte aufnehmen", variable=self.known).grid(
-            row=6, column=1, columnspan=2, sticky="w", pady=(8, 0))
+            row=7, column=1, columnspan=2, sticky="w", pady=(8, 0))
         self.folder.trace_add("write", lambda *_: self._suggest())
         _buttons(w, ("Anlegen", self.create), ("Abbrechen", w.destroy))
         first.focus_set()
 
     def _suggest(self) -> None:
-        """Dateiname und Titel folgen dem Unterverzeichnis, bis man sie selbst ändert."""
+        """Dateiname und die Titel folgen dem Unterverzeichnis, bis man sie selbst ändert."""
         folder = self.folder.get().strip()
         if self.file.get() == projects.file_name(self.last):
             self.file.set(projects.file_name(folder))
-        if self.title.get() == self.last:
-            self.title.set(folder)
+        for var in (self.name, self.title):
+            if var.get() == self.last:
+                var.set(folder)
         self.last = folder
 
     def create(self) -> None:
@@ -570,14 +579,41 @@ class NewDialog:
         except (ValueError, OSError) as err:
             return _error(self.window, err)
         project = self.app.settings.project(file)
-        project.known = self.known.get()
+        project.known, project.title = self.known.get(), " ".join(self.name.get().split())
+        self.window.destroy()
+        self.app.select(project)
+        self.app.open_editor()
+
+
+class OpenDialog:
+    """Nach der Wahl einer Datei, die noch nicht in der Liste steht: Wie soll das Projekt heißen?"""
+
+    def __init__(self, app: App, file: Path):
+        self.app, self.file = app, file
+        project = app.settings.projects.get(file)
+        self.window = w = _dialog(app.root, "Projekt öffnen")
+        self.name = tk.StringVar(value=project and project.title or projects.document_title(file))
+        self.known = tk.BooleanVar(value=True)
+        ttk.Label(w.body, text="Datei").grid(row=0, column=0, sticky="w", pady=4, padx=(0, 12))
+        ttk.Label(w.body, text=_short(file), style="Dim.TLabel", wraplength=460).grid(
+            row=0, column=1, columnspan=2, sticky="w")
+        entry = _entry_row(w, 1, "Projekttitel", self.name)
+        ttk.Checkbutton(w.body, text="In die Liste der bekannten Projekte aufnehmen", variable=self.known).grid(
+            row=2, column=1, columnspan=2, sticky="w", pady=(8, 0))
+        _buttons(w, ("Öffnen", self.open), ("Abbrechen", w.destroy))
+        entry.selection_range(0, "end")
+        entry.focus_set()
+
+    def open(self) -> None:
+        project = self.app.settings.project(self.file)      # erst jetzt; „Abbrechen“ hinterlässt nichts
+        project.title, project.known = " ".join(self.name.get().split()), self.known.get()
         self.window.destroy()
         self.app.select(project)
         self.app.open_editor()
 
 
 class ManageDialog:
-    """Projekte aus der Liste der bekannten nehmen; auch mehrere auf einmal."""
+    """Projekttitel ändern; Projekte aus der Liste der bekannten nehmen, auch mehrere auf einmal."""
 
     def __init__(self, app: App):
         self.app = app
@@ -594,19 +630,49 @@ class ManageDialog:
         bar = ttk.Scrollbar(w.body, command=self.tree.yview)
         bar.grid(row=0, column=1, sticky="ns")
         self.tree.configure(yscrollcommand=bar.set)
+        line = ttk.Frame(w.body)
+        line.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        line.columnconfigure(1, weight=1)
+        self.name = tk.StringVar()
+        ttk.Label(line, text="Projekttitel").grid(row=0, column=0, padx=(0, 12))
+        self.entry = ttk.Entry(line, textvariable=self.name)
+        self.entry.grid(row=0, column=1, sticky="ew")
+        self.name.trace_add("write", lambda *_: self.rename())
+        self.tree.bind("<<TreeviewSelect>>", lambda e: self.chosen())
+        self.tree.bind("<Double-1>", lambda e: self.entry.focus_set())
         self.fill()
         _buttons(w, ("Aus Liste entfernen", self.remove), ("Schließen", w.destroy))
         w.unbind("<Return>")                # nicht aus Versehen
         self.tree.focus_set()
 
+    def chosen(self) -> None:
+        """Den Titel des gewählten Projekts ins Eingabefeld."""
+        rows = self.tree.selection()
+        self.row = None                     # solange das Feld gefüllt wird, nichts umbenennen
+        self.name.set(self.app.settings.projects[self.files[rows[0]]].name if len(rows) == 1 else "")
+        self.entry.state(["!disabled" if len(rows) == 1 else "disabled"])
+        self.row = rows[0] if len(rows) == 1 else None
+
+    def rename(self) -> None:
+        """Schon beim Tippen; ein leeres Feld heißt: wieder der Dateiname."""
+        if self.row:
+            project = self.app.settings.projects[self.files[self.row]]
+            project.title = " ".join(self.name.get().split())
+            self.tree.item(self.row, text=project.name)
+            self.app.show_title()
+            self.app._save()
+
     def fill(self) -> None:
         self.tree.delete(*self.tree.get_children())
-        self.files = {}
+        self.files, self.row = {}, None
         for p in self.app.settings.known():
             there = p.file.is_file()
             row = self.tree.insert("", "end", text=p.name, tags=() if there else ("fehlt",),
                                    values=(_short(p.file.parent) + ("" if there else "  (Datei fehlt)"),))
             self.files[row] = p.file
+        if rows := self.tree.get_children():
+            self.tree.selection_set(rows[0])
+        self.chosen()
 
     def remove(self) -> None:
         for row in self.tree.selection():

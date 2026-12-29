@@ -10,6 +10,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from lxml import etree
+
 from mhspublish import build, spec
 
 FORMATS = ("pdf", "html", "epub")
@@ -40,10 +42,12 @@ class Project:
     langs: list[str] = field(default_factory=list)      # leer: die Hauptsprache
     show: bool = True
     nowarnings: bool = False
+    title: str = ""                     # nur für die Oberfläche, nicht der Titel im Dokument
 
     @property
     def name(self) -> str:
-        return self.file.stem
+        """So heißt das Projekt in der Oberfläche."""
+        return self.title or self.file.stem
 
     def output(self, fmt: str, lang: str) -> Path:
         return self.file.parent / f"{build.base_name(self.file)}_{lang.upper()}.{fmt}"
@@ -83,7 +87,7 @@ class Settings:
                     file, s.get("bekannt") == "ja",
                     [f for f in FORMATS if f in s.get("formate", "pdf").split()],
                     [x for x in spec.LANGS if x in s.get("sprachen", "").split()],
-                    s.get("anzeigen", "ja") == "ja", s.get("ohne_warnungen") == "ja")
+                    s.get("anzeigen", "ja") == "ja", s.get("ohne_warnungen") == "ja", s.get("titel", ""))
 
     def save(self) -> None:
         yes = {True: "ja", False: "nein"}
@@ -93,7 +97,7 @@ class Settings:
         ini["Viewer"] = self.viewers
         for number, p in enumerate(self.projects.values(), 1):
             ini[f"Projekt {number}"] = {
-                "datei": p.file, "bekannt": yes[p.known], "formate": " ".join(p.formats),
+                "datei": p.file, "titel": " ".join(p.title.split()), "bekannt": yes[p.known], "formate": " ".join(p.formats),
                 "sprachen": " ".join(p.langs), "anzeigen": yes[p.show], "ohne_warnungen": yes[p.nowarnings]}
         self.path.parent.mkdir(parents=True, exist_ok=True)
         new = self.path.with_suffix(".neu")
@@ -119,6 +123,17 @@ class Settings:
 def file_name(name: str) -> str:
     """Vorschlag für den Dateinamen aus dem Namen des Verzeichnisses."""
     return re.sub(r"\s+", "_", name.strip()) + ".xml" if name.strip() else ""
+
+
+def document_title(file: Path) -> str:
+    """Vorschlag für den Projekttitel: der Titel im Dokument, sonst der Dateiname."""
+    try:
+        root = etree.parse(str(file), etree.XMLParser(recover=True, no_network=True, resolve_entities=False)).getroot()
+        found = root.find("meta/title")
+    except (OSError, etree.XMLSyntaxError, AttributeError):
+        found = None
+    text = "" if found is None else " ".join(found.xpath("string()").split())
+    return text or file.stem
 
 
 def create(directory: Path, folder: str, name: str, kind: str, lang: str, title: str) -> Path:

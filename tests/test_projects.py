@@ -18,6 +18,9 @@ class ProjectsTest(unittest.TestCase):
         self.assertEqual((s.editor, s.known()), (projects.EDITOR, []))
         p = s.project(self.dir / "50% [Ps] ü.xml")
         self.assertEqual((p.formats, p.langs, p.show), (["pdf"], [], True))
+        self.assertEqual(p.name, "50% [Ps] ü")
+        p.title = "Ps 40: 50% „Warten“"
+        self.assertEqual(p.name, p.title)
         p.known, p.formats, p.langs, p.show, p.nowarnings = True, ["html", "epub"], ["en"], False, True
         s.project(self.dir / "unbekannt.xml").formats = []
         s.last, s.editor, s.viewers["pdf"] = p.file, "vi %s", "evince"
@@ -34,6 +37,15 @@ class ProjectsTest(unittest.TestCase):
         s.forget(a.file)
         s.forget(b.file)
         self.assertEqual((s.known(), list(s.projects)), ([], [a.file]))
+
+    def test_document_title(self):
+        file = self.dir / "a_b.xml"
+        for title, name in (("<title>Das <em>große</em>\n  Buch<!-- x --></title>", "Das große Buch"), ("<title/>", "a_b"),
+                            ("", "a_b"), ("<title>Offen", "Offen")):
+            file.write_text(f"<document><meta>{title}</meta></document>", encoding="utf-8")
+            self.assertEqual(projects.document_title(file), name)
+        file.write_text("", encoding="utf-8")
+        self.assertEqual(projects.document_title(file), "a_b")
 
     def test_create(self):
         name = projects.file_name(" Ps  40 ")
