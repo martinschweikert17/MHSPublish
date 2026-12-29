@@ -72,6 +72,8 @@ Fehlerausgabe umgeleitet, erscheint nichts.
 - **Projekte:** „Neu …“ legt Unterverzeichnis und XML-Datei mit Gerüst an, „Öffnen …“ nimmt eine vorhandene Datei,
   „Wählen“ zeigt die bekannten Projekte, „Verwalten …“ ändert den Projekttitel und nimmt Projekte aus der Liste
   (die Dateien bleiben). Der Projekttitel gilt nur für die Oberfläche, die XML-Datei ändert er nicht.
+- **Tabs:** Jedes offene Projekt hat seinen Tab; × oder `Strg+W` schließt ihn, `Strg+Tab` wechselt. Mehrere Projekte
+  können gleichzeitig laufen (▸ im Tab). Beim nächsten Start sind dieselben Tabs wieder da.
 - **Transformieren** erzeugt das gewählte Format in der gewählten Sprache. Die Auswahl merkt sich das
   Programm je Projekt. „Nur prüfen“ entspricht `--check`, „Warnungen ausblenden“ `--nowarnings`, „Manuell geänderte
   .tex ersetzen“ `--force` (nur für den nächsten Lauf).

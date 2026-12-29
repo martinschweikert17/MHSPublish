@@ -28,16 +28,13 @@ def main() -> None:
 
 
 class App:
+    """Fenster mit Menü; jedes offene Projekt hat darin seinen Tab (Page)."""
+
     def __init__(self, root: tk.Tk, settings: projects.Settings | None = None):
         self.root = root
         self.settings = settings or projects.Settings()
-        self.project: projects.Project | None = None
-        self.langs: list[str] = []          # Sprachen des Dokuments, die Hauptsprache zuerst
-        self.stamp = None                   # Stand der Datei, für den self.langs gilt
-        self.run: subprocess.Popen | None = None
-        self.target: Path | None = None     # was der laufende Aufruf schreibt
+        self.pages: list[Page] = []
         self.bible_show = "full"            # zuletzt gewählte Ausgabe einer Bibelstelle
-        self.busy = self.cancelled = self.checking = False
         self.events: queue.Queue = queue.Queue()
         self.viewers: dict[Path, subprocess.Popen] = {}
         self.editors: dict[Path, subprocess.Popen] = {}
@@ -47,14 +44,28 @@ class App:
         root.iconphoto(True, self.icon)
         _style(root)
         self._menu()
-        self._window()
-        root.minsize(620, 460)
+        self.empty = ttk.Frame(root, padding=14)
+        ttk.Label(self.empty, text="Kein Projekt", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(self.empty, text="Mit Projekte → Neu, Öffnen oder Wählen beginnen", style="Dim.TLabel").pack(anchor="w")
+        self.tabs = ttk.Notebook(root)
+        self.tabs.enable_traversal()        # Strg+Tab wechselt
+        self.tabs.bind("<<NotebookTabChanged>>", lambda e: self._switched())
+        self.tabs.bind("<Button-1>", self._press)
+        self.tabs.bind("<ButtonRelease-1>", self._release)
+        self.tabs.bind("<Button-2>", lambda e: self._close_at(e))
+        self.pressed: Page | None = None    # Tab, auf dessen × die Maus gedrückt wurde
+        root.minsize(620, 500)
         root.geometry(self.settings.geometry if re.fullmatch(r"\d+x\d+[+-]-?\d+[+-]-?\d+", self.settings.geometry)
-                      else "820x640")
+                      else "820x680")
         root.protocol("WM_DELETE_WINDOW", self.quit)
-        root.bind("<FocusIn>", lambda e: e.widget is root and self._look())
-        last = self.settings.last
-        self.select(self.settings.project(last) if last and last.is_file() else None)
+        root.bind("<FocusIn>", lambda e: e.widget is root and self.page and self.page.look())
+        # die Tabs vom letzten Mal
+        last, files = self.settings.last, [f for f in self.settings.open if f.is_file()]
+        for file in files:
+            self._add(self.settings.project(file))
+        if last in files:
+            self.tabs.select(self.pages[files.index(last)])
+        self._arrange()
         self._poll()
 
     # ---------------------------------------------------------------- Aufbau
@@ -64,7 +75,7 @@ class App:
         self.menus = {}
         for title, items in {
             "Projekte": (("Neu …", self.new, "Ctrl+N"), ("Öffnen …", self.open, "Ctrl+O"),
-                         ("Wählen", None, ""), ("Verwalten …", self.manage, ""), None,
+                         ("Wählen", None, ""), ("Schließen", self.close, "Ctrl+W"), ("Verwalten …", self.manage, ""), None,
                          ("Beenden", self.quit, "Ctrl+Q")),
             "Konfiguration": (("Einstellungen …", self.configure, ""),),
             "Tools": (("Bibelstelle formatieren …", self.scripture, "Ctrl+B"),),
@@ -88,171 +99,105 @@ class App:
             bar.add_cascade(label=title, menu=menu)
         self.root.configure(menu=bar)
 
-    def _window(self) -> None:
-        page = ttk.Frame(self.root, padding=14)
-        page.pack(fill="both", expand=True)
-        page.columnconfigure(0, weight=1)
-        page.rowconfigure(4, weight=1)
+    # ------------------------------------------------------------------ Tabs
 
-        head = ttk.Frame(page)
-        head.grid(sticky="ew")
-        head.columnconfigure(0, weight=1)
-        self.title = ttk.Label(head, style="Title.TLabel")
-        self.title.grid(sticky="w")
-        self.path = ttk.Label(head, style="Dim.TLabel")
-        self.path.grid(sticky="w")
-        self.edit = ttk.Button(head, text="Im Editor öffnen", command=self.open_editor)
-        self.edit.grid(row=0, column=1, rowspan=2, padx=(10, 0))
-        # ein langer Projekttitel bricht um, statt den Knopf zu verdrängen
-        head.bind("<Configure>", lambda e: self.title.configure(
-            wraplength=max(200, e.width - self.edit.winfo_reqwidth() - 20)))
+    @property
+    def page(self) -> "Page | None":
+        """Der Tab, der vorn liegt."""
+        return self.root.nametowidget(self.tabs.select()) if self.pages and self.tabs.select() else None
 
-        options = ttk.Frame(page)
-        options.grid(sticky="ew", pady=(14, 0))
-        self.format, self.lang = tk.StringVar(), tk.StringVar()
-        self.show, self.nowarnings, self.force = tk.BooleanVar(), tk.BooleanVar(), tk.BooleanVar()
-        self.boxes, self.lang_boxes = [], {}
-        ttk.Label(options, text="Format").grid(row=0, column=0, sticky="w", padx=(0, 12))
-        for column, f in enumerate(projects.FORMATS, 1):
-            self._radio(options, f.upper(), self.format, f).grid(row=0, column=column, sticky="w", padx=(0, 14))
-        ttk.Label(options, text="Sprache").grid(row=1, column=0, sticky="w", padx=(0, 12))
-        for column, x in enumerate(spec.LANGS, 1):
-            self.lang_boxes[x] = self._radio(options, _LANGS.get(x, x), self.lang, x)
-            self.lang_boxes[x].grid(row=1, column=column, sticky="w", padx=(0, 14))
-        ttk.Separator(options, orient="vertical").grid(row=0, column=5, rowspan=3, sticky="ns", padx=(4, 18))
-        for row, (text, var) in enumerate((("Ergebnis anzeigen", self.show),
-                                           ("Warnungen ausblenden", self.nowarnings),
-                                           ("Manuell geänderte .tex ersetzen", self.force))):
-            self._box(options, text, var).grid(row=row, column=6, sticky="w")
-
-        buttons = ttk.Frame(page)
-        buttons.grid(sticky="ew", pady=(14, 0))
-        self.go = ttk.Button(buttons, text="Transformieren", style="Go.TButton", command=self.transform)
-        self.check = ttk.Button(buttons, text="Nur prüfen", command=lambda: self.transform(check=True))
-        self.stop = ttk.Button(buttons, text="Abbrechen", command=self.cancel)
-        for button in (self.go, self.check, self.stop):
-            button.pack(side="left", padx=(0, 8))
-        self.status = ttk.Label(buttons, style="Dim.TLabel")
-        self.status.pack(side="left", padx=6)
-
-        self.results = ttk.Frame(page)
-        self.results.grid(sticky="ew", pady=(10, 0))
-
-        self.output = _text(page, wrap="word", height=10)
-        self.output.master.grid(row=4, sticky="nsew", pady=(10, 0))
-        self.output.tag_configure("place", foreground="#24566f", underline=True)
-        self.output.tag_raise("sel")
-        self.output.tag_bind("place", "<Enter>", lambda e: self.output.configure(cursor="hand2"))
-        self.output.tag_bind("place", "<Leave>", lambda e: self.output.configure(cursor="xterm"))
-        self.output.tag_bind("place", "<ButtonRelease-1>", self._jump)
-
-        foot = ttk.Frame(page)
-        foot.grid(row=5, sticky="ew", pady=(8, 0))
-        self.copy = ttk.Button(foot, text="In Zwischenablage kopieren", command=self.copy_output)
-        self.store = ttk.Button(foot, text="Speichern …", command=self.save_output)
-        self.copy.pack(side="left", padx=(0, 8))
-        self.store.pack(side="left")
-
-    def _box(self, parent, text: str, var) -> ttk.Checkbutton:
-        box = ttk.Checkbutton(parent, text=text, variable=var, command=self._remember)
-        self.boxes.append(box)
-        return box
-
-    def _radio(self, parent, text: str, var, value: str) -> ttk.Radiobutton:
-        button = ttk.Radiobutton(parent, text=text, variable=var, value=value, command=self._remember)
-        self.boxes.append(button)
-        return button
-
-    # --------------------------------------------------------------- Projekt
-
-    def select(self, project: projects.Project | None) -> None:
-        """Das Projekt mit seiner gemerkten Auswahl anzeigen."""
-        self.project, self.langs, self.stamp = project, [], None
-        self.force.set(False)
-        self._clear()
-        self._say("")
-        if project:
-            self.settings.last = project.file
-            self._save()
-            self.format.set(project.format)
-            self.show.set(project.show)
-            self.nowarnings.set(project.nowarnings)
+    def select(self, project: projects.Project) -> None:
+        """Den Tab des Projekts nach vorn holen; gibt es ihn noch nicht, einen anlegen."""
+        page = next((p for p in self.pages if p.project.file == project.file), None) or self._add(project)
+        self._arrange()
+        self.tabs.select(page)
         self.show_title()
-        self.path.configure(text=_short(project.file) if project else "Mit Projekte → Neu, Öffnen oder Wählen beginnen")
-        self._show_langs()
-        self._show_results()
-        self._enable()
-        self._look()
+
+    def _add(self, project: projects.Project) -> "Page":
+        page = Page(self, project)
+        self.pages.append(page)
+        self.tabs.add(page, text=page.label())
+        return page
+
+    def _arrange(self) -> None:
+        """Ohne Projekt statt der Tabs ein Hinweis, wie es losgeht."""
+        shown, hidden = (self.tabs, self.empty) if self.pages else (self.empty, self.tabs)
+        hidden.pack_forget()
+        shown.pack(fill="both", expand=True)
+
+    def _switched(self) -> None:
+        self.settings.open = [p.project.file for p in self.pages]
+        if page := self.page:
+            self.settings.last = page.project.file
+            page.look()
+        self.save()
+        self.show_title()
 
     def show_title(self) -> None:
-        p = self.project
-        self.title.configure(text=p.name if p else "Kein Projekt")
-        self.root.title(f"{p.name} – MHSPublish" if p else "MHSPublish")
+        for page in self.pages:
+            page.title.configure(text=page.project.name)
+            self.tabs.tab(page, text=page.label())
+        self.root.title(f"{self.page.project.name} – MHSPublish" if self.page else "MHSPublish")
 
-    def _look(self) -> None:
-        """Hat sich die Datei geändert, ihre Sprachen neu bestimmen; bei großen Dokumenten dauert das etwas."""
-        if not self.project:
+    def close(self, page: "Page | None" = None) -> None:
+        page = page or self.page
+        if not page:
             return
-        file = self.project.file
+        if page.busy:
+            if not messagebox.askyesno("Projekt schließen", f"„{page.project.name}“ wird noch transformiert. "
+                                       "Abbrechen und schließen?", parent=self.root):
+                return
+            page.cancel()
+        self.pages.remove(page)
+        self.tabs.forget(page)
+        page.destroy()
+        self._arrange()
+        self._switched()
+
+    def _page_at(self, event) -> "Page | None":
         try:
-            stamp = file.stat().st_mtime_ns
-        except OSError:
-            return
-        if stamp == self.stamp:
-            return
-        self.stamp = stamp
+            return self.pages[self.tabs.index(f"@{event.x},{event.y}")]
+        except tk.TclError:                 # neben den Tabs
+            return None
 
-        def read():
-            try:
-                langs = spec.doc_langs(reader.read(file))
-            except (reader.XmlError, OSError):
-                langs = []                  # Fehler zeigt „Nur prüfen“
-            self.events.put(("langs", file, langs))
-        threading.Thread(target=read, daemon=True).start()
+    def _press(self, event):
+        self.pressed = self._page_at(event) if "close" in self.tabs.identify(event.x, event.y) else None
+        return "break" if self.pressed else None        # den Tab dabei nicht nach vorn holen
 
-    def _show_langs(self) -> None:
-        self.lang.set(self._chosen_lang())
-        for x, box in self.lang_boxes.items():
-            box.state(["!disabled" if self.project and not self.busy and (x in self.langs or not self.langs)
-                       else "disabled"])
+    def _release(self, event) -> None:
+        pressed, self.pressed = self.pressed, None
+        if pressed and "close" in self.tabs.identify(event.x, event.y) and self._page_at(event) is pressed:
+            self.close(pressed)
 
-    def _chosen_lang(self) -> str:
-        """Gewählte Sprache, wenn es sie im Dokument gibt, sonst die Hauptsprache."""
-        if not self.project:
-            return ""
-        if self.langs and self.project.lang not in self.langs:
-            return self.langs[0]
-        return self.project.lang or self._main_lang()
+    def _close_at(self, event) -> None:
+        if page := self._page_at(event):
+            self.close(page)
 
-    def _remember(self) -> None:
-        p = self.project
-        if not p:
-            return
-        p.format = self.format.get()
-        if self.lang.get() != self._chosen_lang():      # sonst bliebe eine nur ersatzweise gezeigte Sprache hängen
-            p.lang = self.lang.get()
-        p.show, p.nowarnings = self.show.get(), self.nowarnings.get()
-        self._save()
+    def _poll(self) -> None:
+        """Was die Threads melden, im Fenster zeigen; tkinter darf nur von hier aus bedient werden."""
+        try:
+            while True:
+                page, kind, *data = self.events.get_nowait()
+                if page in self.pages:      # sonst ist der Tab inzwischen zu
+                    page.handle(kind, *data)
+        except queue.Empty:
+            pass
+        self.root.after(80, self._poll)
 
-    def _save(self) -> None:
+    # -------------------------------------------------------------- Projekte
+
+    def save(self) -> None:
         try:
             self.settings.save()
         except OSError as err:
-            self._say(f"Einstellungen nicht gespeichert: {err}")
-
-    def _idle(self) -> bool:
-        if self.busy:
-            messagebox.showinfo("MHSPublish", "Es läuft noch eine Transformation.", parent=self.root)
-        return not self.busy
+            if self.page:
+                self.page.say(f"Einstellungen nicht gespeichert: {err}")
 
     def new(self) -> None:
-        if self._idle():
-            NewDialog(self)
+        NewDialog(self)
 
     def open(self) -> None:
-        if not self._idle():
-            return
-        start = self.project.file.parent if self.project else self.settings.directory
+        start = self.page.project.file.parent if self.page else self.settings.directory
         name = filedialog.askopenfilename(parent=self.root, title="Projekt öffnen", filetypes=_XML,
                                           initialdir=start if start.is_dir() else Path.home())
         if not name:
@@ -268,8 +213,7 @@ class App:
         project = self.settings.projects.get(file)
         if not project or not project.known:
             return OpenDialog(self, file)
-        self.select(project)
-        self.open_editor()
+        self.choose(project)
 
     def _fill_known(self) -> None:
         self.known.delete(0, "end")
@@ -278,7 +222,7 @@ class App:
         for p in known:
             label = p.name if names.count(p.name) == 1 else f"{p.name}  ({_short(p.file.parent)})"
             if p.file.is_file():
-                mark = "●" if self.project and p.file == self.project.file else ""
+                mark = "●" if p.file in self.settings.open else ""
                 self.known.add_command(label=label, accelerator=mark, command=lambda p=p: self.choose(p))
             else:
                 self.known.add_command(label=f"{label}  – Datei fehlt", state="disabled")
@@ -286,103 +230,11 @@ class App:
             self.known.add_command(label="Noch keine Projekte", state="disabled")
 
     def choose(self, project: projects.Project) -> None:
-        if self._idle():
-            self.select(project)
-            self.open_editor()
+        self.select(project)
+        self.page.open_editor()
 
     def manage(self) -> None:
         ManageDialog(self)
-
-    def open_editor(self) -> None:
-        if not self.project:
-            return
-        file, command = self.project.file, self.settings.editor
-        # emacsclient holt eine offene Datei selbst nach vorn, andere Editoren öffneten sie zweimal
-        running = self.editors.get(file)
-        if "emacsclient" not in command and running and running.poll() is None:
-            self._say("Die Datei ist schon im Editor offen.")
-            return
-        try:
-            self.editors[file] = projects.launch(command, file)
-        except ValueError as err:
-            _error(self.root, err)
-
-    # --------------------------------------------------------- Transformation
-
-    def transform(self, check: bool = False) -> None:
-        if self.busy or not self.project:
-            return
-        lang = self._chosen_lang()
-        self.target = None if check else self.project.output(self.project.format, lang)
-        self.cancelled, self.busy, self.checking = False, True, check
-        self._clear()
-        self._enable()
-        self._say("Wird geprüft …" if check else "Läuft …")
-        self._start(projects.arguments(self.project, lang, self.force.get(), check))
-
-    def _main_lang(self) -> str:
-        """Hauptsprache, wenn das Dokument sich (noch) nicht lesen lässt."""
-        try:
-            found = re.search(rb"<document\b[^>]*\slang=[\"'](\w+)", self.project.file.read_bytes())
-        except OSError:
-            found = None
-        lang = found[1].decode() if found else ""
-        return lang if lang in spec.LANGS else spec.LANGS[0]
-
-    def _start(self, arguments: list[str]) -> None:
-        try:
-            self.run = subprocess.Popen(
-                [*projects.program(), *arguments], cwd=self.project.file.parent, start_new_session=True,
-                env=projects.environment(MHSPUBLISH_PROGRESS="lines", PYTHONIOENCODING="utf-8"),
-                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        except OSError as err:
-            self._write(f"{err}\n")
-            return self._finish(1)
-        threading.Thread(target=self._read, args=(self.run,), daemon=True).start()
-
-    def _read(self, run: subprocess.Popen) -> None:
-        decode = codecs.getincrementaldecoder("utf-8")("replace").decode     # ein Zeichen kann geteilt ankommen
-        while data := run.stdout.read1(65536):          # nicht zeilenweise: der laufende Schritt soll dastehen
-            self.events.put(("text", decode(data)))
-        self.events.put(("end", run.wait()))
-
-    def _poll(self) -> None:
-        """Was die Threads melden, im Fenster zeigen; tkinter darf nur von hier aus bedient werden."""
-        try:
-            while True:
-                kind, *data = self.events.get_nowait()
-                if kind == "text":
-                    self._write(data[0])
-                elif kind == "langs":
-                    if self.project and data[0] == self.project.file:
-                        self.langs = data[1]
-                        self._show_langs()
-                elif kind == "end":
-                    self._finish(data[0])
-        except queue.Empty:
-            pass
-        self.root.after(80, self._poll)
-
-    def _finish(self, code: int) -> None:
-        self.run, self.busy = None, False
-        self.force.set(False)               # gilt nur für einen Lauf
-        self._enable()
-        self._show_langs()
-        self._show_results()
-        self._look()
-        if self.cancelled:
-            self._write("\nAbgebrochen.\n" if self.output.index("end-1c linestart") != self.output.index("end-1c")
-                        else "Abgebrochen.\n")
-        self._say("Abgebrochen" if self.cancelled else "Fehler, siehe Ausgabe" if code else
-                  "Geprüft" if self.checking else "Fertig")
-        if code == 0 and not self.cancelled and self.target and self.show.get():
-            self.view(self.target, again=False)
-
-    def cancel(self) -> None:
-        if self.run and self.run.poll() is None:
-            self.cancelled = True
-            self._say("Wird abgebrochen …")
-            _kill(self.run)
 
     def view(self, file: Path, again: bool = True) -> None:
         """Ergebnis ansehen. Ein offener PDF-Viewer lädt die neue Fassung selbst (again: trotzdem öffnen)."""
@@ -392,95 +244,6 @@ class App:
         try:
             self.viewers[file] = projects.launch(self.settings.viewers[file.suffix[1:]], file)
         except ValueError as err:
-            _error(self.root, err)
-
-    # ---------------------------------------------------------------- Ausgabe
-
-    def _write(self, text: str) -> None:
-        at_end = self.output.yview()[1] >= 0.999        # wer zurückgeblättert hat, bleibt dort
-        self.output.configure(state="normal")
-        first = int(self.output.index("end-1c").split(".")[0])
-        self.output.insert("end", text)
-        # die erste Zeile kann schon halb dagestanden haben
-        for row, line in enumerate(self.output.get(f"{first}.0", "end-1c").split("\n"), first):
-            self.output.tag_remove("place", f"{row}.0", f"{row}.end")
-            for start, end, *_ in self._places(line):
-                self.output.tag_add("place", f"{row}.{start}", f"{row}.{end}")
-        self.output.configure(state="disabled")
-        if at_end:
-            self.output.see("end")
-
-    def _places(self, line: str) -> list:
-        return projects.places(line, self.project.file.parent) if self.project else []
-
-    def _jump(self, event) -> None:
-        """Klick auf eine Stelle in der Ausgabe: Datei im Editor bei dieser Zeile öffnen."""
-        if self.output.tag_ranges("sel"):
-            return                          # es wurde nur Text markiert
-        row, column = map(int, self.output.index(f"@{event.x},{event.y}").split("."))
-        for start, end, file, line in self._places(self.output.get(f"{row}.0", f"{row}.end")):
-            if start <= column < end:
-                try:
-                    projects.launch(self.settings.editor, file, line)
-                except ValueError as err:
-                    return _error(self.root, err)
-                self._say(f"{file.name}, Zeile {line}" if projects.can_jump(self.settings.editor)
-                          else f"{file.name} geöffnet; die Zeile ist {line}")
-
-    def _clear(self) -> None:
-        self.output.configure(state="normal")
-        self.output.delete("1.0", "end")
-        self.output.configure(state="disabled")
-
-    def _say(self, text: str) -> None:
-        self.status.configure(text=text)
-
-    def _show_results(self) -> None:
-        for child in self.results.winfo_children():
-            child.destroy()
-        files = self.project.outputs() if self.project else []
-        if files:
-            ttk.Label(self.results, text="Ansehen").pack(side="left", padx=(0, 10))
-        for file in files:
-            fmt, lang = file.suffix[1:].upper(), file.stem[-2:]
-            ttk.Button(self.results, text=f"{fmt} {lang}", command=lambda f=file: self.view(f)).pack(
-                side="left", padx=(0, 6))
-        if not files:                       # sonst behielte der leere Rahmen seine Höhe
-            ttk.Frame(self.results, height=1).pack()
-
-    def _enable(self) -> None:
-        def state(*widgets, on):
-            for widget in widgets:
-                widget.state(["!disabled" if on else "disabled"])
-        ready = bool(self.project) and not self.busy
-        state(self.go, self.check, *self.boxes, on=ready)
-        state(self.edit, on=bool(self.project))
-        state(self.stop, on=self.busy)
-        if self.busy:
-            for child in self.results.winfo_children():
-                if isinstance(child, ttk.Button):
-                    child.state(["disabled"])
-        else:
-            self._show_langs()
-
-    def copy_output(self) -> None:
-        self.root.clipboard_clear()
-        self.root.clipboard_append(self.output.get("1.0", "end-1c"))
-        self._say("Ausgabe kopiert")
-
-    def save_output(self) -> None:
-        project = self.project
-        name = filedialog.asksaveasfilename(
-            parent=self.root, title="Ausgabe speichern", defaultextension=".txt",
-            initialdir=project.file.parent if project else self.settings.directory,
-            initialfile=f"{project.file.stem}_ausgabe.txt" if project else "ausgabe.txt",
-            filetypes=[("Textdateien", "*.txt *.log"), ("Alle Dateien", "*")])
-        if not name:
-            return
-        try:
-            Path(name).write_text(self.output.get("1.0", "end-1c"), encoding="utf-8")
-            self._say(f"Gespeichert: {Path(name).name}")
-        except OSError as err:
             _error(self.root, err)
 
     # ------------------------------------------------------ Einstellungen, Hilfe
@@ -512,15 +275,324 @@ class App:
         _buttons(window, ("Schließen", window.destroy))
 
     def quit(self) -> None:
-        if self.busy:
+        busy = [p for p in self.pages if p.busy]
+        if busy:
             if not messagebox.askyesno("Beenden", "Es läuft noch eine Transformation. Abbrechen und beenden?",
                                        parent=self.root):
                 return
-            if self.run:
-                _kill(self.run)
+            for page in busy:
+                page.cancel()
         self.settings.geometry = self.root.geometry()
-        self._save()
+        self.save()
         self.root.destroy()
+
+
+class Page(ttk.Frame):
+    """Ein Projekt: Auswahl, Transformation und Ausgabe. Mehrere können gleichzeitig laufen."""
+
+    def __init__(self, app: App, project: projects.Project):
+        super().__init__(app.tabs, padding=14)
+        self.app, self.project = app, project
+        self.langs: list[str] = []          # Sprachen des Dokuments, die Hauptsprache zuerst
+        self.stamp = None                   # Stand der Datei, für den self.langs gilt
+        self.run: subprocess.Popen | None = None
+        self.target: Path | None = None     # was der laufende Aufruf schreibt
+        self.busy = self.cancelled = self.checking = False
+        self._build()
+        self.format.set(project.format)
+        self.show.set(project.show)
+        self.nowarnings.set(project.nowarnings)
+        self.title.configure(text=project.name)
+        self.path.configure(text=_short(project.file))
+        self._show_results()
+        self._enable()
+
+    def label(self) -> str:
+        """Beschriftung des Tabs; ▸ heißt: läuft gerade."""
+        name = self.project.name
+        return ("▸ " if self.busy else "") + (name if len(name) <= 28 else name[:27].rstrip() + "…")
+
+    def _build(self) -> None:
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(4, weight=1)
+
+        head = ttk.Frame(self)
+        head.grid(sticky="ew")
+        head.columnconfigure(0, weight=1)
+        self.title = ttk.Label(head, style="Title.TLabel")
+        self.title.grid(sticky="w")
+        self.path = ttk.Label(head, style="Dim.TLabel")
+        self.path.grid(sticky="w")
+        self.edit = ttk.Button(head, text="Im Editor öffnen", command=self.open_editor)
+        self.edit.grid(row=0, column=1, rowspan=2, padx=(10, 0))
+        # ein langer Projekttitel bricht um, statt den Knopf zu verdrängen
+        head.bind("<Configure>", lambda e: self.title.configure(
+            wraplength=max(200, e.width - self.edit.winfo_reqwidth() - 20)))
+
+        options = ttk.Frame(self)
+        options.grid(sticky="ew", pady=(14, 0))
+        self.format, self.lang = tk.StringVar(), tk.StringVar()
+        self.show, self.nowarnings, self.force = tk.BooleanVar(), tk.BooleanVar(), tk.BooleanVar()
+        self.boxes, self.lang_boxes = [], {}
+        ttk.Label(options, text="Format").grid(row=0, column=0, sticky="w", padx=(0, 12))
+        for column, f in enumerate(projects.FORMATS, 1):
+            self._radio(options, f.upper(), self.format, f).grid(row=0, column=column, sticky="w", padx=(0, 14))
+        ttk.Label(options, text="Sprache").grid(row=1, column=0, sticky="w", padx=(0, 12))
+        for column, x in enumerate(spec.LANGS, 1):
+            self.lang_boxes[x] = self._radio(options, _LANGS.get(x, x), self.lang, x)
+            self.lang_boxes[x].grid(row=1, column=column, sticky="w", padx=(0, 14))
+        ttk.Separator(options, orient="vertical").grid(row=0, column=5, rowspan=3, sticky="ns", padx=(4, 18))
+        for row, (text, var) in enumerate((("Ergebnis anzeigen", self.show),
+                                           ("Warnungen ausblenden", self.nowarnings),
+                                           ("Manuell geänderte .tex ersetzen", self.force))):
+            self._box(options, text, var).grid(row=row, column=6, sticky="w")
+
+        buttons = ttk.Frame(self)
+        buttons.grid(sticky="ew", pady=(14, 0))
+        self.go = ttk.Button(buttons, text="Transformieren", style="Go.TButton", command=self.transform)
+        self.check = ttk.Button(buttons, text="Nur prüfen", command=lambda: self.transform(check=True))
+        self.stop = ttk.Button(buttons, text="Abbrechen", command=self.cancel)
+        for button in (self.go, self.check, self.stop):
+            button.pack(side="left", padx=(0, 8))
+        self.status = ttk.Label(buttons, style="Dim.TLabel")
+        self.status.pack(side="left", padx=6)
+
+        self.results = ttk.Frame(self)
+        self.results.grid(sticky="ew", pady=(10, 0))
+
+        self.output = _text(self, wrap="word", height=10)
+        self.output.master.grid(row=4, sticky="nsew", pady=(10, 0))
+        self.output.tag_configure("place", foreground="#24566f", underline=True)
+        self.output.tag_raise("sel")
+        self.output.tag_bind("place", "<Enter>", lambda e: self.output.configure(cursor="hand2"))
+        self.output.tag_bind("place", "<Leave>", lambda e: self.output.configure(cursor="xterm"))
+        self.output.tag_bind("place", "<ButtonRelease-1>", self._jump)
+
+        foot = ttk.Frame(self)
+        foot.grid(row=5, sticky="ew", pady=(8, 0))
+        self.copy = ttk.Button(foot, text="In Zwischenablage kopieren", command=self.copy_output)
+        self.store = ttk.Button(foot, text="Speichern …", command=self.save_output)
+        self.copy.pack(side="left", padx=(0, 8))
+        self.store.pack(side="left")
+
+    def _box(self, parent, text: str, var) -> ttk.Checkbutton:
+        box = ttk.Checkbutton(parent, text=text, variable=var, command=self._remember)
+        self.boxes.append(box)
+        return box
+
+    def _radio(self, parent, text: str, var, value: str) -> ttk.Radiobutton:
+        button = ttk.Radiobutton(parent, text=text, variable=var, value=value, command=self._remember)
+        self.boxes.append(button)
+        return button
+
+    def look(self) -> None:
+        """Hat sich die Datei geändert, ihre Sprachen neu bestimmen; bei großen Dokumenten dauert das etwas."""
+        file = self.project.file
+        try:
+            stamp = file.stat().st_mtime_ns
+        except OSError:
+            return
+        if stamp == self.stamp:
+            return
+        self.stamp = stamp
+
+        def read():
+            try:
+                langs = spec.doc_langs(reader.read(file))
+            except (reader.XmlError, OSError):
+                langs = []                  # Fehler zeigt „Nur prüfen“
+            self.app.events.put((self, "langs", langs))
+        threading.Thread(target=read, daemon=True).start()
+
+    def _show_langs(self) -> None:
+        self.lang.set(self._chosen_lang())
+        for x, box in self.lang_boxes.items():
+            box.state(["!disabled" if not self.busy and (x in self.langs or not self.langs)
+                       else "disabled"])
+
+    def _chosen_lang(self) -> str:
+        """Gewählte Sprache, wenn es sie im Dokument gibt, sonst die Hauptsprache."""
+        if self.langs and self.project.lang not in self.langs:
+            return self.langs[0]
+        return self.project.lang or self._main_lang()
+
+    def _remember(self) -> None:
+        p = self.project
+        p.format = self.format.get()
+        if self.lang.get() != self._chosen_lang():      # sonst bliebe eine nur ersatzweise gezeigte Sprache hängen
+            p.lang = self.lang.get()
+        p.show, p.nowarnings = self.show.get(), self.nowarnings.get()
+        self.app.save()
+
+    def open_editor(self) -> None:
+        file, command = self.project.file, self.app.settings.editor
+        # emacsclient holt eine offene Datei selbst nach vorn, andere Editoren öffneten sie zweimal
+        running = self.app.editors.get(file)
+        if "emacsclient" not in command and running and running.poll() is None:
+            self.say("Die Datei ist schon im Editor offen.")
+            return
+        try:
+            self.app.editors[file] = projects.launch(command, file)
+        except ValueError as err:
+            _error(self.app.root, err)
+
+    # --------------------------------------------------------- Transformation
+
+    def transform(self, check: bool = False) -> None:
+        if self.busy:
+            return
+        lang = self._chosen_lang()
+        self.target = None if check else self.project.output(self.project.format, lang)
+        self.cancelled, self.busy, self.checking = False, True, check
+        self._clear()
+        self._enable()
+        self.say("Wird geprüft …" if check else "Läuft …")
+        self._start(projects.arguments(self.project, lang, self.force.get(), check))
+
+    def _main_lang(self) -> str:
+        """Hauptsprache, wenn das Dokument sich (noch) nicht lesen lässt."""
+        try:
+            found = re.search(rb"<document\b[^>]*\slang=[\"'](\w+)", self.project.file.read_bytes())
+        except OSError:
+            found = None
+        lang = found[1].decode() if found else ""
+        return lang if lang in spec.LANGS else spec.LANGS[0]
+
+    def _start(self, arguments: list[str]) -> None:
+        try:
+            self.run = subprocess.Popen(
+                [*projects.program(), *arguments], cwd=self.project.file.parent, start_new_session=True,
+                env=projects.environment(MHSPUBLISH_PROGRESS="lines", PYTHONIOENCODING="utf-8"),
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        except OSError as err:
+            self._write(f"{err}\n")
+            return self._finish(1)
+        threading.Thread(target=self._read, args=(self.run,), daemon=True).start()
+
+    def _read(self, run: subprocess.Popen) -> None:
+        decode = codecs.getincrementaldecoder("utf-8")("replace").decode     # ein Zeichen kann geteilt ankommen
+        while data := run.stdout.read1(65536):          # nicht zeilenweise: der laufende Schritt soll dastehen
+            self.app.events.put((self, "text", decode(data)))
+        self.app.events.put((self, "end", run.wait()))
+
+    def handle(self, kind: str, data) -> None:
+        """Eine Meldung aus einem der Threads."""
+        if kind == "text":
+            self._write(data)
+        elif kind == "langs":
+            self.langs = data
+            self._show_langs()
+        elif kind == "end":
+            self._finish(data)
+
+    def _finish(self, code: int) -> None:
+        self.run, self.busy = None, False
+        self.force.set(False)               # gilt nur für einen Lauf
+        self._enable()
+        self._show_langs()
+        self._show_results()
+        self.look()
+        if self.cancelled:
+            self._write("\nAbgebrochen.\n" if self.output.index("end-1c linestart") != self.output.index("end-1c")
+                        else "Abgebrochen.\n")
+        self.say("Abgebrochen" if self.cancelled else "Fehler, siehe Ausgabe" if code else
+                  "Geprüft" if self.checking else "Fertig")
+        if code == 0 and not self.cancelled and self.target and self.show.get():
+            self.app.view(self.target, again=False)
+
+    def cancel(self) -> None:
+        if self.run and self.run.poll() is None:
+            self.cancelled = True
+            self.say("Wird abgebrochen …")
+            _kill(self.run)
+
+    # ---------------------------------------------------------------- Ausgabe
+
+    def _write(self, text: str) -> None:
+        at_end = self.output.yview()[1] >= 0.999        # wer zurückgeblättert hat, bleibt dort
+        self.output.configure(state="normal")
+        first = int(self.output.index("end-1c").split(".")[0])
+        self.output.insert("end", text)
+        # die erste Zeile kann schon halb dagestanden haben
+        for row, line in enumerate(self.output.get(f"{first}.0", "end-1c").split("\n"), first):
+            self.output.tag_remove("place", f"{row}.0", f"{row}.end")
+            for start, end, *_ in self._places(line):
+                self.output.tag_add("place", f"{row}.{start}", f"{row}.{end}")
+        self.output.configure(state="disabled")
+        if at_end:
+            self.output.see("end")
+
+    def _places(self, line: str) -> list:
+        return projects.places(line, self.project.file.parent)
+
+    def _jump(self, event) -> None:
+        """Klick auf eine Stelle in der Ausgabe: Datei im Editor bei dieser Zeile öffnen."""
+        if self.output.tag_ranges("sel"):
+            return                          # es wurde nur Text markiert
+        row, column = map(int, self.output.index(f"@{event.x},{event.y}").split("."))
+        for start, end, file, line in self._places(self.output.get(f"{row}.0", f"{row}.end")):
+            if start <= column < end:
+                try:
+                    projects.launch(self.app.settings.editor, file, line)
+                except ValueError as err:
+                    return _error(self.app.root, err)
+                self.say(f"{file.name}, Zeile {line}" if projects.can_jump(self.app.settings.editor)
+                          else f"{file.name} geöffnet; die Zeile ist {line}")
+
+    def _clear(self) -> None:
+        self.output.configure(state="normal")
+        self.output.delete("1.0", "end")
+        self.output.configure(state="disabled")
+
+    def say(self, text: str) -> None:
+        self.status.configure(text=text)
+
+    def _show_results(self) -> None:
+        for child in self.results.winfo_children():
+            child.destroy()
+        files = self.project.outputs()
+        if files:
+            ttk.Label(self.results, text="Ansehen").pack(side="left", padx=(0, 10))
+        for file in files:
+            fmt, lang = file.suffix[1:].upper(), file.stem[-2:]
+            ttk.Button(self.results, text=f"{fmt} {lang}", command=lambda f=file: self.app.view(f)).pack(
+                side="left", padx=(0, 6))
+        if not files:                       # sonst behielte der leere Rahmen seine Höhe
+            ttk.Frame(self.results, height=1).pack()
+
+    def _enable(self) -> None:
+        def state(*widgets, on):
+            for widget in widgets:
+                widget.state(["!disabled" if on else "disabled"])
+        state(self.go, self.check, *self.boxes, on=not self.busy)
+        state(self.stop, on=self.busy)
+        if self.busy:
+            for child in self.results.winfo_children():
+                if isinstance(child, ttk.Button):
+                    child.state(["disabled"])
+        else:
+            self._show_langs()
+        self.app.show_title()               # auch das ▸ im Tab
+
+    def copy_output(self) -> None:
+        self.app.root.clipboard_clear()
+        self.app.root.clipboard_append(self.output.get("1.0", "end-1c"))
+        self.say("Ausgabe kopiert")
+
+    def save_output(self) -> None:
+        project = self.project
+        name = filedialog.asksaveasfilename(
+            parent=self.app.root, title="Ausgabe speichern", defaultextension=".txt",
+            initialdir=project.file.parent,
+            initialfile=f"{project.file.stem}_ausgabe.txt",
+            filetypes=[("Textdateien", "*.txt *.log"), ("Alle Dateien", "*")])
+        if not name:
+            return
+        try:
+            Path(name).write_text(self.output.get("1.0", "end-1c"), encoding="utf-8")
+            self.say(f"Gespeichert: {Path(name).name}")
+        except OSError as err:
+            _error(self.app.root, err)
 
 
 # -------------------------------------------------------------------- Dialoge
@@ -571,8 +643,7 @@ class NewDialog:
         project = self.app.settings.project(file)
         project.known, project.title = self.known.get(), " ".join(self.name.get().split())
         self.window.destroy()
-        self.app.select(project)
-        self.app.open_editor()
+        self.app.choose(project)
 
 
 class OpenDialog:
@@ -598,8 +669,7 @@ class OpenDialog:
         project = self.app.settings.project(self.file)      # erst jetzt; „Abbrechen“ hinterlässt nichts
         project.title, project.known = " ".join(self.name.get().split()), self.known.get()
         self.window.destroy()
-        self.app.select(project)
-        self.app.open_editor()
+        self.app.choose(project)
 
 
 class ManageDialog:
@@ -650,7 +720,7 @@ class ManageDialog:
             project.title = " ".join(self.name.get().split())
             self.tree.item(self.row, text=project.name)
             self.app.show_title()
-            self.app._save()
+            self.app.save()
 
     def fill(self) -> None:
         self.tree.delete(*self.tree.get_children())
@@ -667,7 +737,7 @@ class ManageDialog:
     def remove(self) -> None:
         for row in self.tree.selection():
             self.app.settings.forget(self.files[row])
-        self.app._save()
+        self.app.save()
         self.fill()
 
 
@@ -696,7 +766,7 @@ class ConfigDialog:
         s = self.app.settings
         s.directory, s.editor = directory, self.editor.get().strip()
         s.viewers = {f: v.get().strip() for f, v in self.viewers.items()}
-        self.app._save()
+        self.app.save()
         self.window.destroy()
 
 
@@ -827,10 +897,32 @@ def _style(root: tk.Tk) -> None:
     style.configure("Treeview", background="white", fieldbackground="white", rowheight=26)
     style.map("Treeview", background=[("selected", blue)], foreground=[("selected", "white")])
     style.map("TCombobox", fieldbackground=[("readonly", "white")])
+    style.configure("TNotebook", background=paper, borderwidth=0, tabmargins=(8, 8, 8, 0))
+    style.configure("TNotebook.Tab", padding=(10, 5), background="#e8e4d9", foreground="#6c6a62")
+    style.map("TNotebook.Tab", background=[("selected", paper), ("active", "#dcd7c9")], foreground=[("selected", ink)],
+              padding=[("selected", (10, 5))], expand=[("selected", (0, 0, 0, 0))])
+    root.cross = [_cross(color) for color in ("#9a968a", ink)]      # auch die Bilder räumte Python sonst weg
+    style.element_create("close", "image", root.cross[0], ("active", root.cross[1]), ("selected", root.cross[1]),
+                         border=0, sticky="")
+    style.layout("TNotebook.Tab", [("Notebook.tab", {"sticky": "nswe", "children": [
+        ("Notebook.padding", {"sticky": "nswe", "children": [
+            ("Notebook.label", {"side": "left"}), ("close", {"side": "left"})]})]})])
     big = font.nametofont("TkDefaultFont").copy()
     big.configure(size=17, weight="bold")
     style.configure("Title.TLabel", font=big)
     root.big = big                          # sonst räumt Python die Schrift weg
+
+
+def _cross(color: str) -> tk.BitmapImage:
+    """Kleines × zum Schließen eines Tabs, links mit etwas Abstand zum Titel."""
+    size, left = 11, 8
+    rows = []
+    for y in range(size):
+        bits = sum(1 << (left + x) for x in range(size) if abs(x - y) <= 0 or abs(x + y - size + 1) <= 0
+                   or 0 < x < size - 1 and (x - y == 1 or x + y == size - 2))
+        rows.append(", ".join(hex(bits >> shift & 255) for shift in (0, 8, 16)))
+    return tk.BitmapImage(foreground=color, data=f"#define x_width {left + size}\n#define x_height {size}\n"
+                                                 f"static char x_bits[] = {{ {', '.join(rows)} }};")
 
 
 def _text(parent, **options) -> tk.Text:

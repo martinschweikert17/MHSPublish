@@ -65,6 +65,7 @@ class Settings:
         self.directory = Path.home()
         self.editor, self.viewers = EDITOR, dict(VIEWERS)
         self.last: Path | None = None
+        self.open: list[Path] = []      # die Tabs, von links nach rechts
         self.geometry = ""
         self.projects: dict[Path, Project] = {}
         self._load()
@@ -77,6 +78,7 @@ class Settings:
         self.editor = main.get("editor") or self.editor
         self.geometry = main.get("fenster", "")
         self.last = Path(main["letztes"]) if main.get("letztes") else None
+        self.open = [Path(f) for f in ini["Offen"].values()] if "Offen" in ini else [self.last] if self.last else []
         if "Viewer" in ini:
             self.viewers |= {f: ini["Viewer"][f] for f in FORMATS if ini["Viewer"].get(f)}
         for section in ini.sections():
@@ -96,6 +98,7 @@ class Settings:
         ini["Allgemein"] = {"verzeichnis": self.directory, "editor": self.editor, "letztes": self.last or "",
                             "fenster": self.geometry}
         ini["Viewer"] = self.viewers
+        ini["Offen"] = {str(number): file for number, file in enumerate(self.open, 1)}
         for number, p in enumerate(self.projects.values(), 1):
             ini[f"Projekt {number}"] = {
                 "datei": p.file, "titel": " ".join(p.title.split()), "bekannt": yes[p.known], "format": p.format,
@@ -114,8 +117,8 @@ class Settings:
         return sorted((p for p in self.projects.values() if p.known), key=lambda p: (p.name.lower(), str(p.file)))
 
     def forget(self, file: Path) -> None:
-        """Aus der Liste nehmen; Dateien bleiben. Das zuletzt benutzte Projekt behält seine Auswahl."""
-        if file == self.last:
+        """Aus der Liste nehmen; Dateien bleiben. Ein offenes Projekt behält seine Auswahl."""
+        if file in self.open:
             self.projects[file].known = False
         else:
             self.projects.pop(file, None)

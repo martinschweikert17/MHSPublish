@@ -93,6 +93,10 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       Der Projekttitel gilt nur für die Oberfläche; die XML-Datei ändert er nicht. Ohne Projekttitel steht dort der
       Dateiname.
 
+      Jedes offene Projekt hat seinen eigenen Tab. Das kleine × oder <code>Strg+W</code> schließt ihn,
+      <code>Strg+Tab</code> wechselt zum nächsten. Mehrere Projekte können gleichzeitig transformiert werden; ein kleiner Pfeil im Tab
+      heißt, dass das Projekt noch läuft. Beim nächsten Start sind dieselben Tabs wieder offen.
+
       Die XML-Datei geht dabei gleich im Editor auf. <strong>Transformieren</strong> erzeugt das
       gewählte Format in der gewählten Sprache und zeigt danach das Ergebnis. Die Auswahl merkt sich das Programm
       für jedes Projekt. Umgewandelt wird, was gespeichert ist; im Editor also zuerst speichern.

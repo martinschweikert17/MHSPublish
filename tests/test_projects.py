@@ -23,25 +23,27 @@ class ProjectsTest(unittest.TestCase):
         self.assertEqual(p.name, p.title)
         p.known, p.format, p.lang, p.show, p.nowarnings = True, "epub", "en", False, True
         s.project(self.dir / "unbekannt.xml")
+        s.open = [self.dir / "unbekannt.xml", p.file]
         s.last, s.editor, s.viewers["pdf"] = p.file, "vi %s", "evince"
         s.save()
         t = projects.Settings(s.path)
         self.assertEqual((t.projects, t.last, t.editor, t.viewers), (s.projects, s.last, s.editor, s.viewers))
-        self.assertEqual(t.known(), [p])
+        self.assertEqual((t.known(), t.open), ([p], s.open))
 
     def test_old_settings(self):
         """Früher waren mehrere Formate und Sprachen möglich."""
         ini = self.dir / "gui.ini"
-        ini.write_text("[Projekt 1]\ndatei = /a.xml\nformate = html epub\nsprachen = en\n"
+        ini.write_text("[Allgemein]\nletztes = /a.xml\n[Projekt 1]\ndatei = /a.xml\nformate = html epub\nsprachen = en\n"
                        "[Projekt 2]\ndatei = /b.xml\nformate =\nsprachen =\n", encoding="utf-8")
         self.assertEqual([(p.format, p.lang) for p in projects.Settings(ini).projects.values()],
                          [("html", "en"), ("pdf", "")])
+        self.assertEqual(projects.Settings(ini).open, [Path("/a.xml")])     # noch ohne Tabs
 
     def test_forget(self):
         s = projects.Settings(self.dir / "gui.ini")
         a, b = (s.project(self.dir / f"{x}.xml") for x in "ab")
         a.known = b.known = True
-        s.last = a.file
+        s.open = [a.file]
         s.forget(a.file)
         s.forget(b.file)
         self.assertEqual((s.known(), list(s.projects)), ([], [a.file]))
