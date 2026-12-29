@@ -14,7 +14,7 @@ from unittest import mock
 
 from lxml import etree
 
-from mhspublish import bible, build, checker, cli, config, escape, formula, hilfe, htmlwriter, progress, reader, schema, spec, writer
+from mhspublish import bible, build, checker, cli, config, escape, formula, hilfe, htmlwriter, progress, reader, schema, spec, stelle, writer
 
 SAMPLE = Path(__file__).parent.parent / "beispiele" / "beispiel_buch.xml"
 
@@ -676,6 +676,25 @@ class Bible(Base):
             self.assertIn("Unbekanntes Bibelbuch „Gnn“", self.errors('<bible ref="Gnn 1:1"/>')[0])
         if bible.known_versions():
             self.assertIn("Unbekannte Bibelübersetzung", self.errors('<version key="ELBB"/>')[0])
+
+
+class Stelle(unittest.TestCase):
+    """Getippte Stellen als <bible/>, wie mhspublish-bible in Emacs."""
+
+    def test_normalize(self):
+        for text, ref in {"Joh 3,16": "Jn 3:16", "1. Sam 3,16.18; 4,1; Ex 2": "1S 3:16.18; 4:1; Ex 2",
+                          "IS 3,1": "1S 3:1", "Is 3,1": "Is 3:1", "Offb 1,1–3": "Rv 1:1-3", "Mt 5,3ff.": "Mt 5:3ff",
+                          "Gen 1,1-2,4": "Gn 1:1-2:4", "1.Mose 3, 5": "Gn 3:5", "Lk": "Lk", "Jn 3-4": "Jn 3-4"}.items():
+            self.assertEqual(stelle.normalize(text), ref)
+        for text in ("", "2-3", "Foo 3", "Mt x", 'Mt 3"'):
+            with self.assertRaises(bible.RefError, msg=text):
+                stelle.normalize(text)
+
+    def test_element(self):
+        self.assertEqual(stelle.element("Mt 1,1"), '<bible ref="Mt 1:1"/>')
+        self.assertEqual(stelle.element("Mt 1,1", "vs", False), '<bible ref="Mt 1:1" show="vs" index="no"/>')
+        self.assertEqual(stelle.element("Mt 1,1", "none", False), '<bible ref="Mt 1:1" show="none"/>')
+        self.assertEqual(tuple(stelle.SHOW), spec.ELEMENTS["bible"].attrs["show"])
 
 
 class Praxis(Base):

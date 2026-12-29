@@ -11,7 +11,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, font, messagebox, ttk
 
-from mhspublish import __version__, hilfe, projects, reader, spec
+from mhspublish import __version__, bible, hilfe, projects, reader, spec, stelle
 
 _HERE = Path(__file__).parent
 _XML = [("XML-Dateien", "*.xml"), ("Alle Dateien", "*")]
@@ -37,6 +37,7 @@ class App:
         self.run: subprocess.Popen | None = None
         self.pending: list[tuple[list, list]] = []
         self.written: list[Path] = []
+        self.bible_show = "full"            # zuletzt gewählte Ausgabe einer Bibelstelle
         self.busy = self.cancelled = self.checking = False
         self.events: queue.Queue = queue.Queue()
         self.viewers: dict[Path, subprocess.Popen] = {}
@@ -67,6 +68,7 @@ class App:
                          ("Wählen", None, ""), ("Verwalten …", self.manage, ""), None,
                          ("Beenden", self.quit, "Ctrl+Q")),
             "Konfiguration": (("Einstellungen …", self.configure, ""),),
+            "Tools": (("Bibelstelle formatieren …", self.scripture, "Ctrl+B"),),
             "Hilfe": (("Spickzettel", self.cheat_sheet, ""), ("Hilfe zu einem Element …", self.explain, "F1"), None,
                       ("Über …", self.about, "")),
         }.items():
@@ -490,6 +492,9 @@ class App:
     def configure(self) -> None:
         ConfigDialog(self)
 
+    def scripture(self) -> None:
+        BibleDialog(self)
+
     def cheat_sheet(self) -> None:
         # im Binary liegt er bei, sonst im Verzeichnis der Quellen
         for file in (_HERE / "doku" / "spickzettel_DE.pdf", _HERE.parents[1] / "spickzettel" / "spickzettel_DE.pdf"):
@@ -639,6 +644,68 @@ class ConfigDialog:
         self.window.destroy()
 
 
+class BibleDialog:
+    """Bibelstelle als <bible/> in die Zwischenablage; dieselbe Abfrage wie C-l TAB s r in Emacs."""
+
+    def __init__(self, app: App):
+        self.app = app
+        self.window = w = _dialog(app.root, "Bibelstelle formatieren")
+        self.place, self.kind = tk.StringVar(), tk.StringVar(value=app.bible_show)
+        self.index = tk.BooleanVar(value=True)
+        self.entry = _entry_row(w, 0, "Bibelstelle", self.place)
+        ttk.Label(w.body, text="z. B. Joh 3,16 oder 1. Sam 3,16.18; 4,1", style="Dim.TLabel").grid(
+            row=1, column=1, columnspan=2, sticky="w")
+        ttk.Label(w.body, text="Ausgabe").grid(row=2, column=0, sticky="w", pady=(10, 0))
+        for row, (show, (text, example)) in enumerate(stelle.SHOW.items(), 2):
+            top = (10, 0) if row == 2 else 0
+            ttk.Radiobutton(w.body, text=text, value=show, variable=self.kind).grid(
+                row=row, column=1, columnspan=1 if example else 2, sticky="w", pady=top)
+            ttk.Label(w.body, text=example, style="Dim.TLabel").grid(row=row, column=2, sticky="w", pady=top)
+        self.box = ttk.Checkbutton(w.body, text="Index", variable=self.index)
+        self.box.grid(row=8, column=1, sticky="w", pady=(8, 0))
+        self.preview = ttk.Label(w.body, width=60, wraplength=560, font="TkFixedFont")
+        self.preview.grid(row=9, column=0, columnspan=3, sticky="w", pady=(14, 0))
+        self.done = ttk.Label(w.body, style="Dim.TLabel")
+        self.done.grid(row=10, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        for var in (self.place, self.kind, self.index):
+            var.trace_add("write", lambda *_: self.show())
+        self.entry.bind("<Up>", lambda e: self.move(-1))
+        self.entry.bind("<Down>", lambda e: self.move(1))
+        _buttons(w, ("In Zwischenablage", self.copy), ("Schließen", w.destroy))
+        self.show()
+        self.entry.focus_set()
+
+    def move(self, step: int) -> None:
+        kinds = list(stelle.SHOW)
+        self.kind.set(kinds[(kinds.index(self.kind.get()) + step) % len(kinds)])
+
+    def result(self) -> str:
+        return stelle.element(self.place.get(), self.kind.get(), self.index.get())
+
+    def show(self) -> None:
+        """Schon beim Tippen: das fertige Element oder, was daran noch fehlt."""
+        self.app.bible_show = self.kind.get()
+        self.box.state(["disabled" if self.kind.get() == "none" else "!disabled"])
+        self.done.configure(text="")
+        try:
+            self.preview.configure(text=self.result(), foreground="#24566f")
+        except bible.RefError as err:
+            self.preview.configure(text=str(err) if self.place.get().strip() else "", foreground="#a33")
+
+    def copy(self) -> None:
+        try:
+            text = self.result()
+        except bible.RefError as err:
+            return _error(self.window, err)
+        self.app.root.clipboard_clear()
+        self.app.root.clipboard_append(text)
+        self.index.set(True)                # wie in Emacs: „kein Index“ gilt nur für eine Stelle
+        self.preview.configure(text=text)
+        self.done.configure(text="In die Zwischenablage kopiert")
+        self.entry.selection_range(0, "end")        # die nächste Stelle überschreibt diese
+        self.entry.focus_set()
+
+
 class ElementDialog:
     """Dieselbe Erklärung wie F1 in Emacs."""
 
@@ -698,6 +765,8 @@ def _style(root: tk.Tk) -> None:
               foreground=[("disabled", "white")])
     style.configure("TCheckbutton", padding=(0, 3), indicatorbackground="white", indicatorforeground=blue)
     style.map("TCheckbutton", background=[("active", paper)], foreground=[("disabled", "#a5a196")])
+    style.configure("TRadiobutton", padding=(0, 3), indicatorbackground="white", indicatorforeground=blue)
+    style.map("TRadiobutton", background=[("active", paper)])
     style.configure("Dim.TLabel", foreground="#6c6a62")
     style.configure("Treeview", background="white", fieldbackground="white", rowheight=26)
     style.map("Treeview", background=[("selected", blue)], foreground=[("selected", "white")])

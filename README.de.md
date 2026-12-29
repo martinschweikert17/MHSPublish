@@ -76,6 +76,8 @@ Fehlerausgabe umgeleitet, erscheint nichts.
   .tex ersetzen“ `--force` (nur für den nächsten Lauf).
 - **Fehler:** Ein Klick auf `datei.xml:18` in der Ausgabe öffnet die Datei im Editor bei dieser Zeile (Emacs, vi,
   nano, gedit, xed, Geany, Kate, VS Code, PyCharm; andere Editoren öffnen nur die Datei).
+- **Tools → Bibelstelle formatieren …** (`Strg+B`): macht aus `Joh 3,16` das fertige `<bible ref="Jn 3:16"/>` und
+  legt es in die Zwischenablage, mit Wahl von Ausgabeart und Registereintrag wie `C-l TAB s r` in Emacs.
 - **Konfiguration:** Verzeichnis für neue Projekte, Editor und Viewer. Alles steht in `~/.config/mhspublish/gui.ini`.
 
 Voreingestellter Editor ist `emacsclient -n -a emacs`: Eine offene Datei holt er nach vorn, statt sie zweimal zu
