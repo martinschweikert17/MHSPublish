@@ -95,6 +95,22 @@ class ProjectsTest(unittest.TestCase):
             found = [(text[a:b], str(f.relative_to(self.dir)), n) for a, b, f, n in projects.places(text, self.dir)]
             self.assertEqual(found, expected)
 
+    def test_insert(self):
+        """Aufruf und Antworten von emacsclient, hier durch ein Skript ersetzt."""
+        client = self.dir / "emacsclient"
+        command = f"{client} -n -s nebenan -a emacs"
+        for answer, expected in (('echo "\\"a.xml, Zeile 3\\""', "a.xml, Zeile 3"),
+                                 ('echo "*ERROR*: Nur lesen." >&2; exit 1', ValueError), ("exit 1", ValueError)):
+            client.write_text(f'#!/bin/sh\nprintf "%s|" "$@" > "$0.out"\n{answer}\n')
+            client.chmod(0o755)
+            if expected is ValueError:
+                self.assertRaises(ValueError, projects.insert, command, "x")
+            else:
+                self.assertEqual(projects.insert(command, '<bible ref="Mt 1:1"/>'), expected)
+        projects_call = Path(f"{client}.out").read_text()
+        self.assertTrue(projects_call.startswith("-s|nebenan|-a|false|--eval|"), projects_call)
+        self.assertEqual([projects.can_insert(x) for x in (command, "kate", "a 'b")], [True, False, False])
+
     def test_launch_at_line(self):
         editor, file = self.dir / "vim", self.dir / "a b.xml"
         editor.write_text('#!/bin/sh\nprintf "%s|" "$@" > "$0.out"\n')

@@ -804,7 +804,11 @@ class BibleDialog:
             var.trace_add("write", lambda *_: self.show())
         self.entry.bind("<Up>", lambda e: self.move(-1))
         self.entry.bind("<Down>", lambda e: self.move(1))
-        _buttons(w, ("In Zwischenablage", self.copy), ("Schließen", w.destroy))
+        emacs = projects.can_insert(app.settings.editor)
+        _buttons(w, ("In Zwischenablage", self.copy), *([("In Emacs einfügen", self.insert)] if emacs else []),
+                 ("Schließen", w.destroy))
+        if emacs:
+            w.bind("<Control-Return>", lambda e: self.insert())
         self.show()
         self.entry.focus_set()
 
@@ -838,9 +842,22 @@ class BibleDialog:
             return _error(self.window, err)
         self.app.root.clipboard_clear()
         self.app.root.clipboard_append(text)
+        self._next(text, "In die Zwischenablage kopiert")
+
+    def insert(self) -> None:
+        """An der Cursorposition der XML-Datei, die in Emacs zuletzt benutzt wurde."""
+        try:
+            text = self.result()
+            place = projects.insert(self.app.settings.editor, text)
+        except ValueError as err:           # auch RefError
+            return _error(self.window, err)
+        self._next(text, f"Eingefügt in {place}")
+
+    def _next(self, text: str, message: str) -> None:
+        """Melden, was geschehen ist, und bereit sein für die nächste Stelle."""
         self.index.set(True)                # wie in Emacs: „kein Index“ gilt nur für eine Stelle
         self.preview.configure(text=text)
-        self.done.configure(text="In die Zwischenablage kopiert")
+        self.done.configure(text=message)
         self.entry.selection_range(0, "end")        # die nächste Stelle überschreibt diese
         self.entry.focus_set()
 

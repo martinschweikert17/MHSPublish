@@ -81,7 +81,8 @@ Fehlerausgabe umgeleitet, erscheint nichts.
   nano, gedit, xed, Geany, Kate, VS Code, PyCharm; andere Editoren öffnen nur die Datei).
 - **Tools → Bibelstelle formatieren …** (`Strg+B`): macht aus `Joh 3,16` das fertige `<bible ref="Jn 3:16"/>` und
   legt es in die Zwischenablage, mit Wahl von Ausgabeart und Registereintrag wie `C-l TAB s r` in Emacs.
-  Das Fenster ist selbständig und kann beim Arbeiten offen bleiben.
+  „In Emacs einfügen“ (`Strg+Enter`) setzt es an die Cursorposition der zuletzt benutzten XML-Datei in Emacs (nur
+  mit `emacsclient` als Editor, gespeichert wird nicht). Das Fenster ist selbständig und kann beim Arbeiten offen bleiben.
 - **Hilfe:** Anleitung und Spickzettel als PDF, Hilfe zu einem Element (wie `--explain`).
 - **Konfiguration:** Verzeichnis für neue Projekte, Editor und Viewer. Alles steht in `~/.config/mhspublish/gui.ini`.
 

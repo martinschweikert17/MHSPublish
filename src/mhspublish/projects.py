@@ -221,6 +221,63 @@ def can_jump(command: str) -> bool:
     return not problem(command) and Path(shlex.split(command)[0]).name in _JUMP
 
 
+# Fügt in den zuletzt benutzten XML-Puffer ein; sein Cursor steht danach hinter dem Text.
+_INSERT = """
+(let ((text %s) (buffers (cons (window-buffer (selected-window)) (buffer-list))) buffer)
+  (while (and buffers (not buffer))
+    (with-current-buffer (car buffers)
+      (when (and buffer-file-name (derived-mode-p 'nxml-mode)) (setq buffer (car buffers))))
+    (setq buffers (cdr buffers)))
+  (unless buffer (error "In Emacs ist keine XML-Datei offen."))
+  (with-selected-window (or (get-buffer-window buffer t) (display-buffer buffer))
+    (with-current-buffer buffer
+      (when buffer-read-only (error "%%s ist schreibgeschützt." (buffer-name)))
+      (when (save-excursion (and (re-search-backward "[<>]" nil t) (eq (char-after) ?<)))
+        (error "Der Cursor steht in %%s, Zeile %%d, mitten in einem Tag." (buffer-name) (line-number-at-pos nil t)))
+      (unless (and (save-excursion (re-search-backward "<[[:alpha:]]" nil t))
+                   (save-excursion (re-search-forward "</" nil t)))
+        (error "Der Cursor steht in %%s, Zeile %%d, außerhalb des Dokuments." (buffer-name) (line-number-at-pos nil t)))
+      (undo-boundary)
+      (insert text)
+      (undo-boundary)
+      (format "%%s, Zeile %%d" (file-name-nondirectory buffer-file-name) (line-number-at-pos nil t)))))
+"""
+
+
+def can_insert(command: str) -> bool:
+    return any(Path(word).name == "emacsclient" for word in _words(command))
+
+
+def insert(command: str, text: str) -> str:
+    """TEXT an der Cursorposition im laufenden Emacs einfügen; liefert Datei und Zeile. ValueError, wenn es nicht geht."""
+    words = _words(command)
+    client = next(i for i, word in enumerate(words) if Path(word).name == "emacsclient")
+    # von den Optionen zählt hier nur, welcher Server gemeint ist
+    server = [x for i, word in enumerate(words) if re.match(r"-s|-f|--socket-name|--server-file", word)
+              for x in (words[i:i + 2] if word in ("-s", "-f", "--socket-name", "--server-file") else [word])]
+    code = _INSERT % ('"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"')
+    try:
+        # „-a false“: keinen neuen Emacs starten
+        done = subprocess.run([words[client], *server, "-a", "false", "--eval", code], env=environment(),
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5)
+    except subprocess.TimeoutExpired:
+        raise ValueError("Emacs antwortet nicht.") from None
+    except OSError as err:
+        raise ValueError(f"emacsclient lässt sich nicht starten: {err.strerror}") from None
+    if m := re.search(r"\*ERROR\*: (.*)", done.stdout + done.stderr):
+        raise ValueError(m[1].strip())
+    if done.returncode:
+        raise ValueError("Emacs läuft nicht oder nimmt keine Verbindung an (in ~/.emacs fehlt dann server-start).")
+    return done.stdout.strip().strip('"')
+
+
+def _words(command: str) -> list[str]:
+    try:
+        return shlex.split(command)
+    except ValueError:
+        return []
+
+
 def launch(command: str, file: Path, line: int | None = None) -> subprocess.Popen:
     """COMMAND mit der Datei starten, unabhängig von diesem Programm; Editoren, die es können, bei LINE."""
     if text := problem(command):
