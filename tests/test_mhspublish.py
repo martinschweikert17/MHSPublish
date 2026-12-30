@@ -694,6 +694,8 @@ class Stelle(unittest.TestCase):
         self.assertEqual(stelle.element("Mt 1,1"), '<bible ref="Mt 1:1"/>')
         self.assertEqual(stelle.element("Mt 1,1", "vs", False), '<bible ref="Mt 1:1" show="vs" index="no"/>')
         self.assertEqual(stelle.element("Mt 1,1", "none", False), '<bible ref="Mt 1:1" show="none"/>')
+        self.assertEqual(stelle.element("Mt 1,1", bold=True), '<strong><bible ref="Mt 1:1"/></strong>')
+        self.assertEqual(stelle.element("Mt 1,1", "none", bold=True), '<bible ref="Mt 1:1" show="none"/>')
         self.assertEqual(tuple(stelle.SHOW), spec.ELEMENTS["bible"].attrs["show"])
 
 

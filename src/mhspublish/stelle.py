@@ -138,11 +138,14 @@ def normalize(text: str) -> str:
     return ref
 
 
-def element(text: str, show: str = "full", index: bool = True) -> str:
-    """Das fertige <bible/>. Mit show="none" bleibt nur der Registereintrag, index spielt dann keine Rolle."""
+def element(text: str, show: str = "full", index: bool = True, bold: bool = False) -> str:
+    """Das fertige <bible/>, mit bold in <strong>.
+
+    Mit show="none" bleibt nur der Registereintrag; index und bold spielen dann keine Rolle."""
     out = f'<bible ref="{normalize(text)}"'
     if show != "full":
         out += f' show="{show}"'
     if not index and show != "none":
         out += ' index="no"'
-    return out + "/>"
+    out += "/>"
+    return f"<strong>{out}</strong>" if bold and show != "none" else out

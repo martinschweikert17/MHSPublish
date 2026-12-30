@@ -80,7 +80,8 @@ Fehlerausgabe umgeleitet, erscheint nichts.
 - **Fehler:** Ein Klick auf `datei.xml:18` in der Ausgabe öffnet die Datei im Editor bei dieser Zeile (Emacs, vi,
   nano, gedit, xed, Geany, Kate, VS Code, PyCharm; andere Editoren öffnen nur die Datei).
 - **Tools → Bibelstelle formatieren …** (`Strg+B`): macht aus `Joh 3,16` das fertige `<bible ref="Jn 3:16"/>` und
-  legt es in die Zwischenablage, mit Wahl von Ausgabeart und Registereintrag wie `C-l TAB s r` in Emacs.
+  legt es in die Zwischenablage, mit Wahl von Ausgabeart und Registereintrag wie `C-l TAB s r` in Emacs,
+  auf Wunsch fett (`<strong>`).
   „In Emacs einfügen“ (`Strg+Enter`) setzt es an die Cursorposition der zuletzt benutzten XML-Datei in Emacs (nur
   mit `emacsclient` als Editor, gespeichert wird nicht). Das Fenster ist selbständig und kann beim Arbeiten offen bleiben.
 - **Tools → Environment einfügen, Block einfügen:** dieselben Punkte wie im Menü MHSPublish von Emacs. Ausgeführt
