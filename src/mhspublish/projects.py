@@ -12,6 +12,8 @@ from pathlib import Path
 
 from lxml import etree
 
+from lxml import etree
+
 from mhspublish import build, spec
 
 FORMATS = ("pdf", "html", "epub")
@@ -43,6 +45,7 @@ class Project:
     show: bool = True
     nowarnings: bool = False
     title: str = ""                     # nur für die Oberfläche, nicht der Titel im Dokument
+    edit: str = ""                      # Teildokument für „Im Editor öffnen“, wie in parts(); leer: das Hauptdokument
 
     @property
     def name(self) -> str:
@@ -90,7 +93,8 @@ class Settings:
                     # „formate“ und „sprachen“: früher waren mehrere möglich
                     _first(FORMATS, s.get("format") or s.get("formate", "")) or "pdf",
                     _first(spec.LANGS, s.get("sprache") or s.get("sprachen", "")),
-                    s.get("anzeigen", "ja") == "ja", s.get("ohne_warnungen") == "ja", s.get("titel", ""))
+                    s.get("anzeigen", "ja") == "ja", s.get("ohne_warnungen") == "ja", s.get("titel", ""),
+                    s.get("bearbeiten", ""))
 
     def save(self) -> None:
         yes = {True: "ja", False: "nein"}
@@ -102,7 +106,8 @@ class Settings:
         for number, p in enumerate(self.projects.values(), 1):
             ini[f"Projekt {number}"] = {
                 "datei": p.file, "titel": " ".join(p.title.split()), "bekannt": yes[p.known], "format": p.format,
-                "sprache": p.lang, "anzeigen": yes[p.show], "ohne_warnungen": yes[p.nowarnings]}
+                "sprache": p.lang, "anzeigen": yes[p.show], "ohne_warnungen": yes[p.nowarnings],
+                "bearbeiten": p.edit}
         self.path.parent.mkdir(parents=True, exist_ok=True)
         new = self.path.with_suffix(".neu")
         with new.open("w", encoding="utf-8") as f:
@@ -122,6 +127,33 @@ class Settings:
             self.projects[file].known = False
         else:
             self.projects.pop(file, None)
+
+
+def parts(main: Path) -> list[str]:
+    """Die mit <include> eingebundenen Dateien, relativ zum Hauptdokument, in der Reihenfolge des Dokuments.
+
+    Anders als reader.read auch dann, wenn eine davon fehlerhaft ist: Gerade die will man öffnen."""
+    found, seen = [], {main.resolve()}
+
+    def scan(file: Path) -> None:
+        try:
+            root = etree.parse(str(file), etree.XMLParser(recover=True, no_network=True, resolve_entities=False)).getroot()
+        except (OSError, etree.XMLSyntaxError):
+            return
+        for el in root.iter("include") if root is not None else ():
+            path = file.parent / (el.get("src") or "").strip()
+            if path.is_file() and path.resolve() not in seen:
+                seen.add(path.resolve())
+                found.append(Path(os.path.relpath(path, main.parent)).as_posix())
+                scan(path)
+    scan(main)
+    return found
+
+
+def part_label(main: Path, part: str) -> str:
+    """Kurzer Name: „Marginalien_AT1.xml“ in „Marginalien.xml“ ist „AT1“."""
+    name = part.removesuffix(".xml")
+    return name.removeprefix(main.stem + "_") or name
 
 
 def _first(known, text: str) -> str:

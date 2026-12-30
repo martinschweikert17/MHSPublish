@@ -91,7 +91,8 @@ Fehlerausgabe umgeleitet, erscheint nichts.
 - **Konfiguration:** Verzeichnis für neue Projekte, Editor und Viewer. Alles steht in `~/.config/mhspublish/gui.ini`.
 
 Voreingestellter Editor ist `emacsclient -n -a emacs`: „Im Editor öffnen“ gibt der Datei im laufenden Emacs ein eigenes
-Fenster; hat sie schon eines, kommt es nach vorn. Dafür gehört in `~/.emacs`:
+Fenster; hat sie schon eines, kommt es nach vorn. Bei Dokumenten mit `<include>` wählen Radiobuttons unter dem
+Projekttitel, ob das Hauptdokument oder ein Teildokument geöffnet wird. Dafür gehört in `~/.emacs`:
 
 ```elisp
 (require 'server)

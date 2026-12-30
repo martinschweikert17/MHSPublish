@@ -98,7 +98,11 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       heißt, dass das Projekt noch läuft. Beim nächsten Start sind dieselben Tabs wieder offen.
 
       Die XML-Datei geht dabei gleich im Editor auf, in Emacs in einem eigenen Fenster. <strong>Im Editor
-      öffnen</strong> macht das jederzeit wieder; hat die Datei dort schon ein Fenster, kommt es nach vorn. <strong>Transformieren</strong> erzeugt das
+      öffnen</strong> macht das jederzeit wieder; hat die Datei dort schon ein Fenster, kommt es nach vorn.
+      Bindet das Dokument mit <code>&lt;include></code> weitere Dateien ein, stehen sie unter dem Projekttitel zur Wahl;
+      geöffnet wird die angekreuzte. Transformiert wird immer das ganze Dokument.
+
+      <strong>Transformieren</strong> erzeugt das
       gewählte Format in der gewählten Sprache und zeigt danach das Ergebnis. Die Auswahl merkt sich das Programm
       für jedes Projekt. Umgewandelt wird, was gespeichert ist; im Editor also zuerst speichern.
       <strong>Nur prüfen</strong> sucht Fehler, ohne etwas zu schreiben. <strong>Manuell geänderte .tex

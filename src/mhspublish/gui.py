@@ -319,6 +319,13 @@ class App:
         self.root.destroy()
 
 
+def _mtime(file: Path) -> int:
+    try:
+        return file.stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
 class Page(ttk.Frame):
     """Ein Projekt: Auswahl, Transformation und Ausgabe. Mehrere können gleichzeitig laufen."""
 
@@ -326,7 +333,8 @@ class Page(ttk.Frame):
         super().__init__(app.tabs, padding=14)
         self.app, self.project = app, project
         self.langs: list[str] = []          # Sprachen des Dokuments, die Hauptsprache zuerst
-        self.stamp = None                   # Stand der Datei, für den self.langs gilt
+        self.files: list[str] = []          # eingebundene Dateien
+        self.stamp = None                   # Stand der Dateien, für den self.langs und self.files gelten
         self.run: subprocess.Popen | None = None
         self.target: Path | None = None     # was der laufende Aufruf schreibt
         self.busy = self.cancelled = self.checking = False
@@ -357,6 +365,9 @@ class Page(ttk.Frame):
         self.path.grid(sticky="w")
         self.edit = ttk.Button(head, text="Im Editor öffnen", command=self.open_editor)
         self.edit.grid(row=0, column=1, rowspan=2, padx=(10, 0))
+        self.edit_file = tk.StringVar()     # leer: das Hauptdokument
+        self.parts = ttk.Frame(head)        # nur bei Dokumenten mit <include>
+        self.parts.bind("<Configure>", lambda e: self._flow_parts(e.width))
         # ein langer Projekttitel bricht um, statt den Knopf zu verdrängen
         head.bind("<Configure>", lambda e: self.title.configure(
             wraplength=max(200, e.width - self.edit.winfo_reqwidth() - 20)))
@@ -420,21 +431,48 @@ class Page(ttk.Frame):
     def look(self) -> None:
         """Hat sich die Datei geändert, ihre Sprachen neu bestimmen; bei großen Dokumenten dauert das etwas."""
         file = self.project.file
-        try:
-            stamp = file.stat().st_mtime_ns
-        except OSError:
+        stamp = [_mtime(file.parent / name) for name in (file.name, *self.files)]
+        if not stamp[0]:
             return
         if stamp == self.stamp:
             return
         self.stamp = stamp
 
         def read():
+            self.app.events.put((self, "parts", projects.parts(file)))
             try:
                 langs = spec.doc_langs(reader.read(file))
             except (reader.XmlError, OSError):
                 langs = []                  # Fehler zeigt „Nur prüfen“
             self.app.events.put((self, "langs", langs))
         threading.Thread(target=read, daemon=True).start()
+
+    def _show_parts(self, files: list[str]) -> None:
+        """Auswahl, welche Datei „Im Editor öffnen“ öffnet."""
+        if files == self.files:
+            return
+        self.files = files
+        self.stamp = [_mtime(self.project.file.parent / name) for name in (self.project.file.name, *files)]
+        for child in self.parts.winfo_children():
+            child.destroy()
+        if not files:
+            self.edit_file.set("")
+            return self.parts.grid_remove()
+        self.edit_file.set(self.project.edit if self.project.edit in files else "")
+        ttk.Label(self.parts, text="Datei").grid(row=0, column=0, sticky="w", padx=(0, 12))
+        for name in ("", *files):
+            text = projects.part_label(self.project.file, name) if name else self.project.file.stem
+            ttk.Radiobutton(self.parts, text=text, variable=self.edit_file, value=name, command=self._remember)
+        self.parts.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        self._flow_parts(self.winfo_width())
+
+    def _flow_parts(self, width: int) -> None:
+        """So viele nebeneinander, wie in die Breite passen."""
+        label, *buttons = self.parts.winfo_children() or [None]
+        if buttons:
+            columns = max(1, (width - label.winfo_reqwidth() - 12) // (max(b.winfo_reqwidth() for b in buttons) + 14))
+            for i, button in enumerate(buttons):
+                button.grid(row=i // columns, column=i % columns + 1, sticky="w", padx=(0, 14))
 
     def _show_langs(self) -> None:
         self.lang.set(self._chosen_lang())
@@ -453,11 +491,15 @@ class Page(ttk.Frame):
         p.format = self.format.get()
         if self.lang.get() != self._chosen_lang():      # sonst bliebe eine nur ersatzweise gezeigte Sprache hängen
             p.lang = self.lang.get()
+        if self.files:
+            p.edit = self.edit_file.get()
         p.show, p.nowarnings = self.show.get(), self.nowarnings.get()
         self.app.save()
 
     def open_editor(self) -> None:
         file, command = self.project.file, self.app.settings.editor
+        if self.edit_file.get():
+            file = Path(os.path.normpath(file.parent / self.edit_file.get()))
         # in Emacs kommt eine offene Datei nach vorn, andere Editoren öffneten sie zweimal
         running = self.app.editors.get(file)
         if "emacsclient" not in command and running and running.poll() is None:
@@ -511,6 +553,8 @@ class Page(ttk.Frame):
         """Eine Meldung aus einem der Threads."""
         if kind == "text":
             self._write(data)
+        elif kind == "parts":
+            self._show_parts(data)
         elif kind == "langs":
             self.langs = data
             self._show_langs()

@@ -21,7 +21,7 @@ class ProjectsTest(unittest.TestCase):
         p = s.project(self.dir / "50% [Ps] ü.xml")
         self.assertEqual((p.format, p.lang, p.show), ("pdf", "", True))
         self.assertEqual(p.name, "50% [Ps] ü")
-        p.title = "Ps 40: 50% „Warten“"
+        p.title, p.edit = "Ps 40: 50% „Warten“", "k/50% b.xml"
         self.assertEqual(p.name, p.title)
         p.known, p.format, p.lang, p.show, p.nowarnings = True, "epub", "en", False, True
         s.project(self.dir / "unbekannt.xml")
@@ -138,6 +138,20 @@ class ProjectsTest(unittest.TestCase):
             editor = program
             projects.launch(f"{program} -x", file, line).wait()
             self.assertEqual((self.dir / f"{name}.out").read_text(), expected)
+
+    def test_parts(self):
+        main = self.dir / "Buch.xml"
+        (self.dir / "k").mkdir()
+        main.write_text('<document><include src="Buch_A.xml"/><!-- <include src="Buch_C.xml"/> -->'
+                        '<include src="k/b.xml"/><include src="fehlt.xml"/><include/></document>')
+        (self.dir / "Buch_A.xml").write_text('<textunit><p>kaputt</textunit>')
+        (self.dir / "Buch_C.xml").write_text('<textunit/>')
+        (self.dir / "k/b.xml").write_text('<block><include src="c.xml"/><include src="../Buch.xml"/></block>')
+        (self.dir / "k/c.xml").write_text('<textunit/>')
+        found = projects.parts(main)
+        self.assertEqual(found, ["Buch_A.xml", "k/b.xml", "k/c.xml"])
+        self.assertEqual([projects.part_label(main, x) for x in found], ["A", "k/b", "k/c"])
+        self.assertEqual(projects.parts(self.dir / "gibt-es-nicht.xml"), [])
 
     def test_open_window(self):
         client, file = self.dir / "emacsclient", self.dir / "a b.xml"
