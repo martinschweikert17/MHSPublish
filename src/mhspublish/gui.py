@@ -458,13 +458,13 @@ class Page(ttk.Frame):
 
     def open_editor(self) -> None:
         file, command = self.project.file, self.app.settings.editor
-        # emacsclient holt eine offene Datei selbst nach vorn, andere Editoren öffneten sie zweimal
+        # in Emacs kommt eine offene Datei nach vorn, andere Editoren öffneten sie zweimal
         running = self.app.editors.get(file)
         if "emacsclient" not in command and running and running.poll() is None:
             self.say("Die Datei ist schon im Editor offen.")
             return
         try:
-            self.app.editors[file] = projects.launch(command, file)
+            self.app.editors[file] = projects.open_window(command, file)
         except ValueError as err:
             _error(self.app.root, err)
 

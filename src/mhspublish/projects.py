@@ -241,6 +241,15 @@ _IN_TEXT = """
              (save-excursion (re-search-forward "</" nil t)))
   (error "Der Cursor steht in %s, Zeile %d, außerhalb des Dokuments." (buffer-name) (line-number-at-pos nil t)))
 """
+# Das Fenster, das die Datei schon zeigt, nach vorn holen; nil, wenn es keines gibt
+_RAISE = """
+(let* ((buffer (find-buffer-visiting FILE))
+       (window (and buffer (get-buffer-window buffer t))))
+  (when (and window (display-graphic-p (window-frame window)))
+    (select-frame-set-input-focus (window-frame window))
+    (select-window window)
+    t))
+"""
 _PLACE_NAME = '(format "%s, Zeile %d" (file-name-nondirectory buffer-file-name) (line-number-at-pos nil t))'
 
 # Den Befehl führt die Befehlsschleife von Emacs aus, als hätte man ihn dort gewählt: Er kann nachfragen,
@@ -318,15 +327,38 @@ def perform(command: str, call: str) -> str:
     return _emacs(command, _COMMAND.replace("CHECK", check).replace("CALL", call) + _PLACE_NAME)
 
 
+def open_window(command: str, file: Path) -> subprocess.Popen | None:
+    """Datei im Editor öffnen, in Emacs in einem eigenen Fenster. Hat sie dort schon eines, kommt es nach vorn (None)."""
+    if uses_emacs(command):
+        try:
+            if _eval(command, _RAISE.replace("FILE", _lisp(str(file)))) == "t":
+                return None
+        except ValueError:
+            pass                            # Emacs läuft noch nicht; das regelt der Aufruf des Editors
+        words = _words(command)
+        if not {"-t", "-nw", "--tty"} & set(words):
+            words.insert(_client(words) + 1, "-c")
+            command = shlex.join(words)
+    return launch(command, file)
+
+
 def _emacs(command: str, body: str) -> str:
+    return _eval(command, _IN_BUFFER.replace("BODY", body))
+
+
+def _client(words: list[str]) -> int:
+    return next(i for i, word in enumerate(words) if Path(word).name == "emacsclient")
+
+
+def _eval(command: str, code: str) -> str:
     words = _words(command)
-    client = next(i for i, word in enumerate(words) if Path(word).name == "emacsclient")
+    client = _client(words)
     # von den Optionen zählt hier nur, welcher Server gemeint ist
     server = [x for i, word in enumerate(words) if re.match(r"-s|-f|--socket-name|--server-file", word)
               for x in (words[i:i + 2] if word in ("-s", "-f", "--socket-name", "--server-file") else [word])]
     try:
         # „-a false“: keinen neuen Emacs starten
-        done = subprocess.run([words[client], *server, "-a", "false", "--eval", _IN_BUFFER.replace("BODY", body)], env=environment(),
+        done = subprocess.run([words[client], *server, "-a", "false", "--eval", code], env=environment(),
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5)
     except subprocess.TimeoutExpired:
         raise ValueError("Emacs antwortet nicht.") from None

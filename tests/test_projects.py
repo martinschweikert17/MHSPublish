@@ -139,6 +139,18 @@ class ProjectsTest(unittest.TestCase):
             projects.launch(f"{program} -x", file, line).wait()
             self.assertEqual((self.dir / f"{name}.out").read_text(), expected)
 
+    def test_open_window(self):
+        client, file = self.dir / "emacsclient", self.dir / "a b.xml"
+        for answer, options, expected in (("nil", "-n", f"-c|-n|{file}|"), ("t", "-n", None), ("nil", "-t", f"-t|{file}|")):
+            client.write_text(f'#!/bin/sh\ncase "$*" in *--eval*) echo {answer};; *) printf "%s|" "$@" > "$0.out";; esac\n')
+            client.chmod(0o755)
+            process = projects.open_window(f"{client} {options}", file)
+            if expected is None:
+                self.assertIsNone(process)
+            else:
+                process.wait()
+                self.assertEqual(Path(f"{client}.out").read_text(), expected)
+
     def test_problem(self):
         self.assertEqual(projects.problem("sh -c"), "")
         for command in ("", "'offen", "gibt-es-nicht -n"):

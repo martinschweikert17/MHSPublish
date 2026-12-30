@@ -90,8 +90,8 @@ Fehlerausgabe umgeleitet, erscheint nichts.
 - **Hilfe:** Anleitung und Spickzettel als PDF, Hilfe zu einem Element (wie `--explain`).
 - **Konfiguration:** Verzeichnis für neue Projekte, Editor und Viewer. Alles steht in `~/.config/mhspublish/gui.ini`.
 
-Voreingestellter Editor ist `emacsclient -n -a emacs`: Eine offene Datei holt er nach vorn, statt sie zweimal zu
-öffnen. Dafür gehört in `~/.emacs`:
+Voreingestellter Editor ist `emacsclient -n -a emacs`: „Im Editor öffnen“ gibt der Datei im laufenden Emacs ein eigenes
+Fenster; hat sie schon eines, kommt es nach vorn. Dafür gehört in `~/.emacs`:
 
 ```elisp
 (require 'server)
