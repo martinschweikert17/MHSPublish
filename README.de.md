@@ -83,6 +83,9 @@ Fehlerausgabe umgeleitet, erscheint nichts.
   legt es in die Zwischenablage, mit Wahl von Ausgabeart und Registereintrag wie `C-l TAB s r` in Emacs.
   „In Emacs einfügen“ (`Strg+Enter`) setzt es an die Cursorposition der zuletzt benutzten XML-Datei in Emacs (nur
   mit `emacsclient` als Editor, gespeichert wird nicht). Das Fenster ist selbständig und kann beim Arbeiten offen bleiben.
+- **Tools → Environment einfügen, Block einfügen:** dieselben Punkte wie im Menü MHSPublish von Emacs. Ausgeführt
+  werden sie im laufenden Emacs an der Cursorposition der zuletzt benutzten XML-Datei; Nachfragen stellt Emacs. Braucht
+  `emacsclient` als Editor und `mhspublish-mode.el`.
 - **Hilfe:** Anleitung und Spickzettel als PDF, Hilfe zu einem Element (wie `--explain`).
 - **Konfiguration:** Verzeichnis für neue Projekte, Editor und Viewer. Alles steht in `~/.config/mhspublish/gui.ini`.
 

@@ -99,7 +99,25 @@ class App:
                     sequence = f"<Control-{key[-1].lower()}>" if "+" in key else f"<{key}>"
                     self.root.bind(sequence, lambda e, c=command: c())
             bar.add_cascade(label=title, menu=menu)
+        tools = self.menus["Tools"]
+        tools.add_separator()
+        self._emacs_menu(tools, projects.EMACS_MENU)
+        # nur mit Emacs als Editor; das kann sich in den Einstellungen ändern
+        tools.configure(postcommand=lambda: [
+            tools.entryconfigure(label, state="normal" if projects.uses_emacs(self.settings.editor) else "disabled")
+            for label, _ in projects.EMACS_MENU])
         self.root.configure(menu=bar)
+
+    def _emacs_menu(self, menu: tk.Menu, items) -> None:
+        for item in items:
+            if item is None:
+                menu.add_separator()
+            elif isinstance(item[1], str):
+                menu.add_command(label=item[0], command=lambda call=item[1]: self.perform(call))
+            else:
+                child = tk.Menu(menu, tearoff=False)
+                self._emacs_menu(child, item[1])
+                menu.add_cascade(label=item[0], menu=child)
 
     # ------------------------------------------------------------------ Tabs
 
@@ -258,6 +276,15 @@ class App:
         if self.bible and self.bible.window.winfo_exists():
             return self.bible.raise_()
         self.bible = BibleDialog(self)
+
+    def perform(self, call: str) -> None:
+        """Befehl aus dem Menü MHSPublish von Emacs dort an der Cursorposition ausführen."""
+        try:
+            place = projects.perform(self.settings.editor, call)
+        except ValueError as err:
+            return _error(self.root, err)
+        if self.page:
+            self.page.say(f"In Emacs: {place}")
 
     def document(self, name: str) -> None:
         """Anleitung oder Spickzettel: im Binary liegen sie bei, sonst im Verzeichnis der Quellen."""
@@ -804,7 +831,7 @@ class BibleDialog:
             var.trace_add("write", lambda *_: self.show())
         self.entry.bind("<Up>", lambda e: self.move(-1))
         self.entry.bind("<Down>", lambda e: self.move(1))
-        emacs = projects.can_insert(app.settings.editor)
+        emacs = projects.uses_emacs(app.settings.editor)
         _buttons(w, ("In Zwischenablage", self.copy), *([("In Emacs einfügen", self.insert)] if emacs else []),
                  ("Schließen", w.destroy))
         if emacs:

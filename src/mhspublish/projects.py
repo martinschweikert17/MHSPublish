@@ -221,9 +221,9 @@ def can_jump(command: str) -> bool:
     return not problem(command) and Path(shlex.split(command)[0]).name in _JUMP
 
 
-# Fügt in den zuletzt benutzten XML-Puffer ein; sein Cursor steht danach hinter dem Text.
-_INSERT = """
-(let ((text %s) (buffers (cons (window-buffer (selected-window)) (buffer-list))) buffer)
+# Für das laufende Emacs. Gemeint ist immer die XML-Datei, die dort zuletzt benutzt wurde.
+_IN_BUFFER = """
+(let ((buffers (cons (window-buffer (selected-window)) (buffer-list))) buffer)
   (while (and buffers (not buffer))
     (with-current-buffer (car buffers)
       (when (and buffer-file-name (derived-mode-p 'nxml-mode)) (setq buffer (car buffers))))
@@ -231,34 +231,102 @@ _INSERT = """
   (unless buffer (error "In Emacs ist keine XML-Datei offen."))
   (with-selected-window (or (get-buffer-window buffer t) (display-buffer buffer))
     (with-current-buffer buffer
-      (when buffer-read-only (error "%%s ist schreibgeschützt." (buffer-name)))
-      (when (save-excursion (and (re-search-backward "[<>]" nil t) (eq (char-after) ?<)))
-        (error "Der Cursor steht in %%s, Zeile %%d, mitten in einem Tag." (buffer-name) (line-number-at-pos nil t)))
-      (unless (and (save-excursion (re-search-backward "<[[:alpha:]]" nil t))
-                   (save-excursion (re-search-forward "</" nil t)))
-        (error "Der Cursor steht in %%s, Zeile %%d, außerhalb des Dokuments." (buffer-name) (line-number-at-pos nil t)))
-      (undo-boundary)
-      (insert text)
-      (undo-boundary)
-      (format "%%s, Zeile %%d" (file-name-nondirectory buffer-file-name) (line-number-at-pos nil t)))))
+      (when buffer-read-only (error "%s ist schreibgeschützt." (buffer-name)))
+      BODY)))
+"""
+_IN_TEXT = """
+(when (save-excursion (and (re-search-backward "[<>]" nil t) (eq (char-after) ?<)))
+  (error "Der Cursor steht in %s, Zeile %d, mitten in einem Tag." (buffer-name) (line-number-at-pos nil t)))
+(unless (and (save-excursion (re-search-backward "<[[:alpha:]]" nil t))
+             (save-excursion (re-search-forward "</" nil t)))
+  (error "Der Cursor steht in %s, Zeile %d, außerhalb des Dokuments." (buffer-name) (line-number-at-pos nil t)))
+"""
+_PLACE_NAME = '(format "%s, Zeile %d" (file-name-nondirectory buffer-file-name) (line-number-at-pos nil t))'
+
+# Den Befehl führt die Befehlsschleife von Emacs aus, als hätte man ihn dort gewählt: Er kann nachfragen,
+# und C-g und Undo wirken wie gewohnt. Solange wartet hier niemand auf ihn.
+_COMMAND = """
+(unless (bound-and-true-p mhspublish-mode)
+  (error "In %s ist der MHSPublish-Modus nicht an." (buffer-name)))
+(when (active-minibuffer-window) (error "Emacs wartet noch auf eine Eingabe."))
+CHECK
+(let ((window (selected-window)))
+  (define-key global-map [mhspublish-remote]
+    `(lambda () (interactive)
+       (select-window ,window)
+       CALL))
+  (run-at-time 0 nil `(lambda ()
+                        (select-frame-set-input-focus (window-frame ,window))
+                        (select-window ,window)
+                        (setq unread-command-events (append unread-command-events '(mhspublish-remote))))))
 """
 
 
-def can_insert(command: str) -> bool:
+def _environment(template: str) -> str:
+    return f"(mhspublish-environment {_lisp(template)})"
+
+
+def _lisp(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+# Dasselbe wie im Menü MHSPublish von mhspublish-mode.el: (Beschriftung, Aufruf oder Untermenü), None: Trennstrich
+EMACS_MENU = (
+    ("Environment einfügen", (
+        ("Aufzählung", (
+            ("Punkte", '(mhspublish-list-of-type "")'),
+            ("Nummeriert: 1. 2. 3.", '(mhspublish-list-of-type "number")'),
+            ("Buchstaben: a) b) c)", '(mhspublish-list-of-type "alpha")'),
+            ("Römisch: i) ii) iii)", '(mhspublish-list-of-type "roman")'),
+            ("Ohne Zeichen", '(mhspublish-list-of-type "plain")'),
+            ("Begriffe mit Erklärung", '(mhspublish-list-of-type "terms")'),
+            None,
+            ("Getippte Aufzählung umwandeln", "(call-interactively 'mhspublish-convert-list)"))),
+        ("Tabelle …", "(call-interactively 'mhspublish-table)"),
+        ("Bild", _environment('<figure src="!">\n  <caption></caption>\n</figure>')),
+        None,
+        ("Bibeltext …", "(call-interactively 'mhspublish-verse)"),
+        ("Längeres Zitat", _environment("<blockquote>\n  !\n</blockquote>")),
+        None,
+        ("Zentriert", _environment("<center>\n  !\n</center>")),
+        ("Rechtsbündig", _environment("<right>\n  !\n</right>")),
+        ("Absätze mit Einzug", _environment('<paragraphs style="indented">\n  !\n</paragraphs>')),
+        ("Absätze mit Abstand", _environment('<paragraphs style="spaced">\n  !\n</paragraphs>')),
+        None,
+        ("Wörtlicher Text", _environment("<verbatim><![CDATA[\n!\n]]></verbatim>")),
+        ("Abgesetzte Formel", _environment('<math display="yes">!</math>')))),
+    ("Block einfügen", (
+        ("Komplett", "(call-interactively 'mhspublish-bilingual)"),
+        ("Nur Nummer", "(call-interactively 'mhspublish-bilingual-numbers)"))),
+)
+
+
+def uses_emacs(command: str) -> bool:
+    """Ist der Editor ein Emacs, das sich fernsteuern lässt?"""
     return any(Path(word).name == "emacsclient" for word in _words(command))
 
 
 def insert(command: str, text: str) -> str:
     """TEXT an der Cursorposition im laufenden Emacs einfügen; liefert Datei und Zeile. ValueError, wenn es nicht geht."""
+    return _emacs(command, f"{_IN_TEXT}(undo-boundary) (insert {_lisp(text)}) (undo-boundary) {_PLACE_NAME}")
+
+
+def perform(command: str, call: str) -> str:
+    """Einen Aufruf aus EMACS_MENU im laufenden Emacs auslösen und es nach vorn holen; sonst wie insert."""
+    # die zweisprachigen Blöcke gehen vom Element am Cursor aus, der dabei auch im Tag stehen darf
+    check = "" if "bilingual" in call else _IN_TEXT
+    return _emacs(command, _COMMAND.replace("CHECK", check).replace("CALL", call) + _PLACE_NAME)
+
+
+def _emacs(command: str, body: str) -> str:
     words = _words(command)
     client = next(i for i, word in enumerate(words) if Path(word).name == "emacsclient")
     # von den Optionen zählt hier nur, welcher Server gemeint ist
     server = [x for i, word in enumerate(words) if re.match(r"-s|-f|--socket-name|--server-file", word)
               for x in (words[i:i + 2] if word in ("-s", "-f", "--socket-name", "--server-file") else [word])]
-    code = _INSERT % ('"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"')
     try:
         # „-a false“: keinen neuen Emacs starten
-        done = subprocess.run([words[client], *server, "-a", "false", "--eval", code], env=environment(),
+        done = subprocess.run([words[client], *server, "-a", "false", "--eval", _IN_BUFFER.replace("BODY", body)], env=environment(),
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5)
     except subprocess.TimeoutExpired:
         raise ValueError("Emacs antwortet nicht.") from None

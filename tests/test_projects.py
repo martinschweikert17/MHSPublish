@@ -4,7 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mhspublish import checker, config, projects, reader
+from lxml import etree
+
+from mhspublish import checker, config, projects, reader, spec
 
 
 class ProjectsTest(unittest.TestCase):
@@ -109,7 +111,21 @@ class ProjectsTest(unittest.TestCase):
                 self.assertEqual(projects.insert(command, '<bible ref="Mt 1:1"/>'), expected)
         projects_call = Path(f"{client}.out").read_text()
         self.assertTrue(projects_call.startswith("-s|nebenan|-a|false|--eval|"), projects_call)
-        self.assertEqual([projects.can_insert(x) for x in (command, "kate", "a 'b")], [True, False, False])
+        self.assertEqual([projects.uses_emacs(x) for x in (command, "kate", "a 'b")], [True, False, False])
+
+    def test_emacs_menu(self):
+        """Jede Vorlage ist gültiges XML mit genau einer Stelle für den Cursor."""
+        def calls(items):
+            for item in filter(None, items):
+                yield from [item[1]] if isinstance(item[1], str) else calls(item[1])
+        found = list(calls(projects.EMACS_MENU))
+        self.assertEqual(len(found), len(set(found)))
+        for call in found:
+            self.assertRegex(call, r"(?s)\A\((call-interactively 'mhspublish-[a-z-]+|mhspublish-(list-of-type|environment) \".*\")\)\Z")
+            if "environment" in call:
+                template = call.split(" ", 1)[1][1:-2].replace('\\"', '"')
+                self.assertEqual(template.replace("<![CDATA[", "").count("!"), 1)
+                self.assertIn(etree.fromstring(template).tag, spec.ELEMENTS)
 
     def test_launch_at_line(self):
         editor, file = self.dir / "vim", self.dir / "a b.xml"

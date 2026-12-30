@@ -114,6 +114,11 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       es nur mit <code>emacsclient</code> als Editor. Das Fenster ist selbständig und kann beim Arbeiten offen bleiben. Die Zwischenablage gilt, solange das
       Programm offen ist.
 
+      <strong>Tools → Environment einfügen</strong> und <strong>Block einfügen</strong> enthalten dasselbe wie das Menü
+      MHSPublish in Emacs: Aufzählungen, Tabelle, Bild, Zitat, zweisprachige Blöcke und so weiter. MHSPublish holt Emacs
+      dazu nach vorn und fügt an der Cursorposition der zuletzt benutzten XML-Datei ein; wo etwas anzugeben ist, fragt
+      Emacs danach. Auch das geht nur mit <code>emacsclient</code> als Editor.
+
       Verzeichnis für neue Projekte, Editor und Viewer stehen unter <strong>Konfiguration</strong>, diese Anleitung und
       der Spickzettel unter <strong>Hilfe</strong>.
     </textunit>
