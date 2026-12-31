@@ -84,6 +84,7 @@ Fehlerausgabe umgeleitet, erscheint nichts.
   auf Wunsch fett (`<strong>`).
   „In Emacs einfügen“ (Enter) setzt es an die Cursorposition der zuletzt benutzten XML-Datei in Emacs (nur
   mit `emacsclient` als Editor, gespeichert wird nicht), „In Zwischenablage“ (`Strg+Enter`) kopiert es. Das Fenster ist selbständig und kann beim Arbeiten offen bleiben.
+- **Tools → Importiere MD …:** wandelt einen Text aus Claude (Markdown) in XML um, siehe unten.
 - **Tools → Environment einfügen, Block einfügen:** dieselben Punkte wie im Menü MHSPublish von Emacs. Ausgeführt
   werden sie im laufenden Emacs an der Cursorposition der zuletzt benutzten XML-Datei; Nachfragen stellt Emacs. Braucht
   `emacsclient` als Editor und `mhspublish-mode.el`.
@@ -105,6 +106,19 @@ Eintrag im Startmenü, wenn das Programm in `~/bin` liegt:
 cp src/mhspublish/icons/mhspublish.png ~/.local/share/icons/
 sed "s|HOME|$HOME|" src/mhspublish/icons/mhspublish.desktop > ~/.local/share/applications/mhspublish.desktop
 ```
+
+### Text aus Claude übernehmen
+
+**Tools → Importiere MD …** zeigt links das Markdown, rechts das XML. Ein mehrzeiliger Text in der Zwischenablage steht
+beim Öffnen schon da; „Aus Datei …“ liest eine Datei. „In Emacs einfügen“ setzt das Ergebnis an die Cursorposition,
+passend eingerückt, „In Zwischenablage“ (`Strg+Enter`) kopiert es. Der Cursor muss dafür in einer `<textunit>` stehen, nicht in `<p>`.
+
+- Überschriften werden zu verschachtelten `<textunit>`, dazu Listen, Tabellen, Zitate, Code, Links und Fußnoten.
+- Beginnt jeder Punkt einer Liste mit `**Begriff:**`, entsteht `<list type="terms">`.
+- Anführungszeichen («…», „…“, "…") werden zu `<quote>`, griechische und hebräische Wörter zu `<greek>` und `<hebrew>`,
+  mit `index="no"`, wenn sie nicht ins Wortregister sollen (Voreinstellung).
+- `Mt 1,22` wird zu `<bible ref="Mt 1:22"/>`. Für Stellen ohne Buch (`1,22`) lässt sich ein Buch angeben, sonst bleiben
+  sie Text.
 
 ### Feinschliff
 

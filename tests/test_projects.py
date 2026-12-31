@@ -113,6 +113,13 @@ class ProjectsTest(unittest.TestCase):
         self.assertTrue(projects_call.startswith("-s|nebenan|-a|false|--eval|"), projects_call)
         self.assertEqual([projects.uses_emacs(x) for x in (command, "kate", "a 'b")], [True, False, False])
 
+    def test_insert_blocks(self):
+        client = self.dir / "emacsclient"
+        client.write_text('#!/bin/sh\nprintf "%s" "$*" > "$0.out"\necho "\\"a.xml, Zeile 3\\""\n')
+        client.chmod(0o755)
+        self.assertEqual(projects.insert_blocks(str(client), "Eins\n\nZwei \"2\"\ndrei\n"), "a.xml, Zeile 3")
+        self.assertIn('\'("Eins\n\n" "Zwei \\"2\\"\n" "drei") indent', Path(f"{client}.out").read_text())
+
     def test_emacs_menu(self):
         """Jede Vorlage ist gültiges XML mit genau einer Stelle für den Cursor."""
         def calls(items):

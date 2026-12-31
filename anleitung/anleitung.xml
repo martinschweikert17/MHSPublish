@@ -121,6 +121,14 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       kopiert es nur; bei anderen Editoren genügt dafür Enter. Das Fenster ist selbständig und kann beim Arbeiten offen bleiben. Die Zwischenablage gilt, solange das
       Programm offen ist.
 
+      <strong>Tools → Importiere MD …</strong> macht aus einem Text von Claude (Markdown) XML. Links steht der kopierte
+      Text, rechts gleich das Ergebnis: Überschriften werden zu <code>&lt;textunit></code>, Anführungszeichen zu
+      <code>&lt;quote></code>, griechische und hebräische Wörter zu <code>&lt;greek></code> und
+      <code>&lt;hebrew></code>, Stellen wie <code>Mt 1,22</code> zu <code>&lt;bible/></code>; dazu Listen, Tabellen,
+      Zitate, Links und Fußnoten. Stellen ohne Buch, etwa <code>1,22</code>, bleiben Text, solange man kein Buch dafür
+      angibt. Zum Einfügen muss der Cursor in Emacs in einer <code>&lt;textunit></code> stehen, nicht in einem
+      <code>&lt;p></code>.
+
       <strong>Tools → Environment einfügen</strong> und <strong>Block einfügen</strong> enthalten dasselbe wie das Menü
       MHSPublish in Emacs: Aufzählungen, Tabelle, Bild, Zitat, zweisprachige Blöcke und so weiter. MHSPublish holt Emacs
       dazu nach vorn und fügt an der Cursorposition der zuletzt benutzten XML-Datei ein; wo etwas anzugeben ist, fragt

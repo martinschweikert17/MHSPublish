@@ -11,7 +11,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, font, messagebox, ttk
 
-from mhspublish import __version__, bible, hilfe, projects, reader, spec, stelle
+from mhspublish import __version__, bible, hilfe, markdown, projects, reader, spec, stelle
 
 _HERE = Path(__file__).parent
 _XML = [("XML-Dateien", "*.xml"), ("Alle Dateien", "*")]
@@ -35,6 +35,8 @@ class App:
         self.settings = settings or projects.Settings()
         self.pages: list[Page] = []
         self.bible: BibleDialog | None = None
+        self.markdown: MarkdownDialog | None = None
+        self.markdown_options = markdown.Options()      # gelten bis zum Ende des Programms
         self.bible_show = "full"            # zuletzt gewählte Ausgabe einer Bibelstelle
         self.events: queue.Queue = queue.Queue()
         self.viewers: dict[Path, subprocess.Popen] = {}
@@ -79,7 +81,8 @@ class App:
                          ("Wählen", None, ""), ("Schließen", self.close, "Ctrl+W"), ("Verwalten …", self.manage, ""), None,
                          ("Beenden", self.quit, "Ctrl+Q")),
             "Konfiguration": (("Einstellungen …", self.configure, ""),),
-            "Tools": (("Bibelstelle formatieren …", self.scripture, "Ctrl+B"),),
+            "Tools": (("Bibelstelle formatieren …", self.scripture, "Ctrl+B"),
+                      ("Importiere MD …", self.import_markdown, "")),
             "Hilfe": (("Anleitung", lambda: self.document("anleitung"), ""),
                       ("Spickzettel", lambda: self.document("spickzettel"), ""), ("Hilfe zu einem Element …", self.explain, "F1"), None,
                       ("Über …", self.about, "")),
@@ -276,6 +279,11 @@ class App:
         if self.bible and self.bible.window.winfo_exists():
             return self.bible.raise_()
         self.bible = BibleDialog(self)
+
+    def import_markdown(self) -> None:
+        if self.markdown and self.markdown.window.winfo_exists():
+            return self.markdown.raise_()
+        self.markdown = MarkdownDialog(self)
 
     def perform(self, call: str) -> None:
         """Befehl aus dem Menü MHSPublish von Emacs dort an der Cursorposition ausführen."""
@@ -936,6 +944,155 @@ class BibleDialog:
         self.done.configure(text=message)
         self.entry.selection_range(0, "end")        # die nächste Stelle überschreibt diese
         self.entry.focus_set()
+
+
+class MarkdownDialog:
+    """Text aus Claude (Markdown) links einfügen, rechts steht gleich das XML."""
+
+    def __init__(self, app: App):
+        self.app, self.xml, self.later = app, "", None
+        self.window = w = _dialog(app.root, "Importiere MD", resizable=True, modal=False)
+        w.body.columnconfigure((0, 1), weight=1, uniform="half")
+        w.body.rowconfigure(1, weight=1)
+        ttk.Label(w.body, text="Markdown").grid(row=0, column=0, sticky="w", pady=(0, 4))
+        ttk.Label(w.body, text="XML").grid(row=0, column=1, sticky="w", padx=(10, 0), pady=(0, 4))
+        self.source = _text(w.body, wrap="word", height=26, width=62, undo=True)
+        self.source.configure(state="normal")
+        self.source.master.grid(row=1, column=0, sticky="nsew")
+        self.result = _text(w.body, wrap="none", height=26, width=62)
+        self.result.master.grid(row=1, column=1, sticky="nsew", padx=(10, 0))
+
+        options = ttk.Frame(w.body)
+        options.grid(row=2, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        old = app.markdown_options
+        self.bible, self.bible_index = tk.BooleanVar(value=old.bible), tk.BooleanVar(value=old.bible_index)
+        self.words_index, self.book = tk.BooleanVar(value=old.words_index), tk.StringVar()
+        ttk.Checkbutton(options, text="Bibelstellen umwandeln", variable=self.bible).grid(row=0, column=0, sticky="w")
+        self.index_box = ttk.Checkbutton(options, text="mit Registereintrag", variable=self.bible_index)
+        self.index_box.grid(row=0, column=1, sticky="w", padx=(16, 0))
+        self.book_label = ttk.Label(options, text="Stellen ohne Buch wie 1,22 gehören zu")
+        self.book_label.grid(row=0, column=2, padx=(24, 8))
+        self.book_entry = ttk.Entry(options, textvariable=self.book, width=8)
+        self.book_entry.grid(row=0, column=3)
+        ttk.Checkbutton(options, text="Griechisch und Hebräisch ins Wortregister", variable=self.words_index).grid(
+            row=1, column=0, columnspan=4, sticky="w")
+        self.done = ttk.Label(w.body, style="Dim.TLabel")
+        self.done.grid(row=3, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+        for var in (self.bible, self.bible_index, self.words_index, self.book):
+            var.trace_add("write", lambda *_: self.show())
+        self.source.bind("<<Modified>>", self._modified)
+        self.source.bind("<<Paste>>", self._paste)
+        self.source.bind("<Control-a>", lambda e: self.source.tag_add("sel", "1.0", "end-1c") or "break")
+        self.emacs = projects.uses_emacs(app.settings.editor)
+        _buttons(w, *([("In Emacs einfügen", self.insert)] if self.emacs else []), ("In Zwischenablage", self.copy),
+                 ("Aus Datei …", self.load), ("Leeren", self.clear), ("Schließen", w.destroy))
+        w.unbind("<Return>")                    # gehört hier zum Text
+        self.source.bind("<Control-Return>", lambda e: self.copy() or "break")
+        self._from_clipboard()
+        self.show()
+        self.source.focus_set()
+
+    def raise_(self) -> None:
+        self.window.deiconify()
+        self.window.lift()
+        if not self._markdown().strip():
+            self._from_clipboard()
+        self.source.focus_force()
+
+    def _markdown(self) -> str:
+        return self.source.get("1.0", "end-1c")
+
+    def _from_clipboard(self) -> None:
+        """Was man in Claude eben kopiert hat, gleich übernehmen; eigenes XML und einzelne Zeilen nicht."""
+        try:
+            text = self.app.root.clipboard_get()
+        except tk.TclError:
+            return
+        if "\n" in text.strip() and not text.lstrip().startswith("<"):
+            self._fill(text)
+
+    def _fill(self, text: str) -> None:
+        self.source.delete("1.0", "end")
+        self.source.insert("1.0", text)
+        self.source.mark_set("insert", "1.0")
+
+    def _paste(self, event) -> str:
+        """Unter X11 ersetzt Tk den markierten Text sonst nicht."""
+        try:
+            text = self.source.clipboard_get()
+        except tk.TclError:
+            return "break"
+        if self.source.tag_ranges("sel"):
+            self.source.delete("sel.first", "sel.last")
+        self.source.insert("insert", text)
+        self.source.see("insert")
+        return "break"
+
+    def _modified(self, event) -> None:
+        if self.source.edit_modified():
+            self.source.edit_modified(False)
+            if self.later:
+                self.window.after_cancel(self.later)
+            self.later = self.window.after(200, self.show)
+
+    def show(self) -> None:
+        if self.later:
+            self.window.after_cancel(self.later)
+            self.later = None
+        on = self.bible.get()
+        for widget in (self.index_box, self.book_label, self.book_entry):
+            widget.state(["!disabled" if on else "disabled"])
+        options = markdown.Options(on, self.bible_index.get(), self.words_index.get(), self.book.get() if on else "")
+        message = ""
+        try:
+            self.xml = markdown.convert(self._markdown(), options)
+        except bible.RefError as err:           # das Buch ist noch nicht fertig getippt
+            message = str(err)
+            options.book = ""
+            self.xml = markdown.convert(self._markdown(), options)
+        self.app.markdown_options = options
+        self.done.configure(text=message)
+        self.result.configure(state="normal")
+        place = self.result.yview()[0]
+        self.result.delete("1.0", "end")
+        self.result.insert("1.0", self.xml)
+        self.result.yview_moveto(place)
+        self.result.configure(state="disabled")
+
+    def _ready(self) -> bool:
+        self.show()
+        if not self.xml:
+            self.done.configure(text="Links ist noch kein Text.")
+        return bool(self.xml)
+
+    def copy(self) -> None:
+        if self._ready():
+            self.app.root.clipboard_clear()
+            self.app.root.clipboard_append(self.xml)
+            self.done.configure(text="In die Zwischenablage kopiert")
+
+    def insert(self) -> None:
+        if not self._ready():
+            return
+        try:
+            place = projects.insert_blocks(self.app.settings.editor, self.xml)
+        except ValueError as err:
+            return _error(self.window, err)
+        self.done.configure(text=f"Eingefügt in {place}")
+
+    def load(self) -> None:
+        name = filedialog.askopenfilename(parent=self.window, title="Markdown öffnen",
+                                          filetypes=[("Markdown und Text", "*.md *.markdown *.txt"), ("Alle Dateien", "*")])
+        if name:
+            try:
+                self._fill(Path(name).read_text(encoding="utf-8-sig"))
+            except (OSError, UnicodeDecodeError) as err:
+                _error(self.window, f"{Path(name).name} lässt sich nicht lesen: {err}")
+
+    def clear(self) -> None:
+        self._fill("")
+        self.source.focus_set()
 
 
 class ElementDialog:

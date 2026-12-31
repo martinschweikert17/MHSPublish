@@ -14,7 +14,7 @@ from lxml import etree
 
 from lxml import etree
 
-from mhspublish import build, spec
+from mhspublish import build, markdown, spec
 
 FORMATS = ("pdf", "html", "epub")
 TYPES = {"Artikel": "article", "Buch": "book", "Report": "report"}
@@ -273,6 +273,16 @@ _IN_TEXT = """
              (save-excursion (re-search-forward "</" nil t)))
   (error "Der Cursor steht in %s, Zeile %d, außerhalb des Dokuments." (buffer-name) (line-number-at-pos nil t)))
 """
+_BLOCKS = """
+(let* ((before (buffer-substring-no-properties (line-beginning-position) (point)))
+       (after (buffer-substring-no-properties (point) (line-end-position)))
+       (indent (progn (string-match "\\\\`[ \\t]*" before) (match-string 0 before))))
+  (undo-boundary)
+  (when (and ALONE (not (string= before indent))) (insert "\\n\\n" indent))
+  (insert (mapconcat 'identity '(PARTS) indent))
+  (when (and ALONE (string-match-p "[^ \\t]" after)) (insert "\\n\\n" indent))
+  (undo-boundary))
+"""
 # Das Fenster, das die Datei schon zeigt, nach vorn holen; nil, wenn es keines gibt
 _RAISE = """
 (let* ((buffer (find-buffer-visiting FILE))
@@ -350,6 +360,13 @@ def uses_emacs(command: str) -> bool:
 def insert(command: str, text: str) -> str:
     """TEXT an der Cursorposition im laufenden Emacs einfügen; liefert Datei und Zeile. ValueError, wenn es nicht geht."""
     return _emacs(command, f"{_IN_TEXT}(undo-boundary) (insert {_lisp(text)}) (undo-boundary) {_PLACE_NAME}")
+
+
+def insert_blocks(command: str, xml: str) -> str:
+    """Wie insert, aber für ganze Absätze: so eingerückt wie die Zeile am Cursor und mit Leerzeilen abgesetzt."""
+    parts = " ".join(map(_lisp, markdown.chunks(xml.strip("\n"))))
+    alone = "t" if re.search(r"\n\n|\A<(textunit|list|table|blockquote|verbatim|rule|minihead)\b", xml) else "nil"
+    return _emacs(command, f"{_IN_TEXT}{_BLOCKS}{_PLACE_NAME}".replace("PARTS", parts).replace("ALONE", alone))
 
 
 def perform(command: str, call: str) -> str:
