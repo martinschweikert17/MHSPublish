@@ -847,7 +847,7 @@ class ConfigDialog:
 
 
 class BibleDialog:
-    """Bibelstelle als <bible/> in die Zwischenablage; dieselbe Abfrage wie C-l TAB s r in Emacs.
+    """Bibelstelle als <bible/> in Emacs oder die Zwischenablage; dieselbe Abfrage wie C-l TAB s r in Emacs.
 
     Ein eigenes Fenster neben dem Hauptfenster, das man beim Schreiben offen lassen kann."""
 
@@ -880,10 +880,9 @@ class BibleDialog:
         self.entry.bind("<Up>", lambda e: self.move(-1))
         self.entry.bind("<Down>", lambda e: self.move(1))
         emacs = projects.uses_emacs(app.settings.editor)
-        _buttons(w, ("In Zwischenablage", self.copy), *([("In Emacs einfügen", self.insert)] if emacs else []),
+        _buttons(w, *([("In Emacs einfügen", self.insert)] if emacs else []), ("In Zwischenablage", self.copy),
                  ("Schließen", w.destroy))
-        if emacs:
-            w.bind("<Control-Return>", lambda e: self.insert())
+        w.bind("<Control-Return>", lambda e: self.copy())
         self.show()
         self.entry.focus_set()
 
