@@ -362,6 +362,8 @@ was es enthalten darf, die Einstellungen in `mhspublish.ini` und den Abschnitt d
 **Vervollständigen:** `C-SPC` zeigt im Tag, was das Schema erlaubt, z. B. nach `<paragraphs style="` die Werte.
 Ein Klick oder RET übernimmt die Wahl sofort, beim Wert samt schließendem Anführungszeichen; TAB grenzt vorher
 ein. Im Text setzt `C-SPC` wie gewohnt die Markierung.
+Steht der Cursor direkt vor einem Wort, umfasst das Tag es: Aus `<g|ἐκ` wird `<greek>|ἐκ`, und dahinter aus `</g`
+dann `</greek>`. Sonst bleibt `<greek` offen für Attribute. `TAB` und `C-M-i` ergänzen ebenso.
 
 **Springen:** `C-l j` springt vom öffnenden Tag zum schließenden und zurück, von jeder Stelle im Tag aus.
 Im Text geht es zum öffnenden Tag des umgebenden Elements.
