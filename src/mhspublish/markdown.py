@@ -35,6 +35,7 @@ class Options:
     bible: bool = True              # Stellenangaben als <bible/>
     bible_index: bool = True        # ... mit Registereintrag
     words_index: bool = False       # Griechisch und Hebräisch ins Wortregister
+    numbered: bool = False          # Überschriften mit Nummer
     book: str = ""                  # Buch für Stellen ohne Buch („1,22“); leer: sie bleiben Text
 
 
@@ -97,7 +98,8 @@ class _Converter:
             done = stack.pop()
             title = self._inline(done.title)
             plain = "<" not in title
-            out = [f'<textunit title="{title.replace(chr(34), "&quot;")}">' if plain else "<textunit>"]
+            number = "" if self.options.numbered else ' numbered="no"'
+            out = [f'<textunit title="{title.replace(chr(34), "&quot;")}"{number}>' if plain else f"<textunit{number}>"]
             if not plain:
                 out += _wrap(f"<title>{title}</title>", 2)
             for block in done.blocks:

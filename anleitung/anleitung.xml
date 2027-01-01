@@ -122,7 +122,8 @@ LaTeX, 2. Durchgang … Seite 640 von 1200 … 1:23
       Programm offen ist.
 
       <strong>Tools → Importiere MD …</strong> macht aus einem Text von Claude (Markdown) XML. Links steht der kopierte
-      Text, rechts gleich das Ergebnis: Überschriften werden zu <code>&lt;textunit></code>, Anführungszeichen zu
+      Text, rechts gleich das Ergebnis: Überschriften werden zu <code>&lt;textunit></code> (ohne Nummer, außer man
+      kreuzt <strong>Überschriften nummerieren</strong> an), Anführungszeichen zu
       <code>&lt;quote></code>, griechische und hebräische Wörter zu <code>&lt;greek></code> und
       <code>&lt;hebrew></code>, Stellen wie <code>Mt 1,22</code> zu <code>&lt;bible/></code>; dazu Listen, Tabellen,
       Zitate, Links und Fußnoten. Stellen ohne Buch, etwa <code>1,22</code>, bleiben Text, solange man kein Buch dafür

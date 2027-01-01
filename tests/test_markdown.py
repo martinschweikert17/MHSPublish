@@ -86,6 +86,11 @@ class MarkdownTest(unittest.TestCase):
         self.assertIsNone(root.find("rule"))
         self.assertEqual(self.convert(" \n"), "")
 
+    def test_numbered(self):
+        text = "# A\n## *B*"
+        self.assertEqual([x.get("numbered") for x in etree.fromstring(self.convert(text)).iter("textunit")], ["no", "no"])
+        self.assertNotIn("numbered", self.convert(text, numbered=True))
+
     def test_chunks(self):
         xml = "a\n\n  b\n<verbatim><![CDATA[\nc\nd\n]]></verbatim>\ne\n"
         self.assertEqual(markdown.chunks(xml), ["a\n\n", "  b\n", "<verbatim><![CDATA[\nc\nd\n]]></verbatim>\n", "e\n"])

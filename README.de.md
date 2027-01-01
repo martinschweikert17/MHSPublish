@@ -113,7 +113,8 @@ sed "s|HOME|$HOME|" src/mhspublish/icons/mhspublish.desktop > ~/.local/share/app
 beim Öffnen schon da; „Aus Datei …“ liest eine Datei. „In Emacs einfügen“ setzt das Ergebnis an die Cursorposition,
 passend eingerückt, „In Zwischenablage“ (`Strg+Enter`) kopiert es. Der Cursor muss dafür in einer `<textunit>` stehen, nicht in `<p>`.
 
-- Überschriften werden zu verschachtelten `<textunit>`, dazu Listen, Tabellen, Zitate, Code, Links und Fußnoten.
+- Überschriften werden zu verschachtelten `<textunit>`, ohne Nummer (`numbered="no"`), solange „Überschriften nummerieren“
+  nicht angekreuzt ist; dazu Listen, Tabellen, Zitate, Code, Links und Fußnoten.
 - Beginnt jeder Punkt einer Liste mit `**Begriff:**`, entsteht `<list type="terms">`.
 - Anführungszeichen («…», „…“, "…") werden zu `<quote>`, griechische und hebräische Wörter zu `<greek>` und `<hebrew>`,
   mit `index="no"`, wenn sie nicht ins Wortregister sollen (Voreinstellung).

@@ -967,6 +967,7 @@ class MarkdownDialog:
         old = app.markdown_options
         self.bible, self.bible_index = tk.BooleanVar(value=old.bible), tk.BooleanVar(value=old.bible_index)
         self.words_index, self.book = tk.BooleanVar(value=old.words_index), tk.StringVar()
+        self.numbered = tk.BooleanVar(value=old.numbered)
         ttk.Checkbutton(options, text="Bibelstellen umwandeln", variable=self.bible).grid(row=0, column=0, sticky="w")
         self.index_box = ttk.Checkbutton(options, text="mit Registereintrag", variable=self.bible_index)
         self.index_box.grid(row=0, column=1, sticky="w", padx=(16, 0))
@@ -976,10 +977,12 @@ class MarkdownDialog:
         self.book_entry.grid(row=0, column=3)
         ttk.Checkbutton(options, text="Griechisch und Hebräisch ins Wortregister", variable=self.words_index).grid(
             row=1, column=0, columnspan=4, sticky="w")
+        ttk.Checkbutton(options, text="Überschriften nummerieren", variable=self.numbered).grid(
+            row=2, column=0, columnspan=4, sticky="w")
         self.done = ttk.Label(w.body, style="Dim.TLabel")
         self.done.grid(row=3, column=0, columnspan=2, sticky="w", pady=(8, 0))
 
-        for var in (self.bible, self.bible_index, self.words_index, self.book):
+        for var in (self.bible, self.bible_index, self.words_index, self.numbered, self.book):
             var.trace_add("write", lambda *_: self.show())
         self.source.bind("<<Modified>>", self._modified)
         self.source.bind("<<Paste>>", self._paste)
@@ -1043,7 +1046,8 @@ class MarkdownDialog:
         on = self.bible.get()
         for widget in (self.index_box, self.book_label, self.book_entry):
             widget.state(["!disabled" if on else "disabled"])
-        options = markdown.Options(on, self.bible_index.get(), self.words_index.get(), self.book.get() if on else "")
+        options = markdown.Options(on, self.bible_index.get(), self.words_index.get(), self.numbered.get(),
+                                   self.book.get() if on else "")
         message = ""
         try:
             self.xml = markdown.convert(self._markdown(), options)
