@@ -447,6 +447,8 @@ e.verse =
     attribute bible { text }?,
     attribute index { "yes" | "no" }?,
     attribute quotes { "yes" | "no" }?,
+    attribute showversion { "yes" | "no" }?,
+    attribute showref { "yes" | "no" }?,
     limits,
     (text | e.Epistle | e.adloc | e.anchor | e.bible | e.born | e.br | e.cite | e.code | e.color | e.died | e.divorced | e.ellipsis | e.em | e.epistle | e.fn | e.foreign | e.frohbotschaftdativ | e.frohbotschaftnominativ | e.greek | e.hebrew | e.heiden | e.hl | e.hyphen | e.index | e.link | e.married | e.math | e.num | e.p | e.person | e.quote | e.ref | e.sc | e.span | e.strong | e.strongno | e.sub | e.sup | e.tex | e.thin | e.translit | e.use | e.version | e.vn | e.yhwh)*
   }

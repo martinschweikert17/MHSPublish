@@ -748,7 +748,7 @@ class _Writer:
         if show == "none":
             if not index:
                 return ""
-            return "".join(f"\\iibibleverse{{{p.book}}}{p.where}" for p in bible.parse_ref(el.get("ref")))
+            return self._index_places(el.get("ref"))
         names = el.get("name")
         if not names:
             return self._places(el.get("ref"), index, show)
@@ -757,8 +757,13 @@ class _Writer:
         de, en = ("lang", "\\brfullname") if names == "long" else ("kurz", "\\brabbrvname")
         text = f"{{\\ifbool{{LANG_DE}}{{\\biblerefformat{{{de}}}}}{{{en}}}{self._places(el.get('ref'), False, show)}}}"
         if index:
-            text += "".join(f"\\iibibleverse{{{p.book}}}{p.where}" for p in bible.parse_ref(el.get("ref")))
+            text += self._index_places(el.get("ref"))
         return text
+
+    @staticmethod
+    def _index_places(ref) -> str:
+        """Nur die Registereinträge einer Stelle, ohne sichtbaren Text."""
+        return "".join(f"\\iibibleverse{{{p.book}}}{p.where}" for p in bible.parse_ref(ref))
 
     def _places(self, ref, index, show="full") -> str:
         out, shown = [], None
@@ -786,11 +791,14 @@ class _Writer:
         text = self.content(el, replace(ctx, quoted=True, in_arg=True))
         if el.get("quotes") != "no":
             text = f"\\enquote{{{text}}}"
-        if el.get("bible"):
+        if el.get("bible") and self.config.shown(el, "showversion"):
             command = "longbiblename" if self.config("bible", "verse_version") == "long" else "biblename"
             text += f" (\\{command}{{{el.get('bible')}}})"
-        if el.get("ref"):
-            text += " ---\n" + self._places(el.get("ref"), el.get("index") != "no")
+        index = el.get("index") != "no"
+        if el.get("ref") and self.config.shown(el, "showref"):
+            text += " ---\n" + self._places(el.get("ref"), index)
+        elif el.get("ref") and index:
+            text += self._index_places(el.get("ref"))
         return f"\\begin{{\\bibleverseformat}}\n{text}\n\\end{{\\bibleverseformat}}"
 
     def _long_version(self, el) -> bool:

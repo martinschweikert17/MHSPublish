@@ -88,7 +88,7 @@ ELEMENTS = {
     "Epistle": "Textbaustein „Epistle“ (nur englisch).",
     "foreign": "Text in einer anderen Sprache: Silbentrennung und Anführungszeichen dieser Sprache.",
     "bible": "Bibelstelle wie „Mt 5:3“, mit Eintrag ins Register der Bibelstellen.",
-    "verse": "Bibelzitat, abgesetzt, mit Übersetzung und Stelle.",
+    "verse": "Bibelzitat, abgesetzt, mit Stelle und auf Wunsch Übersetzung.",
     "version": "Name einer Bibelübersetzung, z. B. ELB.",
     "printversions": "Tabelle aller Bibelübersetzungen, die im Dokument vorkommen (<version/>, <verse bible>), "
                 "nach Kürzel sortiert; je Sprache nur die aus ihrer Fassung. Darf über Seiten gehen.",
@@ -182,6 +182,9 @@ ATTRIBUTES = {
     "verse.bible": "Kürzel der Übersetzung, z. B. ELB",
     "verse.index": "no: kein Eintrag ins Register",
     "verse.quotes": "no: ohne Anführungszeichen",
+    "verse.showversion": "yes: die Übersetzung dahinter drucken, no: nicht; ohne: [bible] showversion",
+    "verse.showref": "yes: die Stelle dahinter drucken, no: nicht (ins Register kommt sie trotzdem); "
+                     "ohne: [bible] showref",
     "version.key": "Kürzel der Übersetzung, z. B. ELB",
     "version.long": "yes: ausgeschrieben, no: abgekürzt; ohne: [bible] version",
     "version.italic": "yes: kursiv, no: aufrecht; ohne: [bible] version_italic",
@@ -215,7 +218,7 @@ SETTINGS = {
     "cite": [("literature", "file"), ("literature", "style"), ("literature", "italic")],
     "bibliography": [("literature", "file"), ("literature", "style")],
     "bible": [("bible", "names"), ("bible", "style_de"), ("bible", "style_en"), ("bible", "load")],
-    "verse": [("bible", "verse_version"), ("bible", "emphasis")],
+    "verse": [("bible", "showversion"), ("bible", "showref"), ("bible", "verse_version"), ("bible", "emphasis")],
     "version": [("bible", "version"), ("bible", "version_italic")],
     "printversions": [("tables", "style")],
     "hl": [("bible", "emphasis")],

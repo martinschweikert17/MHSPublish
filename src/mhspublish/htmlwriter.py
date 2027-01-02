@@ -843,9 +843,9 @@ class _Writer:
         text = re.sub(f"\\A[{_WS}{_PAR}]+|[{_WS}{_PAR}]+\\Z", "", text)
         if quotes:
             text = self._quoted(text, ctx)
-        if el.get("bible"):
+        if el.get("bible") and self.config.shown(el, "showversion"):
             text += f" ({self._version(el.get('bible'), self.config('bible', 'verse_version') == 'long')})"
-        if el.get("ref"):
+        if el.get("ref") and self.config.shown(el, "showref"):
             text += f" — {self._places(el.get('ref'))}"
         return f'<blockquote class="verse">{_join(self._pieces(text))}</blockquote>'
 

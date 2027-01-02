@@ -611,9 +611,33 @@ class Bible(Base):
             self.assertTrue(self.tex(xml).rstrip().endswith(tex + "\n\n\\end{document}"), (xml, self.tex(xml)[-300:]))
 
     def test_verse(self):
-        tex = self.tex('<verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <hl>daß</hl> <quote>a</quote></verse>')
+        tex = self.tex('<verse ref="Dt 28:12" bible="ELB" showversion="yes"><vn>12</vn> <hl>daß</hl> <quote>a</quote></verse>')
         self.assertIn("\\begin{\\bibleverseformat}\n\\enquote{\\versenumber{12} \\verseemphasis{da{\\szquoted}} "
                       "\\enquote{a}} (\\biblename{ELB}) ---\n\\ibibleverse{Dt}(28:12)\n\\end{\\bibleverseformat}", tex)
+
+    def test_verse_without_version_or_reference(self):
+        """showversion="no", showref="no": nichts hinter dem Zitat; die Stelle bleibt im Register.
+        Ohne Attribut gilt [bible] showversion = no und showref = yes."""
+        for attrs, tex in (
+                ('', " ---\n\\ibibleverse{Gn}(1:1)"),
+                ('showversion="yes"', " (\\biblename{ELB}) ---\n\\ibibleverse{Gn}(1:1)"),
+                ('showversion="no"', " ---\n\\ibibleverse{Gn}(1:1)"),
+                ('showversion="yes" showref="no"', " (\\biblename{ELB})\\iibibleverse{Gn}(1:1)"),
+                ('showref="no" index="no"', ""),
+                ('showversion="no" showref="no"', "\\iibibleverse{Gn}(1:1)"),
+                ('showversion="yes" showref="yes"', " (\\biblename{ELB}) ---\n\\ibibleverse{Gn}(1:1)")):
+            xml = f'<verse ref="Gn 1:1" bible="ELB" {attrs}>a</verse>'
+            self.assertEqual(self.errors(xml), [])
+            self.assertIn("\\enquote{a}" + tex + "\n\\end{\\bibleverseformat}", self.tex(xml))
+
+    def test_verse_settings(self):
+        """[bible] showversion und showref, auch kurz als y und n; die Attribute weichen davon ab."""
+        plain, both = '<verse ref="Gn 1:1" bible="ELB">a</verse>', '<verse ref="Gn 1:1" bible="ELB" showversion="no" showref="yes">a</verse>'
+        for yes, no in (("y", "n"), ("yes", "no"), ("Y", "N")):
+            (self.dir / config.FILENAME).write_text(f"[BIBLE]\nshowref = {no}\nshowversion = {yes}\n")
+            conf = config.Config.load(self.dir)
+            self.assertIn("\\enquote{a} (\\biblename{ELB})\\iibibleverse{Gn}(1:1)\n", writer.write(self.root(doc(plain)), conf).text)
+            self.assertIn("\\enquote{a} ---\n\\ibibleverse{Gn}(1:1)\n", writer.write(self.root(doc(both)), conf).text)
 
     def test_no_index_entry_from_table_of_contents(self):
         tex = self.tex('<textunit><title>Zu <bible ref="Gn 1:1"/></title></textunit>')
@@ -721,7 +745,7 @@ class Praxis(Base):
         self.assertIn("nur bei nummerierten", self.errors('<list type="plain" start="2"><item>a</item></list>')[0])
 
     def test_long_version_name_in_verse(self):
-        root = self.root(doc('<verse ref="Gn 1:1" bible="ELB">a</verse>'))
+        root = self.root(doc('<verse ref="Gn 1:1" bible="ELB" showversion="yes">a</verse>'))
         conf = self.config()
         self.assertIn("(\\biblename{ELB})", writer.write(root, conf).text)
         conf._values["bible", "verse_version"] = "long"
@@ -1196,9 +1220,13 @@ class Web(Base):
         if bible.known_books():
             self.assertEqual(self.html('<bible ref="Gn 3:1"/>', conf=self.config(bible_names="long")),
                              "<p>Genesis\u00a03,1</p>")
-        html = self.html('<verse ref="Dt 28:12" bible="ELB"><vn>12</vn> <quote>a</quote></verse>')
+        html = self.html('<verse ref="Dt 28:12" bible="ELB" showversion="yes"><vn>12</vn> <quote>a</quote></verse>')
         self.assertEqual(html.replace("\u00a0", " "), '<blockquote class="verse"><p>„<span class="versenumber">12</span> ‚a‘“'
                          " (ELB) — Dtn 28,12</p></blockquote>")
+        for attrs, rest in (("", " — Gen 1,1"), ('showversion="yes" showref="no"', " (ELB)"),
+                            ('showversion="no" showref="no"', ""), ('showversion="yes" showref="yes"', " (ELB) — Gen 1,1")):
+            html = self.html(f'<verse ref="Gn 1:1" bible="ELB" {attrs}>a</verse>')
+            self.assertEqual(html.replace("\u00a0", " "), f'<blockquote class="verse"><p>„a“{rest}</p></blockquote>')
 
     def test_paragraphs(self):
         html = self.html('A\n\n<paragraphs style="indented">B\n\nC\n\n<textunit><title>T</title>E\n\nF</textunit>'

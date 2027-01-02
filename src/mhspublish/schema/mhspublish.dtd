@@ -315,6 +315,8 @@
   bible CDATA #IMPLIED
   index (yes | no) #IMPLIED
   quotes (yes | no) #IMPLIED
+  showversion (yes | no) #IMPLIED
+  showref (yes | no) #IMPLIED
   %limits;>
 
 <!ELEMENT version EMPTY>

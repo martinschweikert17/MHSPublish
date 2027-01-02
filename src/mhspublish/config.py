@@ -39,6 +39,8 @@ OPTIONS = {
         "version": ("short", ("short", "long")),
         "verse_version": ("short", ("short", "long")),
         "version_italic": ("no", ("yes", "no")),
+        "showversion": ("no", ("yes", "no")),
+        "showref": ("yes", ("yes", "no")),
         "style_de": ("LThK", re.compile(r"\w+\Z")),
         "style_en": ("jerusalem", re.compile(r"\w+\Z")),
         "emphasis": ("bold", ("bold", "italic")),
@@ -94,6 +96,8 @@ class Config:
                 if key not in OPTIONS[section]:
                     raise ConfigError(f"{path}: [{section}] kennt „{key}“ nicht.{_hint(key, OPTIONS[section])}")
                 allowed = OPTIONS[section][key][1]
+                if allowed == ("yes", "no"):
+                    value = {"y": "yes", "n": "no"}.get(value.lower(), value)
                 if isinstance(allowed, tuple) and value not in allowed:
                     raise ConfigError(f"{path}: {key} = {value}: erlaubt ist {', '.join(allowed)}.")
                 if isinstance(allowed, re.Pattern) and not allowed.match(value):
@@ -105,6 +109,10 @@ class Config:
         """Werden die Überschriften in diesem Format (pdf, epub, html) nummeriert? Einstellung numbering
         im Abschnitt des Formats, sonst in [document]."""
         return (self(target, "numbering") or self("document", "numbering")) == "yes"
+
+    def shown(self, el, name: str) -> bool:
+        """showversion, showref: das Attribut an <verse>, sonst die Einstellung in [bible]."""
+        return (el.get(name) or self("bible", name)) == "yes"
 
     def preamble(self) -> str:
         path = self.file("latex", "preamble")
